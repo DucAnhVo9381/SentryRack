@@ -5,13 +5,16 @@
 package ca.kava.it.sentryrack;
 
 import org.junit.Test;
+import java.util.List;
 
 import ca.kava.it.sentryrack.view.SensorUnitConverter;
+import ca.kava.it.sentryrack.view.SensorUnitConverter.Sensor;
 import ca.kava.it.sentryrack.view.SensorUnitConverter.Unit;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 
 import static org.junit.Assert.assertTrue;
 import java.util.Locale;
@@ -91,5 +94,32 @@ public class SensorUnitConverterUnitTest {
     @Test
     public void format_limitsDecimalsToThree() {
         assertEquals("1.000 in", SensorUnitConverter.format(25.4, Unit.INCH, 9, Locale.US));
+    }
+
+    // 11. A saved unit name is read back; a wrong or missing one gives the default
+    @Test
+    public void unitFromName_validAndInvalid() {
+        assertEquals(Unit.KILOWATT, SensorUnitConverter.unitFromName(Sensor.POWER, "KILOWATT"));
+        assertEquals(Unit.WATT, SensorUnitConverter.unitFromName(Sensor.POWER, "CENTIMETRE"));
+        assertEquals(Unit.WATT, SensorUnitConverter.unitFromName(Sensor.POWER, null));
+    }
+
+    // 12. Every sensor has at least 2 units and its default is the first (base) unit
+    @Test
+    public void unitsFor_everySensorHasUnits() {
+        for (Sensor sensor : Sensor.values()) {
+            List<Unit> units = SensorUnitConverter.unitsFor(sensor);
+            assertNotNull(units);
+            assertTrue(units.size() >= 2);
+            assertEquals(units.get(0), SensorUnitConverter.defaultUnit(sensor));
+        }
+    }
+
+    // 13. Units of one sensor never appear in another sensor's list
+    @Test
+    public void unitsFor_onlyMatchingSensor() {
+        List<Unit> coolant = SensorUnitConverter.unitsFor(Sensor.COOLANT);
+        assertTrue(coolant.contains(Unit.INCH));
+        assertFalse(coolant.contains(Unit.AMPERE));
     }
 }
