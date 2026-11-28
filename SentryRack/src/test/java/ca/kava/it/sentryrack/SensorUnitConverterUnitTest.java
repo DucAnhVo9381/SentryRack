@@ -11,8 +11,10 @@ import ca.kava.it.sentryrack.view.SensorUnitConverter.Unit;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertFalse;
 
 import static org.junit.Assert.assertTrue;
+import java.util.Locale;
 
 /**
  * JUnit tests for SensorUnitConverter (Deliverable 5 #18 a, b).
@@ -69,5 +71,25 @@ public class SensorUnitConverterUnitTest {
     @Test
     public void round_notANumberIsSafe() {
         assertTrue(Double.isNaN(SensorUnitConverter.round(Double.NaN, 2)));
+    }
+    // 8. format() converts, rounds and adds the unit symbol
+    @Test
+    public void format_showsValueAndSymbol() {
+        assertEquals("12.45 cm", SensorUnitConverter.format(124.5, Unit.CENTIMETRE, 2, Locale.US));
+        assertEquals("3200 mA", SensorUnitConverter.format(3.2, Unit.MILLIAMPERE, 0, Locale.US));
+    }
+
+    // 9. French phones use a comma instead of a dot
+    @Test
+    public void format_frenchUsesComma() {
+        String text = SensorUnitConverter.format(1500, Unit.KILOWATT, 1, Locale.CANADA_FRENCH);
+        assertEquals("1,5 kW", text);
+        assertFalse(text.contains("."));
+    }
+
+    // 10. Too many decimal places are limited to 3
+    @Test
+    public void format_limitsDecimalsToThree() {
+        assertEquals("1.000 in", SensorUnitConverter.format(25.4, Unit.INCH, 9, Locale.US));
     }
 }
