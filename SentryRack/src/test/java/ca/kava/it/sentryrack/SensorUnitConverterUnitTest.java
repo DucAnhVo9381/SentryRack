@@ -12,6 +12,8 @@ import ca.kava.it.sentryrack.view.SensorUnitConverter.Unit;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 
+import static org.junit.Assert.assertTrue;
+
 /**
  * JUnit tests for SensorUnitConverter (Deliverable 5 #18 a, b).
  * Checks the unit conversion, rounding and formatting used by
@@ -47,5 +49,25 @@ public class SensorUnitConverterUnitTest {
     public void convert_baseUnitKeepsValue() {
         assertEquals(612.0, SensorUnitConverter.convert(612, Unit.PPM), DELTA);
         assertNotEquals(612.0, SensorUnitConverter.convert(612, Unit.PERCENT), DELTA);
+    }
+    // 5. Rounding is half-up (12.345 -> 12.35, not 12.34)
+    @Test
+    public void round_halfUp() {
+        assertEquals(12.35, SensorUnitConverter.round(12.345, 2), DELTA);
+        assertEquals(12.0, SensorUnitConverter.round(11.5, 0), DELTA);
+    }
+
+    // 6. Decimal places are kept between 0 and 3
+    @Test
+    public void clampDecimals_keepsRange() {
+        assertEquals(0, SensorUnitConverter.clampDecimals(-2));
+        assertEquals(2, SensorUnitConverter.clampDecimals(2));
+        assertEquals(3, SensorUnitConverter.clampDecimals(9));
+    }
+
+    // 7. A missing reading (NaN) is not changed by rounding and does not crash
+    @Test
+    public void round_notANumberIsSafe() {
+        assertTrue(Double.isNaN(SensorUnitConverter.round(Double.NaN, 2)));
     }
 }
