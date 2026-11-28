@@ -17,6 +17,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Robolectric tests for ProfileController (Deliverable 5 #18 c).
@@ -66,5 +67,24 @@ public class ProfileControllerRobolectricTest {
     @Test
     public void decodePhoto_damagedText_returnsNull() {
         assertNull(ProfileController.decodePhoto("%%%not-a-photo%%%"));
+    }
+    // 5. Account name: letters, spaces, dots, apostrophes and hyphens, 2-50 characters
+    @Test
+    public void isValidName_validAndInvalid() {
+        assertTrue(ProfileController.isValidName("Anvesh Rachakonda"));
+        assertTrue(ProfileController.isValidName("Mary-Jane O'Neil"));
+        assertFalse(ProfileController.isValidName("A"));          // too short
+        assertFalse(ProfileController.isValidName("Anvesh123"));  // digits
+        assertFalse(ProfileController.isValidName(null));
+    }
+
+    // 6. New password: 9+ characters with upper, lower, digit and special character
+    @Test
+    public void isStrongPassword_validAndInvalid() {
+        assertTrue(ProfileController.isStrongPassword("Admin101!"));
+        assertFalse(ProfileController.isStrongPassword("admin101!"));  // no upper case
+        assertFalse(ProfileController.isStrongPassword("Admin101"));   // no special character
+        assertFalse(ProfileController.isStrongPassword("Adm1!"));      // too short
+        assertFalse(ProfileController.isStrongPassword(null));
     }
 }
