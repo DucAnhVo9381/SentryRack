@@ -16,6 +16,7 @@ import org.robolectric.annotation.GraphicsMode;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 /**
  * Robolectric tests for ProfileController (Deliverable 5 #18 c).
@@ -52,5 +53,18 @@ public class ProfileControllerRobolectricTest {
         assertNotNull(saved);
         assertEquals(256, saved.getWidth());
         assertEquals(256, saved.getHeight());
+    }
+
+    // 3. No photo saved yet (null or empty text) -> default picture is shown
+    @Test
+    public void decodePhoto_nullOrEmpty_returnsNull() {
+        assertNull(ProfileController.decodePhoto(null));
+        assertNull(ProfileController.decodePhoto(""));
+    }
+
+    // 4. Damaged text in Firebase does not crash the app -> default picture is shown
+    @Test
+    public void decodePhoto_damagedText_returnsNull() {
+        assertNull(ProfileController.decodePhoto("%%%not-a-photo%%%"));
     }
 }
