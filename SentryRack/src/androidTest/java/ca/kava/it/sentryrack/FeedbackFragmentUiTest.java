@@ -5,11 +5,21 @@
 package ca.kava.it.sentryrack;
 
 import android.content.Context;
+import android.view.View;
+import android.widget.EditText;
 
+import androidx.annotation.StringRes;
 import androidx.fragment.app.testing.FragmentScenario;
+import androidx.test.espresso.UiController;
+import androidx.test.espresso.ViewAction;
+import androidx.test.espresso.matcher.BoundedMatcher;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.google.android.material.textfield.TextInputLayout;
+
+import org.hamcrest.Description;
+import org.hamcrest.Matcher;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -19,6 +29,7 @@ import ca.kava.it.sentryrack.view.FeedbackFragment;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.isEnabled;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
@@ -58,5 +69,96 @@ public class FeedbackFragmentUiTest {
         onView(withId(R.id.fbNameInput)).check(matches(isDisplayed()));
         onView(withId(R.id.fbSubmitButton)).check(matches(isEnabled()));
         onView(withId(R.id.fbRatingText)).check(matches(withText(R.string.fb_rating_tap)));
+    }
+
+    // 2. Submitting an empty form shows an error under every field
+    @Test
+    public void emptyForm_showsAllErrors() {
+        fillForm("", "", "", "");
+        onView(withId(R.id.fbSubmitButton)).perform(pressButton());
+
+        onView(withId(R.id.fbNameLayout)).check(matches(hasError(R.string.feedback_name_error)));
+        onView(withId(R.id.fbPhoneLayout)).check(matches(hasError(R.string.feedback_phone_error)));
+        onView(withId(R.id.fbEmailLayout)).check(matches(hasError(R.string.feedback_email_error)));
+        onView(withId(R.id.fbCommentLayout)).check(matches(hasError(R.string.feedback_empty_error)));
+        onView(withId(R.id.fbRatingText)).check(matches(withText(R.string.feedback_rating_error)));
+    }
+
+    // 3. Invalid email "aaa@" is refused
+    @Test
+    public void invalidEmail_showsEmailError() {
+        fillForm("", "", "aaa@", "");
+        onView(withId(R.id.fbSubmitButton)).perform(pressButton());
+
+        onView(withId(R.id.fbEmailLayout)).check(matches(hasError(R.string.feedback_email_error)));
+    }
+
+    //--- HELPERS ---
+
+    // Sets all 4 text fields (clears anything filled in from the signed-in account)
+    private void fillForm(String name, String phone, String email, String comment) {
+        onView(withId(R.id.fbNameInput)).perform(setText(name));
+        onView(withId(R.id.fbPhoneInput)).perform(setText(phone));
+        onView(withId(R.id.fbEmailInput)).perform(setText(email));
+        onView(withId(R.id.fbCommentInput)).perform(setText(comment));
+    }
+
+    // Puts text in a field, even if it is scrolled below the screen
+    private static ViewAction setText(final String text) {
+        return new ViewAction() {
+            @Override
+            public Matcher<View> getConstraints() {
+                return isAssignableFrom(EditText.class);
+            }
+
+            @Override
+            public String getDescription() {
+                return "set text \"" + text + "\"";
+            }
+
+            @Override
+            public void perform(UiController uiController, View view) {
+                ((EditText) view).setText(text);
+                uiController.loopMainThreadUntilIdle();
+            }
+        };
+    }
+
+    // Presses Submit, even if it is scrolled below the screen
+    private static ViewAction pressButton() {
+        return new ViewAction() {
+            @Override
+            public Matcher<View> getConstraints() {
+                return isEnabled();
+            }
+
+            @Override
+            public String getDescription() {
+                return "press button";
+            }
+
+            @Override
+            public void perform(UiController uiController, View view) {
+                view.performClick();
+                uiController.loopMainThreadUntilIdle();
+            }
+        };
+    }
+
+    // Checks that a TextInputLayout shows exactly this error message
+    private static Matcher<View> hasError(@StringRes final int errorResId) {
+        return new BoundedMatcher<View, TextInputLayout>(TextInputLayout.class) {
+            @Override
+            public void describeTo(Description description) {
+                description.appendText("has error text from resource " + errorResId);
+            }
+
+            @Override
+            protected boolean matchesSafely(TextInputLayout layout) {
+                CharSequence error = layout.getError();
+                return error != null
+                        && layout.getContext().getString(errorResId).contentEquals(error);
+            }
+        };
     }
 }
