@@ -7,6 +7,7 @@ package ca.kava.it.sentryrack;
 import android.content.Context;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.RatingBar;
 
 import androidx.annotation.StringRes;
 import androidx.fragment.app.testing.FragmentScenario;
@@ -24,6 +25,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import java.util.Locale;
 
 import ca.kava.it.sentryrack.view.FeedbackFragment;
 
@@ -113,6 +115,22 @@ public class FeedbackFragmentUiTest {
         onView(withId(R.id.fbSubmitButton)).perform(pressButton());
         onView(withId(R.id.fbPhoneLayout)).check(matches(hasNoError()));
     }
+    // 6. Half stars round up to the next label: 3.5 -> "Great · 3.5 / 5", 5 -> "Excellent! · 5 / 5"
+    @Test
+    public void rating_showsLabelForHalfAndFullStars() {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+
+        onView(withId(R.id.fbRatingBar)).perform(setRating(3.5f));
+        String halfStars = context.getString(R.string.fb_rating_value,
+                context.getString(R.string.fb_rating_4),
+                String.format(Locale.getDefault(), "%.1f", 3.5f));
+        onView(withId(R.id.fbRatingText)).check(matches(withText(halfStars)));
+
+        onView(withId(R.id.fbRatingBar)).perform(setRating(5f));
+        String fullStars = context.getString(R.string.fb_rating_value,
+                context.getString(R.string.fb_rating_5), "5");
+        onView(withId(R.id.fbRatingText)).check(matches(withText(fullStars)));
+    }
 
     //--- HELPERS ---
 
@@ -161,6 +179,26 @@ public class FeedbackFragmentUiTest {
             @Override
             public void perform(UiController uiController, View view) {
                 view.performClick();
+                uiController.loopMainThreadUntilIdle();
+            }
+        };
+    }
+    // Sets the star rating, like a user tapping the stars
+    private static ViewAction setRating(final float stars) {
+        return new ViewAction() {
+            @Override
+            public Matcher<View> getConstraints() {
+                return isAssignableFrom(RatingBar.class);
+            }
+
+            @Override
+            public String getDescription() {
+                return "set rating " + stars;
+            }
+
+            @Override
+            public void perform(UiController uiController, View view) {
+                ((RatingBar) view).setRating(stars);
                 uiController.loopMainThreadUntilIdle();
             }
         };
