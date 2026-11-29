@@ -92,6 +92,27 @@ public class FeedbackFragmentUiTest {
 
         onView(withId(R.id.fbEmailLayout)).check(matches(hasError(R.string.feedback_email_error)));
     }
+    // 4. Valid email "aaa@bbb.com" is accepted (name is empty, so nothing is sent)
+    @Test
+    public void validEmail_hasNoEmailError() {
+        fillForm("", "", "aaa@bbb.com", "");
+        onView(withId(R.id.fbSubmitButton)).perform(pressButton());
+
+        onView(withId(R.id.fbEmailLayout)).check(matches(hasNoError()));
+        onView(withId(R.id.fbNameLayout)).check(matches(hasError(R.string.feedback_name_error)));
+    }
+
+    // 5. Phone must have exactly 10 digits: 9 digits is refused, 10 digits is accepted
+    @Test
+    public void phone_mustHaveTenDigits() {
+        fillForm("", "416555123", "", "");
+        onView(withId(R.id.fbSubmitButton)).perform(pressButton());
+        onView(withId(R.id.fbPhoneLayout)).check(matches(hasError(R.string.feedback_phone_error)));
+
+        fillForm("", "4165551234", "", "");
+        onView(withId(R.id.fbSubmitButton)).perform(pressButton());
+        onView(withId(R.id.fbPhoneLayout)).check(matches(hasNoError()));
+    }
 
     //--- HELPERS ---
 
@@ -158,6 +179,20 @@ public class FeedbackFragmentUiTest {
                 CharSequence error = layout.getError();
                 return error != null
                         && layout.getContext().getString(errorResId).contentEquals(error);
+            }
+        };
+    }
+    // Checks that a TextInputLayout shows no error
+    private static Matcher<View> hasNoError() {
+        return new BoundedMatcher<View, TextInputLayout>(TextInputLayout.class) {
+            @Override
+            public void describeTo(Description description) {
+                description.appendText("has no error");
+            }
+
+            @Override
+            protected boolean matchesSafely(TextInputLayout layout) {
+                return layout.getError() == null || layout.getError().length() == 0;
             }
         };
     }
