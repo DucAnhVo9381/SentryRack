@@ -60,4 +60,7 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.16.1")
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
+    // Opens a single fragment (Feedback screen) for Espresso tests
+    androidTestImplementation("androidx.fragment:fragment-testing:1.8.5")
+    debugImplementation("androidx.fragment:fragment-testing-manifest:1.8.5")
 }
