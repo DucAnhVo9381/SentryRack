@@ -37,10 +37,10 @@ import ca.kava.it.sentryrack.R;
 import ca.kava.it.sentryrack.controller.ProfileController;
 
 /**
- * Account screen v2 (View in MVC): name, role, photo, password, log out, delete account.
+ * Account screen v2 (View in MVC): name, photo, password, log out, delete account.
  * All checks and Firebase work are done by ProfileController -> ProfileRepository.
  * Photo: custom photo (users/{uid}/photo) > Google photo (Firebase Auth) > default picture.
- * Name, role and photo changes are shown INSTANTLY (here and in the drawer) and saved to
+ * Name and photo changes are shown INSTANTLY (here and in the drawer) and saved to
  * Firebase in the background; if Firebase refuses, the screen goes back to the saved profile.
  * @author Anvesh Rachakonda
  * @date 2026-11-22
@@ -52,14 +52,13 @@ public class AccountFragment extends Fragment implements ProfileController.Callb
     private ProfileController controller;
 
     private ShapeableImageView photoView;
-    private TextView nameText, emailText, googleBadge, roleChip;
-    private TextView nameValue, roleValue, passwordSummary;
+    private TextView nameText, emailText, googleBadge;
+    private TextView nameValue, passwordSummary;
     private View passwordRow, passwordChevron;
 
     // Latest profile (filled by onProfileLoaded)
     private String currentName = "";
     private String currentEmail = "";
-    private int currentRole = -1;
     @Nullable private Bitmap customPhoto;
     @Nullable private Uri googlePhoto;
     private boolean isGoogleAccount;
@@ -91,13 +90,12 @@ public class AccountFragment extends Fragment implements ProfileController.Callb
         controller = new ProfileController(this);
 
         view.findViewById(R.id.rowAccountName).setOnClickListener(v -> showNameDialog());
-        view.findViewById(R.id.rowAccountRole).setOnClickListener(v -> showRoleDialog());
         view.findViewById(R.id.rowAccountPhoto).setOnClickListener(v -> showPhotoSheet());
         view.findViewById(R.id.accountPhotoFrame).setOnClickListener(v -> showPhotoSheet());
         passwordRow.setOnClickListener(v -> showPasswordDialog());
         view.findViewById(R.id.rowAccountDelete).setOnClickListener(v -> showDeleteDialog());
         // Log out reuses the same confirm dialog as the drawer (MainActivity)
-        view.findViewById(R.id.btnLogout).setOnClickListener(v ->
+        view.findViewById(R.id.rowAccountLogout).setOnClickListener(v ->
                 ((MainActivity) requireActivity()).confirmLogout());
 
         controller.load();
@@ -108,9 +106,7 @@ public class AccountFragment extends Fragment implements ProfileController.Callb
         nameText = root.findViewById(R.id.accountName);
         emailText = root.findViewById(R.id.accountEmail);
         googleBadge = root.findViewById(R.id.accountGoogleBadge);
-        roleChip = root.findViewById(R.id.accountRoleChip);
         nameValue = root.findViewById(R.id.valueAccountName);
-        roleValue = root.findViewById(R.id.valueAccountRole);
         passwordRow = root.findViewById(R.id.rowAccountPassword);
         passwordSummary = root.findViewById(R.id.summaryAccountPassword);
         passwordChevron = root.findViewById(R.id.chevronAccountPassword);
@@ -119,13 +115,12 @@ public class AccountFragment extends Fragment implements ProfileController.Callb
     //--- SHOW THE PROFILE ---
 
     @Override
-    public void onProfileLoaded(String name, String email, @Nullable String roleKey,
+    public void onProfileLoaded(String name, String email,
                                 @Nullable Bitmap photo, @Nullable Uri google,
                                 boolean isGoogle, boolean canChangePassword) {
         if (!isAdded()) return;
         currentName = name;
         currentEmail = email == null ? "" : email;
-        currentRole = ProfileController.roleIndex(roleKey);
         customPhoto = photo;
         googlePhoto = google;
         isGoogleAccount = isGoogle;
@@ -139,16 +134,6 @@ public class AccountFragment extends Fragment implements ProfileController.Callb
         nameValue.setText(currentName);
         emailText.setText(currentEmail);
         googleBadge.setVisibility(isGoogleAccount ? View.VISIBLE : View.GONE);
-
-        if (currentRole >= 0) {
-            String role = getString(ProfileController.ROLE_LABELS[currentRole]);
-            roleChip.setText(role);
-            roleChip.setVisibility(View.VISIBLE);
-            roleValue.setText(role);
-        } else {
-            roleChip.setVisibility(View.GONE);
-            roleValue.setText(R.string.account_role_none);
-        }
 
         // Photo: custom > Google (loaded from its web link with Glide) > default
         if (customPhoto != null) {
@@ -168,8 +153,7 @@ public class AccountFragment extends Fragment implements ProfileController.Callb
         passwordSummary.setText(hasPassword
                 ? R.string.account_password_summary : R.string.account_password_google);
 
-        String roleKey = currentRole >= 0 ? ProfileController.ROLE_KEYS[currentRole] : null;
-        ((MainActivity) requireActivity()).showDrawerProfile(currentName, currentEmail, roleKey,
+        ((MainActivity) requireActivity()).showDrawerProfile(currentName, currentEmail,
                 customPhoto, googlePhoto);
     }
 
@@ -189,28 +173,6 @@ public class AccountFragment extends Fragment implements ProfileController.Callb
                 render();
             }
         });
-    }
-
-    //--- ROLE ---
-
-    private void showRoleDialog() {
-        String[] labels = new String[ProfileController.ROLE_LABELS.length];
-        for (int i = 0; i < labels.length; i++) {
-            labels[i] = getString(ProfileController.ROLE_LABELS[i]);
-        }
-        final int[] selected = {currentRole};
-
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.account_role_title)
-                .setSingleChoiceItems(labels, currentRole, (dialog, which) -> selected[0] = which)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.user_pw_save, (dialog, which) -> {
-                    if (selected[0] < 0) return;
-                    currentRole = selected[0];
-                    render();                         // show now
-                    controller.changeRole(selected[0]);
-                })
-                .show();
     }
 
     //--- PHOTO ---

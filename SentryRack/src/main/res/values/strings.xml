@@ -63,21 +63,6 @@
     <string name="setting_dark_mode_summary">Easier on the eyes in server rooms</string>
     <string name="setting_portrait_locked_msg">Screen locked to portrait</string>
     <string name="setting_portrait_unlocked_msg">Screen rotation unlocked</string>
-    <string name="sensor_template_title">Sensor data template</string>
-    <string name="sensor_template_summary">Values here are copied as simulated starting readings when a rack has no readings. Existing rack readings are not replaced.</string>
-    <string name="sensor_template_coolant">Coolant level (mm)</string>
-    <string name="sensor_template_leak">Coolant leak detected</string>
-    <string name="sensor_template_current">Current (A)</string>
-    <string name="sensor_template_power">Power (W)</string>
-    <string name="sensor_template_door_open">Door is open</string>
-    <string name="sensor_template_aqi">Air quality index (AQI)</string>
-    <string name="sensor_template_tvoc">TVOC</string>
-    <string name="sensor_template_eco2">eCO₂</string>
-    <string name="sensor_template_save">Save template to Firebase</string>
-    <string name="sensor_template_saved">Sensor template saved to Firebase</string>
-    <string name="sensor_template_save_failed">Could not save sensor template: %1$s</string>
-    <string name="sensor_template_invalid_number">Enter a non-negative number</string>
-    <string name="sensor_template_invalid_integer">Enter a non-negative whole number</string>
 
     <!-- Dashboard screen -->
 
@@ -318,27 +303,19 @@
     <string name="account_google_badge">Signed in with Google</string>
     <string name="account_name">Name</string>
     <string name="account_name_summary">Shown on Account and in the menu</string>
-    <string name="account_role">Role</string>
-    <string name="account_role_summary">Your job in the data centre</string>
-    <string name="account_role_none">Not set</string>
     <string name="account_photo">Profile photo</string>
     <string name="account_photo_summary">Gallery, Google photo or remove</string>
     <string name="account_password_summary">Update your sign-in password</string>
     <string name="account_password_google">Managed by Google</string>
     <string name="account_delete">Delete account</string>
     <string name="account_delete_summary">Removes your profile and sign-in for good</string>
+    <string name="account_logout_summary">Sign out of SentryRack on this phone</string>
 
     <string name="account_name_title">Change name</string>
     <string name="account_name_hint">Full name</string>
     <string name="account_name_error">Enter 2–50 letters</string>
     <string name="account_name_saved">Name updated</string>
 
-    <string name="account_role_title">Your role</string>
-    <string name="role_technician">Data center technician</string>
-    <string name="role_network">Network engineer</string>
-    <string name="role_facility">Facility manager</string>
-    <string name="role_it_admin">IT administrator</string>
-    <string name="account_role_saved">Role updated</string>
 
     <string name="account_photo_gallery">Choose from gallery</string>
     <string name="account_photo_google">Use my Google photo</string>
