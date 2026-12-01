@@ -63,21 +63,6 @@
     <string name="setting_dark_mode_summary">Easier on the eyes in server rooms</string>
     <string name="setting_portrait_locked_msg">Screen locked to portrait</string>
     <string name="setting_portrait_unlocked_msg">Screen rotation unlocked</string>
-    <string name="sensor_template_title">Sensor data template</string>
-    <string name="sensor_template_summary">Values here are copied as simulated starting readings when a rack has no readings. Existing rack readings are not replaced.</string>
-    <string name="sensor_template_coolant">Coolant level (mm)</string>
-    <string name="sensor_template_leak">Coolant leak detected</string>
-    <string name="sensor_template_current">Current (A)</string>
-    <string name="sensor_template_power">Power (W)</string>
-    <string name="sensor_template_door_open">Door is open</string>
-    <string name="sensor_template_aqi">Air quality index (AQI)</string>
-    <string name="sensor_template_tvoc">TVOC</string>
-    <string name="sensor_template_eco2">eCO₂</string>
-    <string name="sensor_template_save">Save template to Firebase</string>
-    <string name="sensor_template_saved">Sensor template saved to Firebase</string>
-    <string name="sensor_template_save_failed">Could not save sensor template: %1$s</string>
-    <string name="sensor_template_invalid_number">Enter a non-negative number</string>
-    <string name="sensor_template_invalid_integer">Enter a non-negative whole number</string>
 
     <!-- Dashboard screen -->
 
