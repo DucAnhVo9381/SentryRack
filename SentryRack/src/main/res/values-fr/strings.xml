@@ -299,6 +299,7 @@
     <string name="account_password_google">Géré par Google</string>
     <string name="account_delete">Supprimer le compte</string>
     <string name="account_delete_summary">Supprime définitivement votre profil et votre connexion</string>
+    <string name="account_logout_summary">Se déconnecter de SentryRack sur ce téléphone</string>
 
     <string name="account_name_title">Modifier le nom</string>
     <string name="account_name_hint">Nom complet</string>

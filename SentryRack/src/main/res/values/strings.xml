@@ -309,6 +309,7 @@
     <string name="account_password_google">Managed by Google</string>
     <string name="account_delete">Delete account</string>
     <string name="account_delete_summary">Removes your profile and sign-in for good</string>
+    <string name="account_logout_summary">Sign out of SentryRack on this phone</string>
 
     <string name="account_name_title">Change name</string>
     <string name="account_name_hint">Full name</string>
