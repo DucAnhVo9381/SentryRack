@@ -95,7 +95,7 @@ public class AccountFragment extends Fragment implements ProfileController.Callb
         passwordRow.setOnClickListener(v -> showPasswordDialog());
         view.findViewById(R.id.rowAccountDelete).setOnClickListener(v -> showDeleteDialog());
         // Log out reuses the same confirm dialog as the drawer (MainActivity)
-        view.findViewById(R.id.btnLogout).setOnClickListener(v ->
+        view.findViewById(R.id.rowAccountLogout).setOnClickListener(v ->
                 ((MainActivity) requireActivity()).confirmLogout());
 
         controller.load();

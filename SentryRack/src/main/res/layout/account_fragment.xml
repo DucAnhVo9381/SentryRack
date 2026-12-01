@@ -202,13 +202,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnLogout"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/user_button_height"
-                android:layout_marginTop="@dimen/settings_padding"
-                android:text="@string/user_logout" />
+
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.SentryRack.Settings.Card"
@@ -220,6 +214,32 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
+                    <!-- Log out row (same design as the other rows) - @author Anvesh Rachakonda @date 2026-11-30 -->
+                    <LinearLayout
+                        android:id="@+id/rowAccountLogout"
+                        style="@style/Widget.SentryRack.User.Row">
+                        <ImageView style="@style/Widget.SentryRack.Settings.RowIcon" android:src="@drawable/account_ic_logout" />
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                style="@style/Widget.SentryRack.Settings.RowTitle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/user_logout" />
+                            <TextView
+                                style="@style/Widget.SentryRack.Settings.RowSummary"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/account_logout_summary" />
+                        </LinearLayout>
+                        <ImageView
+                            style="@style/Widget.SentryRack.User.Chevron"
+                            android:src="@drawable/account_overflow_chevron_icon" />
+                    </LinearLayout>
+                    <View style="@style/Widget.SentryRack.Settings.Divider" />
                     <LinearLayout
                         android:id="@+id/rowAccountDelete"
                         style="@style/Widget.SentryRack.User.Row">
