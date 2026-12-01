@@ -24,14 +24,13 @@ import com.google.firebase.database.ValueEventListener;
 /**
  * Model for the Account screen: reads and changes the signed-in user's profile.
  * - Firebase Authentication: display name, password, Google photo, delete sign-in
- * - Realtime Database users/{uid}: name, role, photo (small JPEG as Base64 text)
+ * - Realtime Database users/{uid}: name, photo (small JPEG as Base64 text)
  * @author Anvesh Rachakonda
  * @date 2026-11-21
  */
 public class ProfileRepository {
 
     public static final String FIELD_NAME = "name";
-    public static final String FIELD_ROLE = "role";
     public static final String FIELD_PHOTO = "photo";
     /** Error text sent when Firebase wants a fresh sign-in before deleting. */
     public static final String ERROR_RELOGIN = "RELOGIN";
@@ -44,7 +43,7 @@ public class ProfileRepository {
     }
 
     public interface ProfileCallback {
-        void onLoaded(@Nullable String name, @Nullable String role, @Nullable String photo);
+        void onLoaded(@Nullable String name, @Nullable String photo);
     }
 
     private final FirebaseAuth auth;
@@ -83,24 +82,23 @@ public class ProfileRepository {
         return user.getPhotoUrl();
     }
 
-    /** Reads users/{uid} once: name, role and photo. */
+    /** Reads users/{uid} once: name and photo. */
     public void loadProfile(@NonNull ProfileCallback callback) {
         FirebaseUser user = getUser();
         if (user == null) {
-            callback.onLoaded(null, null, null);
+            callback.onLoaded(null, null);
             return;
         }
         usersRef.child(user.getUid()).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 callback.onLoaded(snapshot.child(FIELD_NAME).getValue(String.class),
-                        snapshot.child(FIELD_ROLE).getValue(String.class),
                         snapshot.child(FIELD_PHOTO).getValue(String.class));
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                callback.onLoaded(null, null, null);
+                callback.onLoaded(null, null);
             }
         });
     }

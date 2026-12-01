@@ -18,7 +18,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertNotEquals;
 
 /**
  * Robolectric tests for ProfileController (Deliverable 5 #18 c).
@@ -87,21 +86,5 @@ public class ProfileControllerRobolectricTest {
         assertFalse(ProfileController.isStrongPassword("Admin101"));   // no special character
         assertFalse(ProfileController.isStrongPassword("Adm1!"));      // too short
         assertFalse(ProfileController.isStrongPassword(null));
-    }
-    // 7. A saved role key gives its position in the role list; unknown keys give -1
-    @Test
-    public void roleIndex_knownAndUnknownRoles() {
-        assertEquals(0, ProfileController.roleIndex("technician"));
-        assertEquals(3, ProfileController.roleIndex("it_admin"));
-        assertEquals(-1, ProfileController.roleIndex("manager"));
-        assertEquals(-1, ProfileController.roleIndex(null));
-    }
-
-    // 8. Every role key has its own label, and no two roles share a position
-    @Test
-    public void roles_keysAndLabelsMatch() {
-        assertEquals(ProfileController.ROLE_KEYS.length, ProfileController.ROLE_LABELS.length);
-        assertNotEquals(ProfileController.roleIndex("technician"),
-                ProfileController.roleIndex("network_engineer"));
     }
 }

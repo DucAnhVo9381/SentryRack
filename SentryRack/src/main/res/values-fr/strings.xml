@@ -293,9 +293,6 @@
     <string name="account_google_badge">Connecté avec Google</string>
     <string name="account_name">Nom</string>
     <string name="account_name_summary">Affiché sur Compte et dans le menu</string>
-    <string name="account_role">Rôle</string>
-    <string name="account_role_summary">Votre poste dans le centre de données</string>
-    <string name="account_role_none">Non défini</string>
     <string name="account_photo">Photo de profil</string>
     <string name="account_photo_summary">Galerie, photo Google ou retirer</string>
     <string name="account_password_summary">Modifier votre mot de passe</string>
@@ -308,12 +305,6 @@
     <string name="account_name_error">Entrez de 2 à 50 lettres</string>
     <string name="account_name_saved">Nom mis à jour</string>
 
-    <string name="account_role_title">Votre rôle</string>
-    <string name="role_technician">Technicien de centre de données</string>
-    <string name="role_network">Ingénieur réseau</string>
-    <string name="role_facility">Gestionnaire des installations</string>
-    <string name="role_it_admin">Administrateur TI</string>
-    <string name="account_role_saved">Rôle mis à jour</string>
 
     <string name="account_photo_gallery">Choisir dans la galerie</string>
     <string name="account_photo_google">Utiliser ma photo Google</string>

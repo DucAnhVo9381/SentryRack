@@ -303,9 +303,6 @@
     <string name="account_google_badge">Signed in with Google</string>
     <string name="account_name">Name</string>
     <string name="account_name_summary">Shown on Account and in the menu</string>
-    <string name="account_role">Role</string>
-    <string name="account_role_summary">Your job in the data centre</string>
-    <string name="account_role_none">Not set</string>
     <string name="account_photo">Profile photo</string>
     <string name="account_photo_summary">Gallery, Google photo or remove</string>
     <string name="account_password_summary">Update your sign-in password</string>
@@ -318,12 +315,6 @@
     <string name="account_name_error">Enter 2–50 letters</string>
     <string name="account_name_saved">Name updated</string>
 
-    <string name="account_role_title">Your role</string>
-    <string name="role_technician">Data center technician</string>
-    <string name="role_network">Network engineer</string>
-    <string name="role_facility">Facility manager</string>
-    <string name="role_it_admin">IT administrator</string>
-    <string name="account_role_saved">Role updated</string>
 
     <string name="account_photo_gallery">Choose from gallery</string>
     <string name="account_photo_google">Use my Google photo</string>
