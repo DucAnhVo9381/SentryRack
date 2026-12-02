@@ -24,6 +24,7 @@ import ca.kava.it.sentryrack.R;
 import android.widget.TextView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.List;
+import ca.kava.it.sentryrack.model.AnalyticsRepository;
 
 public class SettingsFragment extends Fragment {
 
@@ -49,6 +50,13 @@ public class SettingsFragment extends Fragment {
         setupResetAll(view);      // Reset all settings
 
         return view;
+    }
+
+    // Analytics: count every time the Settings screen is shown (D5 #38)
+    @Override
+    public void onResume() {
+        super.onResume();
+        AnalyticsRepository.log(AnalyticsRepository.EVENT_SETTINGS_SCREEN);
     }
 
     //--- LOCK SCREEN LAYOUT FUNCTIONALITY ---
