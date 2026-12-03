@@ -240,30 +240,93 @@ public class RackRepository {
     }
 
 
-    // Deletes a rack and removes all Firebase references to it
+    // Deletes a rack and removes all Firebase references to it + cascade delete if necessaryg
     public void deleteRack(String rackId, DeleteRackCallback callback) {
         rootRef.child("racks").child(rackId).get()
-                .addOnSuccessListener(snapshot -> {
-                    String roomId = snapshot.child("roomId").getValue(String.class);
+                .addOnSuccessListener(rack -> {
+                    String roomId = rack.child("roomId").getValue(String.class);
+                    String floorId = rack.child("floorId").getValue(String.class);
+                    String buildingId = rack.child("buildingId").getValue(String.class);
+                    String locationId = rack.child("locationId").getValue(String.class);
 
                     Map<String, Object> updates = new HashMap<>();
                     updates.put("/racks/" + rackId, null);
                     updates.put("/latest/" + rackId, null);
                     updates.put("/history/" + rackId, null);
 
-                    if (roomId != null) {
-                        updates.put("/rooms/" + roomId + "/racks/" + rackId, null);
-                    }
-
-                    // One atomic update so nothing is half-deleted
-                    rootRef.updateChildren(updates, (error, ref) -> {
-                        if (error != null) {
-                            callback.onError(error.getMessage());
-                        } else {
-                            callback.onSuccess();
+                    if (roomId == null || floorId == null
+                            || buildingId == null || locationId == null) {
+                        if (roomId != null) {
+                            updates.put("/rooms/" + roomId + "/racks/" + rackId, null);
                         }
-                    });
+                        commitDelete(updates, callback);
+                        return;
+                    }
+                    Task<DataSnapshot> roomRacks =
+                            rootRef.child("rooms").child(roomId).child("racks").get();
+                    Task<DataSnapshot> floorRooms =
+                            rootRef.child("floors").child(floorId).child("rooms").get();
+                    Task<DataSnapshot> buildingFloors =
+                            rootRef.child("buildings").child(buildingId).child("floors").get();
+                    Task<DataSnapshot> buildingMembers =
+                            rootRef.child("buildings").child(buildingId).child("members").get();
+
+                    Tasks.whenAllSuccess(roomRacks, floorRooms, buildingFloors, buildingMembers)
+                            .addOnSuccessListener(results -> {
+                                DataSnapshot racksInRoom = (DataSnapshot) results.get(0);
+                                DataSnapshot roomsInFloor = (DataSnapshot) results.get(1);
+                                DataSnapshot floorsInBuilding = (DataSnapshot) results.get(2);
+                                DataSnapshot members = (DataSnapshot) results.get(3);
+
+                                boolean roomEmpty = isOnlyChild(racksInRoom, rackId);
+                                boolean floorEmpty = roomEmpty && isOnlyChild(roomsInFloor, roomId);
+                                boolean buildingEmpty = floorEmpty
+                                        && isOnlyChild(floorsInBuilding, floorId);
+
+                                if (!roomEmpty) {
+                                    updates.put("/rooms/" + roomId + "/racks/" + rackId, null);
+                                } else {
+                                    updates.put("/rooms/" + roomId, null);
+                                    if (!floorEmpty) {
+                                        updates.put("/floors/" + floorId + "/rooms/" + roomId, null);
+                                    }
+                                }
+                                if (floorEmpty) {
+                                    updates.put("/floors/" + floorId, null);
+                                    if (!buildingEmpty) {
+                                        updates.put("/buildings/" + buildingId + "/floors/" + floorId, null);
+                                    }
+                                }
+                                if (buildingEmpty) {
+                                    updates.put("/buildings/" + buildingId, null);
+                                    updates.put("/locations/" + locationId + "/buildings/" + buildingId, null);
+                                    // Remove the building from every member's own index
+                                    for (DataSnapshot member : members.getChildren()) {
+                                        updates.put("/users/" + member.getKey()
+                                                + "/buildings/" + buildingId, null);
+                                    }
+                                }
+
+                                commitDelete(updates, callback);
+                            })
+                            .addOnFailureListener(e -> callback.onError(e.getMessage()));
                 })
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
+    }
+
+    private static boolean isOnlyChild(DataSnapshot node, String key) {
+        return node.getChildrenCount() == 0
+                || (node.getChildrenCount() == 1 && node.hasChild(key));
+    }
+
+    // Runs all deletions as one atomic Firebase update
+    private void commitDelete(Map<String, Object> updates, DeleteRackCallback callback) {
+        rootRef.updateChildren(updates, (error, ref) -> {
+            if (error != null) {
+                callback.onError(error.getMessage());
+            } else {
+                callback.onSuccess();
+            }
+        });
     }
 }
