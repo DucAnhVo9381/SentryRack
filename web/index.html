@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- SentryRack analytics web page (Deliverable 5 #38-44)
+     Shows how often ALL users open the Home and Settings screens and press the
+     Dashboard "View all" button, read live from Firebase Realtime Database /analytics.
+     Analytics are only shown here, never in the Android app (#41).
+     @author Anvesh Rachakonda
+     @date 2026-12-02 -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SentryRack Analytics · Team KAVA</title>
+    <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="hero">
+    <div class="hero-inner">
+        <img class="logo" src="img/logo.svg" alt="SentryRack logo">
+        <div class="titles">
+            <h1>SentryRack Analytics</h1>
+            <p class="team">Team <strong>KAVA</strong> · Group <strong>4</strong> · CENG-322</p>
+        </div>
+        <div id="status" class="status connecting">
+            <span class="dot"></span><span id="statusText">Connecting…</span>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="cards" id="cards">
+        <!-- One card per tracked action, filled by js/analytics.js -->
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>App usage by all users</h2>
+            <span class="updated" id="updated">Waiting for data…</span>
+        </div>
+        <table class="usage">
+            <thead>
+            <tr><th>Action</th><th>Last 24 hrs</th><th>Last 7 days</th></tr>
+            </thead>
+            <tbody id="usageBody"></tbody>
+        </table>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Last 7 days</h2>
+            <div class="legend" id="legend"></div>
+        </div>
+        <div id="chart" class="chart"></div>
+    </section>
+</main>
+
+<footer>
+    <p>Andres Zambrano · Duc Anh Vo · Anvesh Rachakonda · Krushna Patel</p>
+    <p class="muted">Live data from Firebase Realtime Database <code>/analytics</code>. For the development team and product owner only.</p>
+</footer>
+
+<script type="module" src="js/analytics.js"></script>
+</body>
+</html>
