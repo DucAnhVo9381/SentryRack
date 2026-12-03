@@ -242,33 +242,25 @@ public class RackRepository {
 
     // Deletes a rack and removes all Firebase references to it
     public void deleteRack(String rackId, DeleteRackCallback callback) {
-        // Find the room that owns this rack
-        rootRef.child("racks")
-                .child(rackId)
-                .get()
+        rootRef.child("racks").child(rackId).get()
                 .addOnSuccessListener(snapshot -> {
-                    // Read room id
                     String roomId = snapshot.child("roomId").getValue(String.class);
 
-                    // Paths that will be deleted
                     Map<String, Object> updates = new HashMap<>();
-
-                    // Remove rack information
                     updates.put("/racks/" + rackId, null);
-                    // Remove sensor readings
                     updates.put("/latest/" + rackId, null);
+                    updates.put("/history/" + rackId, null);
 
-                    // Remove rack from its room
                     if (roomId != null) {
                         updates.put("/rooms/" + roomId + "/racks/" + rackId, null);
                     }
 
-                    // Execute all deletions in one Firebase update
+                    // One atomic update so nothing is half-deleted
                     rootRef.updateChildren(updates, (error, ref) -> {
                         if (error != null) {
-                            callback.onError(error.getMessage());   // Notify caller that deletion failed
+                            callback.onError(error.getMessage());
                         } else {
-                            callback.onSuccess();       // Notify caller that deletion succeeded
+                            callback.onSuccess();
                         }
                     });
                 })
