@@ -17,7 +17,7 @@ import ca.kava.it.sentryrack.model.RackStatus;
 
 // Shared by the toolbar search (MainActivity), the Racks screen and, later, the Dashboard
 // status blocks. Scoped to the activity so the search text and filter survive screen changes.
-public class RacksFilterViewModel extends ViewModel {
+public class RackFilterController extends ViewModel {
 
     public enum StatusFilter { ALL, HEALTHY, WARNING, CRITICAL }
 

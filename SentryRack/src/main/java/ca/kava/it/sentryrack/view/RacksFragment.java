@@ -31,7 +31,7 @@ import ca.kava.it.sentryrack.R;
 import ca.kava.it.sentryrack.controller.AuthController;
 import ca.kava.it.sentryrack.controller.DashboardRackController;
 import ca.kava.it.sentryrack.controller.RackListAdapter;
-import ca.kava.it.sentryrack.controller.RacksFilterViewModel;
+import ca.kava.it.sentryrack.controller.RackFilterController;
 import ca.kava.it.sentryrack.model.RackRepository;
 import ca.kava.it.sentryrack.model.RackStatus;
 import ca.kava.it.sentryrack.model.UserData;
@@ -43,7 +43,7 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
     private final RackRepository rackRepository = new RackRepository();
     private RackListAdapter adapter;
     private DashboardRackController controller;
-    private RacksFilterViewModel filterViewModel;
+    private RackFilterController filterViewModel;
 
     // Every rack of the user. The adapter only gets the ones that pass search + filter.
     private List<RackStatus> allRacks = Collections.emptyList();
@@ -72,7 +72,7 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.racks_fragment, container, false);
 
-        filterViewModel = new ViewModelProvider(requireActivity()).get(RacksFilterViewModel.class);
+        filterViewModel = new ViewModelProvider(requireActivity()).get(RackFilterController.class);
 
         RecyclerView recyclerView = view.findViewById(R.id.racksRecyclerView);
         chipGroup = view.findViewById(R.id.racksFilterChipGroup);
@@ -158,7 +158,7 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
     private void applyFilters() {
         if (adapter == null || !isAdded()) return;
 
-        List<RackStatus> filtered = RacksFilterViewModel.apply(
+        List<RackStatus> filtered = RackFilterController.apply(
                 allRacks,
                 filterViewModel.currentQuery(),
                 filterViewModel.currentStatusFilter(),
@@ -178,7 +178,7 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
         }
     }
 
-    private int chipIdFor(RacksFilterViewModel.StatusFilter filter) {
+    private int chipIdFor(RackFilterController.StatusFilter filter) {
         switch (filter) {
             case HEALTHY:
                 return R.id.racksChipHealthy;
@@ -191,11 +191,11 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
         }
     }
 
-    private RacksFilterViewModel.StatusFilter filterFor(int chipId) {
-        if (chipId == R.id.racksChipHealthy) return RacksFilterViewModel.StatusFilter.HEALTHY;
-        if (chipId == R.id.racksChipWarning) return RacksFilterViewModel.StatusFilter.WARNING;
-        if (chipId == R.id.racksChipCritical) return RacksFilterViewModel.StatusFilter.CRITICAL;
-        return RacksFilterViewModel.StatusFilter.ALL;
+    private RackFilterController.StatusFilter filterFor(int chipId) {
+        if (chipId == R.id.racksChipHealthy) return RackFilterController.StatusFilter.HEALTHY;
+        if (chipId == R.id.racksChipWarning) return RackFilterController.StatusFilter.WARNING;
+        if (chipId == R.id.racksChipCritical) return RackFilterController.StatusFilter.CRITICAL;
+        return RackFilterController.StatusFilter.ALL;
     }
 
     // Tap on a rack: open its sensor data screen
