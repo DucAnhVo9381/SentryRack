@@ -18,12 +18,11 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.List;
+
 import ca.kava.it.sentryrack.R;
-
-
 import ca.kava.it.sentryrack.model.RackStatus;
-import ca.kava.it.sentryrack.view.SensorUnitConverter;
-import ca.kava.it.sentryrack.view.SettingsFragment;
+import ca.kava.it.sentryrack.view.RackIssueText;
 
 public class RackListAdapter extends ListAdapter<RackStatus, RackListAdapter.VH> {
     private static final long STALE_MS = RackStatus.STALE_AFTER_MS;
@@ -57,42 +56,41 @@ public class RackListAdapter extends ListAdapter<RackStatus, RackListAdapter.VH>
 
         h.racksName.setText(r.name);
 
+        // Status chip
         RackStatus.Condition condition = r.getCondition(STALE_MS);
-        if (condition == RackStatus.Condition.WARNING) {
-            h.racksStatusChip.setText(R.string.racks_status_offline);
-            h.racksStatusChip.setBackgroundColor(ContextCompat.getColor(context, R.color.status_offline));
-        } else if (condition == RackStatus.Condition.CRITICAL) {
-            h.racksStatusChip.setText(R.string.racks_status_leak);
-            h.racksStatusChip.setBackgroundColor(ContextCompat.getColor(context, R.color.status_critical));
-        } else {
-            h.racksStatusChip.setText(R.string.racks_status_healthy);
-            h.racksStatusChip.setBackgroundColor(ContextCompat.getColor(context, R.color.status_healthy));
-        }
+        boolean stale = r.isStale(STALE_MS);
+        h.racksStatusChip.setText(RackIssueText.statusLabelRes(condition, stale));
+        h.racksStatusChip.setBackgroundColor(
+                ContextCompat.getColor(context, RackIssueText.statusColorRes(condition, stale)));
 
-        String details;
+        // One-line summary. Sensor values are on the rack detail screen.
+        String summary;
+        List<RackStatus.Issue> issues = r.getIssues(STALE_MS);
         if (!r.hasSensorData) {
-            details = context.getString(R.string.racks_no_sensor_data);
+            summary = context.getString(R.string.racks_no_sensor_data);
+        } else if (issues.isEmpty()) {
+            summary = context.getString(R.string.racks_all_normal);
         } else {
-            String doorState = context.getString(
-                    r.doorOpen ? R.string.racks_door_open : R.string.racks_door_closed);
-            // Settings > Sensor units + Decimal places
-            details = context.getString(R.string.racks_sensor_details,
-                    SettingsFragment.formatReading(context, SensorUnitConverter.Sensor.COOLANT, r.coolantLevel),
-                    SettingsFragment.formatReading(context, SensorUnitConverter.Sensor.CURRENT, r.currentA),
-                    SettingsFragment.formatReading(context, SensorUnitConverter.Sensor.POWER, r.powerW),
-                    SettingsFragment.formatReading(context, SensorUnitConverter.Sensor.TVOC, r.tvoc),
-                    SettingsFragment.formatReading(context, SensorUnitConverter.Sensor.ECO2, r.eco2),
-                    doorState);
+            summary = context.getString(RackIssueText.messageRes(issues.get(0)));
+            if (issues.size() > 1) {
+                summary += " " + context.getString(R.string.racks_more_issues, issues.size() - 1);
+            }
         }
         if (r.simulated) {
-            details += " · " + context.getString(R.string.racks_simulated_data);
+            summary += " · " + context.getString(R.string.racks_simulated_data);
         }
-        h.racksLocation.setText(details);
+        h.racksLocation.setText(summary);
 
+        // Health score
         int healthScore = r.getHealthScore(STALE_MS);
         h.racksHealthProgress.setProgress(healthScore);
         h.racksHealthValue.setText(String.valueOf(healthScore));
 
+        h.itemView.setOnClickListener(v -> {
+            if (clickListener != null) {
+                clickListener.onItemClick(r);
+            }
+        });
         h.itemView.setOnLongClickListener(v -> {
             if (longClickListener != null) {
                 longClickListener.onItemLongClick(r);
@@ -118,12 +116,21 @@ public class RackListAdapter extends ListAdapter<RackStatus, RackListAdapter.VH>
         }
     }
 
-    //--- Long click listener ---
+    //--- Click listeners ---
+    public interface OnItemClickListener {
+        void onItemClick(RackStatus rack);
+    }
+
     public interface OnItemLongClickListener {
         void onItemLongClick(RackStatus rack);
     }
 
+    private OnItemClickListener clickListener;
     private OnItemLongClickListener longClickListener;
+
+    public void setOnItemClickListener(OnItemClickListener listener) {
+        this.clickListener = listener;
+    }
 
     public void setOnItemLongClickListener(OnItemLongClickListener listener) {
         this.longClickListener = listener;
