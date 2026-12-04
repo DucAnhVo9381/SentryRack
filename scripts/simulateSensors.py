@@ -102,6 +102,10 @@ if __name__ == "__main__":
                 },
             }
 
+            if db.reference(f"racks/{RACK_ID}").get() is None:
+                print(f"Rack {RACK_ID} was deleted, stopping.")
+                break
+
             db.reference(BASE).set(readings)
             db.reference(f"history/{RACK_ID}").push(readings)
             print(readings)

@@ -9,6 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import ca.kava.it.sentryrack.R;
+import ca.kava.it.sentryrack.model.RackInputValidator;
 import ca.kava.it.sentryrack.model.RackRegistration;
 import ca.kava.it.sentryrack.model.RackRepository;
 import ca.kava.it.sentryrack.model.UserData;
@@ -38,20 +39,19 @@ public class RegisterRackController {
     }
 
     public boolean register(String rackName, String floorName, String roomName) {
-        String rack = clean(rackName);
-        String floor = clean(floorName);
-        String room = clean(roomName);
+        String rack = RackInputValidator.normalize(rackName);
+        String floor = RackInputValidator.normalize(floorName);
+        String room = RackInputValidator.normalize(roomName);
 
-        if (rack.isEmpty()) {
-            callback.onFieldError(Field.RACK_NAME, R.string.register_rack_name_error);
-            return false;
-        }
-        if (floor.isEmpty()) {
-            callback.onFieldError(Field.FLOOR, R.string.register_rack_floor_error);
-            return false;
-        }
-        if (room.isEmpty()) {
-            callback.onFieldError(Field.ROOM, R.string.register_rack_room_error);
+        // Check every field so the user sees all the problems at once
+        boolean valid = true;
+        valid &= showFieldError(Field.RACK_NAME, RackInputValidator.validateRackName(rack),
+                R.string.register_rack_name_error, R.string.register_rack_name_invalid);
+        valid &= showFieldError(Field.FLOOR, RackInputValidator.validateFloor(floor),
+                R.string.register_rack_floor_error, R.string.register_rack_floor_invalid);
+        valid &= showFieldError(Field.ROOM, RackInputValidator.validateRoom(room),
+                R.string.register_rack_room_error, R.string.register_rack_room_invalid);
+        if (!valid) {
             return false;
         }
 
@@ -84,8 +84,18 @@ public class RegisterRackController {
         return true;
     }
 
-    private String clean(String value) {
-        return value == null ? "" : value.trim();
+    // Sends the right error text to the screen. Returns true when the field is valid.
+    private boolean showFieldError(Field field, RackInputValidator.Result result,
+                                   int emptyErrorResId, int invalidErrorResId) {
+        if (result == RackInputValidator.Result.EMPTY) {
+            callback.onFieldError(field, emptyErrorResId);
+            return false;
+        }
+        if (result == RackInputValidator.Result.INVALID) {
+            callback.onFieldError(field, invalidErrorResId);
+            return false;
+        }
+        return true;
     }
 
     private Integer parseFloorLevel(String floorName) {

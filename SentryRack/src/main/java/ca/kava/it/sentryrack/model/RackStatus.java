@@ -2,15 +2,50 @@
 // Duc Anh Vo N01729381 0NC
 // Anvesh Rachakonda N01661293 ONC
 // Krushna Patel N01713093 ONC
+
 package ca.kava.it.sentryrack.model;
 
 import com.google.firebase.database.DataSnapshot;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 public class RackStatus {
     public static final long STALE_AFTER_MS = 60_000;
 
+    // Health thresholds (same units the sensor script sends: % tank, A, ppb, AQI 1-5)
+    public static final double COOLANT_OVERFLOW_PCT = 90;
+    public static final double COOLANT_LOW_PCT = 15;
+    public static final double CURRENT_HIGH_A = 8;
+    public static final double CURRENT_CRITICAL_A = 10;
+    public static final int AQI_ELEVATED = 3;
+    public static final int AQI_POOR = 4;
+    public static final int TVOC_ELEVATED = 250;
+    public static final int TVOC_POOR = 400;
+
     public enum Condition { HEALTHY, WARNING, CRITICAL }
+
+    // Every problem a rack can have. penalty = points removed from the health score.
+    public enum Issue {
+        LEAK(50, Condition.CRITICAL),
+        COOLANT_OVERFLOW(30, Condition.CRITICAL),
+        OVER_CURRENT(30, Condition.CRITICAL),
+        POOR_AIR(30, Condition.CRITICAL),
+        OFFLINE(100, Condition.WARNING),
+        COOLANT_LOW(20, Condition.WARNING),
+        HIGH_CURRENT(10, Condition.WARNING),
+        ELEVATED_AIR(10, Condition.WARNING),
+        DOOR_OPEN(10, Condition.HEALTHY);   // information only, score drops but rack stays healthy
+
+        public final int penalty;
+        public final Condition severity;
+
+        Issue(int penalty, Condition severity) {
+            this.penalty = penalty;
+            this.severity = severity;
+        }
+    }
 
     public final String rackId;
     public final String name;
@@ -80,19 +115,63 @@ public class RackStatus {
         return timestamp == 0 || System.currentTimeMillis() - timestamp > maxAgeMs;
     }
 
-    public Condition getCondition(long staleMs) {
+    // All current problems, most serious first. A leak is always reported, even when
+    // the readings are old. Other sensor values are ignored once the rack is offline.
+    public List<Issue> getIssues(long staleMs) {
+        List<Issue> issues = new ArrayList<>();
         if (leak) {
-            return Condition.CRITICAL;
+            issues.add(Issue.LEAK);
         }
-        return isStale(staleMs) ? Condition.WARNING : Condition.HEALTHY;
+        if (isStale(staleMs)) {
+            issues.add(Issue.OFFLINE);
+            return issues;
+        }
+        if (!hasSensorData) {
+            return issues;
+        }
+        if (coolantLevel >= COOLANT_OVERFLOW_PCT) {
+            issues.add(Issue.COOLANT_OVERFLOW);
+        } else if (coolantLevel <= COOLANT_LOW_PCT) {
+            issues.add(Issue.COOLANT_LOW);
+        }
+        if (currentA >= CURRENT_CRITICAL_A) {
+            issues.add(Issue.OVER_CURRENT);
+        } else if (currentA >= CURRENT_HIGH_A) {
+            issues.add(Issue.HIGH_CURRENT);
+        }
+        if (aqi >= AQI_POOR || tvoc >= TVOC_POOR) {
+            issues.add(Issue.POOR_AIR);
+        } else if (aqi >= AQI_ELEVATED || tvoc >= TVOC_ELEVATED) {
+            issues.add(Issue.ELEVATED_AIR);
+        }
+        if (doorOpen) {
+            issues.add(Issue.DOOR_OPEN);
+        }
+        issues.sort((a, b) -> b.severity.compareTo(a.severity));
+        return issues;
     }
 
-    // Health score out of 100 minus 50 for a leak and minus 10 for each AQI level
+    // Worst severity among the issues
+    public Condition getCondition(long staleMs) {
+        Condition worst = Condition.HEALTHY;
+        for (Issue issue : getIssues(staleMs)) {
+            if (issue.severity.compareTo(worst) > 0) {
+                worst = issue.severity;
+            }
+        }
+        return worst;
+    }
+
+    // 100 minus the penalty of every issue, never below 0. An offline rack scores 0.
     public int getHealthScore(long staleMs) {
         if (isStale(staleMs)) {
             return 0;
         }
-        return Math.max(0, 100 - (leak ? 50 : 0) - (aqi * 10));
+        int score = 100;
+        for (Issue issue : getIssues(staleMs)) {
+            score -= issue.penalty;
+        }
+        return Math.max(0, score);
     }
 
     @Override

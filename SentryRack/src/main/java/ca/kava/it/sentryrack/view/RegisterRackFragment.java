@@ -8,6 +8,8 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,6 +25,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import ca.kava.it.sentryrack.R;
 import ca.kava.it.sentryrack.controller.RegisterRackController;
+import ca.kava.it.sentryrack.model.RackInputValidator;
 
 public class RegisterRackFragment extends Fragment implements RegisterRackController.Callback {
 
@@ -52,6 +55,11 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
         controller = new RegisterRackController(this);
         registerButton.setOnClickListener(v -> registerRack());
 
+        // An error disappears as soon as the user edits that field
+        rackNameInput.addTextChangedListener(new ClearErrorWatcher(rackNameLayout));
+        floorInput.addTextChangedListener(new ClearErrorWatcher(floorLayout));
+        roomInput.addTextChangedListener(new ClearErrorWatcher(roomLayout));
+
         return view;
     }
 
@@ -60,7 +68,7 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
         floorLayout.setError(null);
         roomLayout.setError(null);
 
-        registeredRackName = textOf(rackNameInput).trim();
+        registeredRackName = RackInputValidator.normalize(textOf(rackNameInput));
         boolean started = controller.register(registeredRackName, textOf(floorInput), textOf(roomInput));
         registerButton.setEnabled(!started);
     }
@@ -133,5 +141,27 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
 
     private String textOf(TextInputEditText input) {
         return input.getText() == null ? "" : input.getText().toString();
+    }
+
+    // Clears the error of one field when its text changes
+    private static class ClearErrorWatcher implements TextWatcher {
+        private final TextInputLayout layout;
+
+        ClearErrorWatcher(TextInputLayout layout) {
+            this.layout = layout;
+        }
+
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+        }
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+            layout.setError(null);
+        }
+
+        @Override
+        public void afterTextChanged(Editable s) {
+        }
     }
 }

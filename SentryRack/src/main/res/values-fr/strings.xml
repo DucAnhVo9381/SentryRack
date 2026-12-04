@@ -334,4 +334,51 @@
 
     <string name="register_creating_account">Création du compte…</string>
     <string name="register_success">Compte créé avec succès</string>
+
+    <!-- Baies : état, résumé, vide et suppression -->
+    <string name="racks_status_warning">AVERTISSEMENT</string>
+    <string name="racks_status_critical">CRITIQUE</string>
+    <string name="racks_all_normal">Tous les capteurs sont normaux</string>
+    <string name="racks_more_issues">(+%1$d autres)</string>
+    <string name="racks_empty_none">Aucune baie enregistrée</string>
+    <string name="racks_empty_filtered">Aucune baie ne correspond à votre recherche</string>
+    <string name="racks_delete_title">Supprimer la baie</string>
+    <string name="racks_delete_message">Supprimer %1$s et toutes ses données ?</string>
+    <string name="racks_delete_confirm">Supprimer</string>
+    <string name="racks_deleted">%1$s supprimée</string>
+
+    <!-- Problèmes de baie -->
+    <string name="issue_leak">Fuite détectée</string>
+    <string name="issue_coolant_overflow">Débordement du réservoir de liquide</string>
+    <string name="issue_coolant_low">Niveau de liquide bas</string>
+    <string name="issue_over_current">Surintensité détectée</string>
+    <string name="issue_high_current">Courant élevé</string>
+    <string name="issue_poor_air">Mauvaise qualité de l’air</string>
+    <string name="issue_elevated_air">Qualité de l’air en baisse</string>
+    <string name="issue_door_open">Porte de la baie ouverte</string>
+    <string name="issue_offline">Baie hors ligne, aucune mesure récente</string>
+
+    <!-- Écran de détail de la baie -->
+    <string name="rack_detail_issues">Problèmes</string>
+    <string name="rack_detail_no_issues">Aucun problème détecté</string>
+    <string name="rack_detail_last_update">Dernière mise à jour : %1$s</string>
+    <string name="rack_detail_never">Aucune mesure pour le moment</string>
+    <string name="rack_detail_no_value">--</string>
+    <string name="rack_detail_section_coolant">Liquide de refroidissement</string>
+    <string name="rack_detail_section_power">Alimentation</string>
+    <string name="rack_detail_section_door">Accès</string>
+    <string name="rack_detail_section_air">Qualité de l’air</string>
+    <string name="rack_detail_coolant_level">Niveau</string>
+    <string name="rack_detail_current">Courant</string>
+    <string name="rack_detail_power_draw">Puissance</string>
+    <string name="rack_detail_door_state">Porte</string>
+    <string name="rack_detail_aqi">IQA</string>
+    <string name="rack_detail_tvoc">COVT</string>
+    <string name="rack_detail_eco2">eCO₂</string>
+
+    <!-- Enregistrer une baie : saisie invalide -->
+    <string name="register_rack_name_invalid">Utilisez de 1 à 30 lettres, chiffres, espaces ou - _ . #</string>
+    <string name="register_rack_floor_invalid">Utilisez jusqu’à 20 lettres, chiffres, espaces, - ou .</string>
+    <string name="register_rack_room_invalid">Utilisez jusqu’à 30 lettres, chiffres, espaces, - ou .</string>
+
 </resources>

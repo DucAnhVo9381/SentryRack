@@ -43,13 +43,6 @@
     <color name="login_divider">#66FFFFFF</color>
     <color name="login_button_bg">#FFFFFFFF</color>
 
-    <!-- APP BACKGROUND -->
-    <color name="app_bg_top">#FFDCE7FF</color>
-    <color name="app_bg_bottom">#FFF4F7FF</color>
-    <color name="app_bg_grid_line">#1A2454D6</color>
-    <color name="app_bg_circuit_line">#4D2454D6</color>
-    <color name="app_bg_circuit_node">#992454D6</color>
-
     <!-- RACK STATUS COLORS -->
     <color name="status_healthy">#4CAF50</color>
     <color name="status_warning">#FFC107</color>
