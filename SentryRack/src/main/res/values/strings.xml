@@ -344,5 +344,46 @@
     <string name="register_creating_account">Creating Account…</string>
     <string name="register_success">Account created successfully</string>
 
+    <!-- Racks: status, summary, empty and delete texts -->
+    <string name="racks_status_warning">WARNING</string>
+    <string name="racks_status_critical">CRITICAL</string>
+    <string name="racks_all_normal">All sensors normal</string>
+    <string name="racks_more_issues">(+%1$d more)</string>
+    <string name="racks_empty_none">No racks registered yet</string>
+    <string name="racks_empty_filtered">No racks match your search</string>
+    <string name="racks_delete_title">Delete rack</string>
+    <string name="racks_delete_message">Delete %1$s and all its data?</string>
+    <string name="racks_delete_confirm">Delete</string>
+    <string name="racks_deleted">%1$s deleted</string>
+
+    <!-- Rack problems -->
+    <string name="issue_leak">Leak detected</string>
+    <string name="issue_coolant_overflow">Coolant tank overflow</string>
+    <string name="issue_coolant_low">Coolant level low</string>
+    <string name="issue_over_current">Over-current detected</string>
+    <string name="issue_high_current">High current draw</string>
+    <string name="issue_poor_air">Poor air quality</string>
+    <string name="issue_elevated_air">Air quality declining</string>
+    <string name="issue_door_open">Rack door open</string>
+    <string name="issue_offline">Rack offline, no recent readings</string>
+
+    <!-- Rack detail screen -->
+    <string name="rack_detail_issues">Issues</string>
+    <string name="rack_detail_no_issues">No issues detected</string>
+    <string name="rack_detail_last_update">Last update: %1$s</string>
+    <string name="rack_detail_never">No readings yet</string>
+    <string name="rack_detail_no_value">--</string>
+    <string name="rack_detail_section_coolant">Coolant</string>
+    <string name="rack_detail_section_power">Power</string>
+    <string name="rack_detail_section_door">Access</string>
+    <string name="rack_detail_section_air">Air quality</string>
+    <string name="rack_detail_coolant_level">Level</string>
+    <string name="rack_detail_current">Current</string>
+    <string name="rack_detail_power_draw">Power draw</string>
+    <string name="rack_detail_door_state">Door</string>
+    <string name="rack_detail_aqi">AQI</string>
+    <string name="rack_detail_tvoc">TVOC</string>
+    <string name="rack_detail_eco2">eCO₂</string>
+
 
 </resources>
