@@ -319,7 +319,6 @@ public class RackRepository {
                 || (node.getChildrenCount() == 1 && node.hasChild(key));
     }
 
-    // Runs all deletions as one atomic Firebase update
     private void commitDelete(Map<String, Object> updates, DeleteRackCallback callback) {
         rootRef.updateChildren(updates, (error, ref) -> {
             if (error != null) {

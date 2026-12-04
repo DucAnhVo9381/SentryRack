@@ -343,4 +343,6 @@
 
     <string name="register_creating_account">Creating Account…</string>
     <string name="register_success">Account created successfully</string>
+
+
 </resources>
