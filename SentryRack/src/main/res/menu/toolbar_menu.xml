@@ -3,6 +3,14 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!-- Search by rack name. Shown on every screen, it always searches the racks. -->
+    <item
+        android:id="@+id/toolbar_search"
+        android:icon="@drawable/toolbar_search_ic"
+        android:title="@string/racks_search_hint"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:showAsAction="ifRoom|collapseActionView" />
+
     <item
         android:id="@+id/toolbar_alerts"
         android:icon="@drawable/toolbar_alerts_ic"

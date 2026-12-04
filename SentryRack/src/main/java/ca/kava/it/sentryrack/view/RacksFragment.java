@@ -16,11 +16,14 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -28,9 +31,10 @@ import ca.kava.it.sentryrack.R;
 import ca.kava.it.sentryrack.controller.AuthController;
 import ca.kava.it.sentryrack.controller.DashboardRackController;
 import ca.kava.it.sentryrack.controller.RackListAdapter;
+import ca.kava.it.sentryrack.controller.RackFilterController;
 import ca.kava.it.sentryrack.model.RackRepository;
-import ca.kava.it.sentryrack.model.UserData;
 import ca.kava.it.sentryrack.model.RackStatus;
+import ca.kava.it.sentryrack.model.UserData;
 
 public class RacksFragment extends Fragment implements DashboardRackController.Callback {
 
@@ -39,14 +43,25 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
     private final RackRepository rackRepository = new RackRepository();
     private RackListAdapter adapter;
     private DashboardRackController controller;
+    private RackFilterController filterViewModel;
+
+    // Every rack of the user. The adapter only gets the ones that pass search + filter.
+    private List<RackStatus> allRacks = Collections.emptyList();
+
+    private ChipGroup chipGroup;
+    private TextView emptyText;
+    private TextView countText;
 
     // RackData data = dead RackData = OFFLINE
     private final Handler staleHandler = new Handler(Looper.getMainLooper());
     private final Runnable staleRunnable = new Runnable() {
         @Override
         public void run() {
-            if (adapter != null && adapter.getItemCount() > 0) {
-                adapter.notifyItemRangeChanged(0, adapter.getItemCount());
+            if (adapter != null) {
+                applyFilters();
+                if (adapter.getItemCount() > 0) {
+                    adapter.notifyItemRangeChanged(0, adapter.getItemCount());
+                }
             }
             staleHandler.postDelayed(this, STALE_CHECK_INTERVAL_MS);
         }
@@ -57,12 +72,16 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.racks_fragment, container, false);
 
+        filterViewModel = new ViewModelProvider(requireActivity()).get(RackFilterController.class);
+
         RecyclerView recyclerView = view.findViewById(R.id.racksRecyclerView);
+        chipGroup = view.findViewById(R.id.racksFilterChipGroup);
+        emptyText = view.findViewById(R.id.racksEmptyText);
+        countText = view.findViewById(R.id.racksCount);
 
         adapter = new RackListAdapter();
-
-        // Long click listener
-        adapter.setOnItemLongClickListener(rack -> showDeleteDialog(rack));
+        adapter.setOnItemClickListener(rack -> openRackDetail(rack));      // tap = sensor details
+        adapter.setOnItemLongClickListener(rack -> showDeleteDialog(rack)); // long press = delete
 
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         recyclerView.setAdapter(adapter);
@@ -75,7 +94,30 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
                         .replace(R.id.fragment_container, new RegisterRackFragment())
                         .commit());
 
+        // Show the saved filter first, then listen for chip taps
+        chipGroup.check(chipIdFor(filterViewModel.currentStatusFilter()));
+        chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (!checkedIds.isEmpty()) {
+                filterViewModel.setStatusFilter(filterFor(checkedIds.get(0)));
+            }
+        });
+
         return view;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        // Toolbar search text and status filter (also set by the Dashboard status blocks)
+        filterViewModel.getQuery().observe(getViewLifecycleOwner(), query -> applyFilters());
+        filterViewModel.getStatusFilter().observe(getViewLifecycleOwner(), filter -> {
+            int chipId = chipIdFor(filter);
+            if (chipGroup.getCheckedChipId() != chipId) {
+                chipGroup.check(chipId);
+            }
+            applyFilters();
+        });
     }
 
     @Override
@@ -83,7 +125,8 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
         super.onStart();
         UserData currentUserData = new AuthController().getCurrentUser();
         if (currentUserData == null) {
-            adapter.submitList(Collections.emptyList());
+            allRacks = Collections.emptyList();
+            applyFilters();
             return;
         }
         controller.start(currentUserData.getUid());
@@ -100,7 +143,8 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
     @Override
     public void onRacksChanged(List<RackStatus> racks) {
         if (adapter == null) return;
-        adapter.submitList(racks);
+        allRacks = new ArrayList<>(racks);
+        applyFilters();
     }
 
     @Override
@@ -110,22 +154,80 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
         }
     }
 
+    // Search text + status chip decide which racks are shown
+    private void applyFilters() {
+        if (adapter == null || !isAdded()) return;
+
+        List<RackStatus> filtered = RackFilterController.apply(
+                allRacks,
+                filterViewModel.currentQuery(),
+                filterViewModel.currentStatusFilter(),
+                RackStatus.STALE_AFTER_MS);
+        adapter.submitList(filtered);
+
+        countText.setText(getResources().getQuantityString(
+                R.plurals.racks_total_count, filtered.size(), filtered.size()));
+
+        if (filtered.isEmpty()) {
+            emptyText.setText(allRacks.isEmpty()
+                    ? R.string.racks_empty_none
+                    : R.string.racks_empty_filtered);
+            emptyText.setVisibility(View.VISIBLE);
+        } else {
+            emptyText.setVisibility(View.GONE);
+        }
+    }
+
+    private int chipIdFor(RackFilterController.StatusFilter filter) {
+        switch (filter) {
+            case HEALTHY:
+                return R.id.racksChipHealthy;
+            case WARNING:
+                return R.id.racksChipWarning;
+            case CRITICAL:
+                return R.id.racksChipCritical;
+            default:
+                return R.id.racksChipAll;
+        }
+    }
+
+    private RackFilterController.StatusFilter filterFor(int chipId) {
+        if (chipId == R.id.racksChipHealthy) return RackFilterController.StatusFilter.HEALTHY;
+        if (chipId == R.id.racksChipWarning) return RackFilterController.StatusFilter.WARNING;
+        if (chipId == R.id.racksChipCritical) return RackFilterController.StatusFilter.CRITICAL;
+        return RackFilterController.StatusFilter.ALL;
+    }
+
+    // Tap on a rack: open its sensor data screen
+    private void openRackDetail(RackStatus rack) {
+        requireActivity().getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_container, RackDetailFragment.newInstance(rack.rackId, rack.name))
+                .commit();
+    }
+
     // Show delete dialog for long click listener
     private void showDeleteDialog(RackStatus rack) {
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Delete Rack")
-                .setMessage("Delete " + rack.name + "?")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Delete", (dialog, which) -> {
+                .setTitle(R.string.racks_delete_title)
+                .setMessage(getString(R.string.racks_delete_message, rack.name))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.racks_delete_confirm, (dialog, which) -> {
                     rackRepository.deleteRack(rack.rackId, new RackRepository.DeleteRackCallback() {
                         @Override
                         public void onSuccess() {
-                            Toast.makeText(requireContext(), rack.name + " deleted", Toast.LENGTH_LONG).show();
+                            if (getContext() != null) {
+                                Toast.makeText(requireContext(),
+                                        getString(R.string.racks_deleted, rack.name),
+                                        Toast.LENGTH_LONG).show();
+                            }
                         }
 
                         @Override
                         public void onError(String message) {
-                            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                            if (getContext() != null) {
+                                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                            }
                         }
                     });
                 })

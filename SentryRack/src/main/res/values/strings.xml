@@ -63,21 +63,6 @@
     <string name="setting_dark_mode_summary">Easier on the eyes in server rooms</string>
     <string name="setting_portrait_locked_msg">Screen locked to portrait</string>
     <string name="setting_portrait_unlocked_msg">Screen rotation unlocked</string>
-    <string name="sensor_template_title">Sensor data template</string>
-    <string name="sensor_template_summary">Values here are copied as simulated starting readings when a rack has no readings. Existing rack readings are not replaced.</string>
-    <string name="sensor_template_coolant">Coolant level (mm)</string>
-    <string name="sensor_template_leak">Coolant leak detected</string>
-    <string name="sensor_template_current">Current (A)</string>
-    <string name="sensor_template_power">Power (W)</string>
-    <string name="sensor_template_door_open">Door is open</string>
-    <string name="sensor_template_aqi">Air quality index (AQI)</string>
-    <string name="sensor_template_tvoc">TVOC</string>
-    <string name="sensor_template_eco2">eCO₂</string>
-    <string name="sensor_template_save">Save template to Firebase</string>
-    <string name="sensor_template_saved">Sensor template saved to Firebase</string>
-    <string name="sensor_template_save_failed">Could not save sensor template: %1$s</string>
-    <string name="sensor_template_invalid_number">Enter a non-negative number</string>
-    <string name="sensor_template_invalid_integer">Enter a non-negative whole number</string>
 
     <!-- Dashboard screen -->
 
@@ -318,27 +303,19 @@
     <string name="account_google_badge">Signed in with Google</string>
     <string name="account_name">Name</string>
     <string name="account_name_summary">Shown on Account and in the menu</string>
-    <string name="account_role">Role</string>
-    <string name="account_role_summary">Your job in the data centre</string>
-    <string name="account_role_none">Not set</string>
     <string name="account_photo">Profile photo</string>
     <string name="account_photo_summary">Gallery, Google photo or remove</string>
     <string name="account_password_summary">Update your sign-in password</string>
     <string name="account_password_google">Managed by Google</string>
     <string name="account_delete">Delete account</string>
     <string name="account_delete_summary">Removes your profile and sign-in for good</string>
+    <string name="account_logout_summary">Sign out of SentryRack on this phone</string>
 
     <string name="account_name_title">Change name</string>
     <string name="account_name_hint">Full name</string>
     <string name="account_name_error">Enter 2–50 letters</string>
     <string name="account_name_saved">Name updated</string>
 
-    <string name="account_role_title">Your role</string>
-    <string name="role_technician">Data center technician</string>
-    <string name="role_network">Network engineer</string>
-    <string name="role_facility">Facility manager</string>
-    <string name="role_it_admin">IT administrator</string>
-    <string name="account_role_saved">Role updated</string>
 
     <string name="account_photo_gallery">Choose from gallery</string>
     <string name="account_photo_google">Use my Google photo</string>
@@ -366,4 +343,52 @@
 
     <string name="register_creating_account">Creating Account…</string>
     <string name="register_success">Account created successfully</string>
+
+    <!-- Racks: status, summary, empty and delete texts -->
+    <string name="racks_status_warning">WARNING</string>
+    <string name="racks_status_critical">CRITICAL</string>
+    <string name="racks_all_normal">All sensors normal</string>
+    <string name="racks_more_issues">(+%1$d more)</string>
+    <string name="racks_empty_none">No racks registered yet</string>
+    <string name="racks_empty_filtered">No racks match your search</string>
+    <string name="racks_delete_title">Delete rack</string>
+    <string name="racks_delete_message">Delete %1$s and all its data?</string>
+    <string name="racks_delete_confirm">Delete</string>
+    <string name="racks_deleted">%1$s deleted</string>
+
+    <!-- Rack problems -->
+    <string name="issue_leak">Leak detected</string>
+    <string name="issue_coolant_overflow">Coolant tank overflow</string>
+    <string name="issue_coolant_low">Coolant level low</string>
+    <string name="issue_over_current">Over-current detected</string>
+    <string name="issue_high_current">High current draw</string>
+    <string name="issue_poor_air">Poor air quality</string>
+    <string name="issue_elevated_air">Air quality declining</string>
+    <string name="issue_door_open">Rack door open</string>
+    <string name="issue_offline">Rack offline, no recent readings</string>
+
+    <!-- Rack detail screen -->
+    <string name="rack_detail_issues">Issues</string>
+    <string name="rack_detail_no_issues">No issues detected</string>
+    <string name="rack_detail_last_update">Last update: %1$s</string>
+    <string name="rack_detail_never">No readings yet</string>
+    <string name="rack_detail_no_value">--</string>
+    <string name="rack_detail_section_coolant">Coolant</string>
+    <string name="rack_detail_section_power">Power</string>
+    <string name="rack_detail_section_door">Access</string>
+    <string name="rack_detail_section_air">Air quality</string>
+    <string name="rack_detail_coolant_level">Level</string>
+    <string name="rack_detail_current">Current</string>
+    <string name="rack_detail_power_draw">Power draw</string>
+    <string name="rack_detail_door_state">Door</string>
+    <string name="rack_detail_aqi">AQI</string>
+    <string name="rack_detail_tvoc">TVOC</string>
+    <string name="rack_detail_eco2">eCO₂</string>
+
+    <!-- Register Rack: invalid input -->
+    <string name="register_rack_name_invalid">Use 1 to 30 letters, numbers, spaces or - _ . #</string>
+    <string name="register_rack_floor_invalid">Use up to 20 letters, numbers, spaces, - or .</string>
+    <string name="register_rack_room_invalid">Use up to 30 letters, numbers, spaces, - or .</string>
+
+
 </resources>

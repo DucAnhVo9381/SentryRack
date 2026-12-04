@@ -31,12 +31,15 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SearchView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.view.GravityCompat;
 import androidx.core.view.MenuCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
@@ -52,6 +55,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import ca.kava.it.sentryrack.R;
 import ca.kava.it.sentryrack.controller.AuthController;
+import ca.kava.it.sentryrack.controller.RackFilterController;
 import ca.kava.it.sentryrack.model.UserData;
 import ca.kava.it.sentryrack.controller.FeedbackController;
 import ca.kava.it.sentryrack.model.DeviceInfoData;
@@ -65,6 +69,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private DrawerLayout drawerLayout;
     private NavigationView navigationView;
     private BottomNavigationView bottomNav;
+    private ActionBarDrawerToggle drawerToggle;   // menu icon, swapped for a back arrow on sub screens
+
+    // Search text + status filter shared with the Racks screen
+    private RackFilterController filterController;
 
     // Runtime permission variables
     private FusedLocationProviderClient fusedLocationClient;
@@ -104,6 +112,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main_activity);
 
+        filterController = new ViewModelProvider(this).get(RackFilterController.class);
+
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
         createNotificationChannel();
 
@@ -130,11 +140,12 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 txtUserName.setText(currentUserData.getDisplayName());
             }
         }
-        refreshDrawerHeader();   // real name, role and photo
+        refreshDrawerHeader();   // real name and photo
         navigationView.setNavigationItemSelectedListener(this);
-        ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(this, drawerLayout, toolbar, R.string.open_drawer, R.string.close_drawer);
-        drawerLayout.addDrawerListener(toggle);
-        toggle.syncState();
+        drawerToggle = new ActionBarDrawerToggle(this, drawerLayout, toolbar, R.string.open_drawer, R.string.close_drawer);
+        drawerLayout.addDrawerListener(drawerToggle);
+        drawerToggle.syncState();
+        watchScreenForBackArrow();
 
         bottomNav = findViewById(R.id.bottomNavigation);
 
@@ -166,7 +177,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
                 if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
                     drawerLayout.closeDrawer(GravityCompat.START);
-                }else if (current instanceof RegisterRackFragment) {
+                }else if (current instanceof RegisterRackFragment
+                        || current instanceof RackDetailFragment) {
                         setCurrentFragment(new RacksFragment());
                 } else if (!(getSupportFragmentManager().findFragmentById(R.id.fragment_container) instanceof DashboardFragment)) {
                     bottomNav.getMenu().findItem(R.id.dashboard).setChecked(true);
@@ -177,7 +189,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             }
         });
     }
-    // Drawer header: name, role, email and photo from the profile (Account screen).Photo: custom photo > Google photo > app logo. Called again when the profile changes.
+    // Drawer header: name, email and photo from the profile (Account screen).Photo: custom photo > Google photo > app logo. Called again when the profile changes.
 
     /** Drawer header: loads the profile once (app start) and shows it.
      * @author Anvesh Rachakonda
@@ -186,33 +198,28 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     public void refreshDrawerHeader() {
         new ProfileController(new ProfileController.SimpleCallback() {
             @Override
-            public void onProfileLoaded(String name, String email, String roleKey,
+            public void onProfileLoaded(String name, String email,
                                         Bitmap customPhoto, Uri googlePhoto,
                                         boolean isGoogle, boolean hasPassword) {
-                showDrawerProfile(name, email, roleKey, customPhoto, googlePhoto);
+                showDrawerProfile(name, email, customPhoto, googlePhoto);
             }
         }).load();
     }
 
-    /** Shows name, role, email and photo in the drawer header straight away
+    /** Shows name, email and photo in the drawer header straight away
      * (the Account screen calls this the moment the user changes something).
      * Photo: custom > Google > app logo.
      */
-    public void showDrawerProfile(String name, String email, String roleKey,
+    public void showDrawerProfile(String name, String email,
                                   Bitmap customPhoto, Uri googlePhoto) {
         if (isFinishing() || isDestroyed()) return;
         View header = navigationView.getHeaderView(0);
         TextView nameText = header.findViewById(R.id.txtUserName);
-        TextView roleText = header.findViewById(R.id.txtUserRole);
         TextView emailText = header.findViewById(R.id.txtUserEmail);
         ImageView photo = header.findViewById(R.id.profileImage);
 
         if (name != null && !name.isEmpty()) nameText.setText(name);
         if (email != null && !email.isEmpty()) emailText.setText(email);
-
-        int role = ProfileController.roleIndex(roleKey);
-        roleText.setText(role >= 0 ? ProfileController.ROLE_LABELS[role]
-                : R.string.drawer_header_user_role);
 
         if (customPhoto != null) {
             photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -230,7 +237,63 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.toolbar_menu, menu);
         MenuCompat.setGroupDividerEnabled(menu, true);
+        setUpSearch(menu);
         return true;
+    }
+
+    // Toolbar search: searches rack names. On any other screen it jumps to Racks first.
+    private void setUpSearch(Menu menu) {
+        MenuItem searchItem = menu.findItem(R.id.toolbar_search);
+        SearchView searchView = (SearchView) searchItem.getActionView();
+        if (searchView == null) return;
+
+        searchView.setQueryHint(getString(R.string.racks_search_hint));
+        searchView.setMaxWidth(Integer.MAX_VALUE);
+
+        // After a screen rotation the search text is still kept by the filter controller: show it again
+        String savedQuery = filterController.currentQuery();
+        if (!savedQuery.isEmpty()) {
+            searchItem.expandActionView();
+            searchView.setQuery(savedQuery, false);
+        }
+
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                searchView.clearFocus();   // hide the keyboard, keep the results
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                filterController.setQuery(newText);
+                showRacksForSearch(newText);
+                return true;
+            }
+        });
+
+        // Closing the search clears it
+        searchItem.setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
+            @Override
+            public boolean onMenuItemActionExpand(@NonNull MenuItem item) {
+                return true;
+            }
+
+            @Override
+            public boolean onMenuItemActionCollapse(@NonNull MenuItem item) {
+                filterController.setQuery("");
+                return true;
+            }
+        });
+    }
+
+    // Typing in the search while on another screen opens the Racks screen
+    private void showRacksForSearch(String text) {
+        if (text == null || text.trim().isEmpty()) return;
+        Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        if (!(current instanceof RacksFragment)) {
+            bottomNav.setSelectedItemId(R.id.racks);
+        }
     }
 
     @Override
@@ -275,6 +338,37 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 .beginTransaction()
                 .replace(R.id.fragment_container, fragment)
                 .commit();
+    }
+
+    // Register Rack and Rack detail show a back arrow instead of the drawer menu icon.
+    // Listens to every screen change, even the ones started from inside a fragment.
+    private void watchScreenForBackArrow() {
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+                new FragmentManager.FragmentLifecycleCallbacks() {
+                    @Override
+                    public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment fragment) {
+                        if (fragment.getId() != R.id.fragment_container) return;   // ignore dialogs
+                        showBackArrow(fragment instanceof RegisterRackFragment
+                                || fragment instanceof RackDetailFragment);
+                    }
+                }, false);
+    }
+
+    // true = back arrow (drawer locked), false = menu icon (drawer works)
+    private void showBackArrow(boolean show) {
+        if (getSupportActionBar() == null) return;
+        if (show) {
+            drawerToggle.setDrawerIndicatorEnabled(false);
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            drawerToggle.setToolbarNavigationClickListener(
+                    v -> getOnBackPressedDispatcher().onBackPressed());   // same as the system back button
+            drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        } else {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(false);
+            drawerToggle.setDrawerIndicatorEnabled(true);
+            drawerToggle.setToolbarNavigationClickListener(null);
+            drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED);
+        }
     }
 
     public void confirmLogout() {

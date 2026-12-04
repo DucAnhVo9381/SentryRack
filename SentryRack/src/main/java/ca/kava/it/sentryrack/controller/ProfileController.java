@@ -31,12 +31,6 @@ public class ProfileController {
 
     public enum Field { NAME, CURRENT_PASSWORD, NEW_PASSWORD, CONFIRM_PASSWORD, DELETE_PASSWORD }
 
-    /** Stable keys saved in Firebase (users/{uid}/role) - labels come from strings.xml. */
-    public static final String[] ROLE_KEYS = {"technician", "network_engineer",
-            "facility_manager", "it_admin"};
-    public static final int[] ROLE_LABELS = {R.string.role_technician, R.string.role_network,
-            R.string.role_facility, R.string.role_it_admin};
-
     // D4 #28: 9+ characters, lower case, upper case, a digit and a special character
     private static final String PASSWORD_REGEX =
             "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{9,}$";
@@ -47,7 +41,7 @@ public class ProfileController {
     private static final int PHOTO_QUALITY = 80;     // JPEG quality
 
     public interface Callback {
-        void onProfileLoaded(String name, String email, @Nullable String roleKey,
+        void onProfileLoaded(String name, String email,
                              @Nullable Bitmap customPhoto, @Nullable Uri googlePhoto,
                              boolean isGoogleAccount, boolean hasPassword);
         void onFieldError(Field field, @StringRes int errorResId);
@@ -71,10 +65,10 @@ public class ProfileController {
         FirebaseUser user = repository.getUser();
         if (user == null) return;
 
-        repository.loadProfile((name, roleKey, photo) -> {
+        repository.loadProfile((name, photo) -> {
             String shownName = name != null ? name
                     : user.getDisplayName() != null ? user.getDisplayName() : "";
-            callback.onProfileLoaded(shownName, user.getEmail(), roleKey, decodePhoto(photo),
+            callback.onProfileLoaded(shownName, user.getEmail(), decodePhoto(photo),
                     repository.getGooglePhotoUrl(), repository.isGoogleAccount(),
                     repository.hasPassword());
         });
@@ -90,22 +84,6 @@ public class ProfileController {
         }
         repository.updateName(clean, result(R.string.account_name_saved));
         return true;
-    }
-
-    //--- ROLE ---
-
-    public void changeRole(int index) {
-        if (index < 0 || index >= ROLE_KEYS.length) return;
-        repository.setField(ProfileRepository.FIELD_ROLE, ROLE_KEYS[index],
-                result(R.string.account_role_saved));
-    }
-
-    /** Position of a saved role in the list (-1 = not set). */
-    public static int roleIndex(@Nullable String roleKey) {
-        for (int i = 0; i < ROLE_KEYS.length; i++) {
-            if (ROLE_KEYS[i].equals(roleKey)) return i;
-        }
-        return -1;
     }
 
     //--- PHOTO ---

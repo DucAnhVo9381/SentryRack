@@ -31,6 +31,7 @@ import ca.kava.it.sentryrack.model.UserData;
 import ca.kava.it.sentryrack.controller.AuthController;
 import ca.kava.it.sentryrack.controller.DashboardRackController;
 import ca.kava.it.sentryrack.model.RackStatus;
+import ca.kava.it.sentryrack.model.AnalyticsRepository;
 
 public class DashboardFragment extends Fragment implements DashboardRackController.Callback {
     private DashboardRackController rackController;
@@ -71,6 +72,8 @@ public class DashboardFragment extends Fragment implements DashboardRackControll
 
         TextView viewAllAttention = view.findViewById(R.id.dashboardViewAllAttention);
         viewAllAttention.setOnClickListener(v -> {
+            // Analytics: count "View all" taps
+            AnalyticsRepository.log(AnalyticsRepository.EVENT_VIEW_ALL_BUTTON);
             getParentFragmentManager()
                     .beginTransaction()
                     .replace(R.id.fragment_container, new AlertsFragment())
@@ -110,7 +113,12 @@ public class DashboardFragment extends Fragment implements DashboardRackControll
         if (rackController != null) rackController.stop();
         staleHandler.removeCallbacks(staleRunnable);
     }
-
+    // Analytics: count every time the Home screen is shown (D5 #38)
+    @Override
+    public void onResume() {
+        super.onResume();
+        AnalyticsRepository.log(AnalyticsRepository.EVENT_HOME_SCREEN);
+    }
     @Override
     public void onDestroyView() {
         super.onDestroyView();

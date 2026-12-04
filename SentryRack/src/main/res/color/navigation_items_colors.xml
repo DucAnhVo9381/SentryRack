@@ -51,13 +51,6 @@
     <color name="login_divider">#66FFFFFF</color>
     <color name="login_button_bg">#FFFFFFFF</color>
 
-    <!-- APP BACKGROUND -->
-    <color name="app_bg_top">#FFDCE7FF</color>
-    <color name="app_bg_bottom">#FFF4F7FF</color>
-    <color name="app_bg_grid_line">#1A2454D6</color>
-    <color name="app_bg_circuit_line">#4D2454D6</color>
-    <color name="app_bg_circuit_node">#992454D6</color>
-
     <!-- RACK STATUS COLORS -->
     <color name="status_healthy">#4CAF50</color>
     <color name="status_warning">#FFC107</color>
@@ -71,10 +64,8 @@
 
     <!-- <color name="colorTertiary">#FFEC7627</color> -->
 
-
     <!-- SPLASH -->
     <!-- <color name="splash_background">#FF75757E</color> -->
-
 
     <!-- TOOLBAR COLOR -->
     <!-- <color name="menu_background">#FF2B2D31</color> -->
@@ -82,7 +73,6 @@
     <!-- <color name="menu_highlight">#FF3C3F45</color> -->
 
     <!-- <color name="menu_ripple">#29FFFFFF</color> -->
-
 
     <!-- BOTTOM & DRAWER NAV -->
     <!-- <color name="selected">#FFEC7627</color> -->
@@ -92,7 +82,6 @@
     <!-- <color name="header_text">#FF9800</color> -->
 
     <!-- <color name="dialog_button_background">#FFEC7627</color> -->
-
 
     <!-- LOGIN SCREEN COLOR -->
     <!-- <color name="login_bg_start">#FF0E0E12</color> -->
@@ -108,18 +97,6 @@
     <!-- <color name="login_accent">#FFFF8A3D</color> -->
 
     <!-- <color name="login_button_text">#FFE8641C</color> -->
-
-
-    <!-- App Background -->
-    <!-- <color name="app_bg_top">#FF0D1735</color> -->
-
-    <!-- <color name="app_bg_bottom">#FF060A18</color> -->
-
-    <!-- <color name="app_bg_grid_line">#12FFFFFF</color> -->
-
-    <!-- <color name="app_bg_circuit_line">#40FFB74D</color> -->
-
-    <!-- <color name="app_bg_circuit_node">#99FFB74D</color> -->
 
     <!-- App color theme -->
     <!-- <color name="colorPrimary">#FF4C4C54</color> -->
@@ -128,10 +105,8 @@
 
     <!-- <color name="colorTertiary">#FFEC7627</color> -->
 
-
     <!-- SPLASH -->
     <!-- <color name="splash_background">#FF75757E</color> -->
-
 
     <!-- TOOLBAR COLOR -->
     <!-- <color name="menu_background">#FF2B2D31</color> -->
@@ -139,7 +114,6 @@
     <!-- <color name="menu_highlight">#FF3C3F45</color> -->
 
     <!-- <color name="menu_ripple">#29FFFFFF</color> -->
-
 
     <!-- BOTTOM & DRAWER NAV -->
     <!-- <color name="selected">#FFEC7627</color> -->
@@ -149,7 +123,6 @@
     <!-- <color name="header_text">#FF9800</color> -->
 
     <!-- <color name="dialog_button_background">#FFEC7627</color> -->
-
 
     <!-- LOGIN SCREEN COLOR -->
     <!-- <color name="login_bg_start">#FF0E0E12</color> -->
@@ -166,15 +139,4 @@
 
     <!-- <color name="login_button_text">#FFE8641C</color> -->
 
-
-    <!-- App Background -->
-    <!-- <color name="app_bg_top">#FF0D1735</color> -->
-
-    <!-- <color name="app_bg_bottom">#FF060A18</color> -->
-
-    <!-- <color name="app_bg_grid_line">#12FFFFFF</color> -->
-
-    <!-- <color name="app_bg_circuit_line">#40FFB74D</color> -->
-
-    <!-- <color name="app_bg_circuit_node">#99FFB74D</color> -->
 </selector>
