@@ -18,11 +18,8 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
-import android.widget.Toast;
-import android.widget.RatingBar;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -31,12 +28,14 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SearchView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.view.GravityCompat;
 import androidx.core.view.MenuCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
@@ -48,13 +47,12 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.snackbar.Snackbar;
-import com.google.android.material.textfield.TextInputLayout;
 
 import ca.kava.it.sentryrack.R;
 import ca.kava.it.sentryrack.controller.AuthController;
+import ca.kava.it.sentryrack.controller.RacksFilterViewModel;
 import ca.kava.it.sentryrack.model.UserData;
-import ca.kava.it.sentryrack.controller.FeedbackController;
-import ca.kava.it.sentryrack.model.DeviceInfoData;
+
 import android.graphics.Bitmap;
 import android.widget.ImageView;
 import com.bumptech.glide.Glide;
@@ -65,6 +63,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private DrawerLayout drawerLayout;
     private NavigationView navigationView;
     private BottomNavigationView bottomNav;
+
+    // Search text + status filter shared with the Racks screen
+    private RacksFilterViewModel filterViewModel;
 
     // Runtime permission variables
     private FusedLocationProviderClient fusedLocationClient;
@@ -103,6 +104,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main_activity);
+
+        filterViewModel = new ViewModelProvider(this).get(RacksFilterViewModel.class);
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
         createNotificationChannel();
@@ -166,7 +169,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
                 if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
                     drawerLayout.closeDrawer(GravityCompat.START);
-                }else if (current instanceof RegisterRackFragment) {
+                }else if (current instanceof RegisterRackFragment
+                        || current instanceof RackDetailFragment) {
                         setCurrentFragment(new RacksFragment());
                 } else if (!(getSupportFragmentManager().findFragmentById(R.id.fragment_container) instanceof DashboardFragment)) {
                     bottomNav.getMenu().findItem(R.id.dashboard).setChecked(true);
@@ -225,7 +229,63 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.toolbar_menu, menu);
         MenuCompat.setGroupDividerEnabled(menu, true);
+        setUpSearch(menu);
         return true;
+    }
+
+    // Toolbar search: searches rack names. On any other screen it jumps to Racks first.
+    private void setUpSearch(Menu menu) {
+        MenuItem searchItem = menu.findItem(R.id.toolbar_search);
+        SearchView searchView = (SearchView) searchItem.getActionView();
+        if (searchView == null) return;
+
+        searchView.setQueryHint(getString(R.string.racks_search_hint));
+        searchView.setMaxWidth(Integer.MAX_VALUE);
+
+        // After a screen rotation the search text is still in the ViewModel: show it again
+        String savedQuery = filterViewModel.currentQuery();
+        if (!savedQuery.isEmpty()) {
+            searchItem.expandActionView();
+            searchView.setQuery(savedQuery, false);
+        }
+
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                searchView.clearFocus();   // hide the keyboard, keep the results
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                filterViewModel.setQuery(newText);
+                showRacksForSearch(newText);
+                return true;
+            }
+        });
+
+        // Closing the search clears it
+        searchItem.setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
+            @Override
+            public boolean onMenuItemActionExpand(@NonNull MenuItem item) {
+                return true;
+            }
+
+            @Override
+            public boolean onMenuItemActionCollapse(@NonNull MenuItem item) {
+                filterViewModel.setQuery("");
+                return true;
+            }
+        });
+    }
+
+    // Typing in the search while on another screen opens the Racks screen
+    private void showRacksForSearch(String text) {
+        if (text == null || text.trim().isEmpty()) return;
+        Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        if (!(current instanceof RacksFragment)) {
+            bottomNav.setSelectedItemId(R.id.racks);
+        }
     }
 
     @Override
