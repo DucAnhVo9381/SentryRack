@@ -376,4 +376,9 @@
     <string name="rack_detail_tvoc">COVT</string>
     <string name="rack_detail_eco2">eCO₂</string>
 
+    <!-- Enregistrer une baie : saisie invalide -->
+    <string name="register_rack_name_invalid">Utilisez de 1 à 30 lettres, chiffres, espaces ou - _ . #</string>
+    <string name="register_rack_floor_invalid">Utilisez jusqu’à 20 lettres, chiffres, espaces, - ou .</string>
+    <string name="register_rack_room_invalid">Utilisez jusqu’à 30 lettres, chiffres, espaces, - ou .</string>
+
 </resources>

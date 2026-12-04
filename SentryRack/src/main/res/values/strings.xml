@@ -385,5 +385,10 @@
     <string name="rack_detail_tvoc">TVOC</string>
     <string name="rack_detail_eco2">eCO₂</string>
 
+    <!-- Register Rack: invalid input -->
+    <string name="register_rack_name_invalid">Use 1 to 30 letters, numbers, spaces or - _ . #</string>
+    <string name="register_rack_floor_invalid">Use up to 20 letters, numbers, spaces, - or .</string>
+    <string name="register_rack_room_invalid">Use up to 30 letters, numbers, spaces, - or .</string>
+
 
 </resources>
