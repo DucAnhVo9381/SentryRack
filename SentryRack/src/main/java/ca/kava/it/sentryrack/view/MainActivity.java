@@ -34,9 +34,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
 import androidx.core.view.MenuCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
@@ -145,6 +147,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         drawerToggle = new ActionBarDrawerToggle(this, drawerLayout, toolbar, R.string.open_drawer, R.string.close_drawer);
         drawerLayout.addDrawerListener(drawerToggle);
         drawerToggle.syncState();
+        // Our own back arrow, so it does not depend on the theme
+        drawerToggle.setHomeAsUpIndicator(ContextCompat.getDrawable(this, R.drawable.toolbar_back_arrow_ic));
         watchScreenForBackArrow();
 
         bottomNav = findViewById(R.id.bottomNavigation);
@@ -347,25 +351,22 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 new FragmentManager.FragmentLifecycleCallbacks() {
                     @Override
                     public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment fragment) {
-                        if (fragment.getId() != R.id.fragment_container) return;   // ignore dialogs
+                        if (fragment instanceof DialogFragment) return;   // dialogs do not change the screen
                         showBackArrow(fragment instanceof RegisterRackFragment
                                 || fragment instanceof RackDetailFragment);
                     }
                 }, false);
     }
 
-    // true = back arrow (drawer locked), false = menu icon (drawer works)
+    // true = back arrow (drawer locked), false = menu icon (drawer works).
+    // The drawer toggle alone swaps the icon, the ActionBar is not touched.
     private void showBackArrow(boolean show) {
-        if (getSupportActionBar() == null) return;
+        drawerToggle.setDrawerIndicatorEnabled(!show);   // disabled = back arrow
         if (show) {
-            drawerToggle.setDrawerIndicatorEnabled(false);
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             drawerToggle.setToolbarNavigationClickListener(
                     v -> getOnBackPressedDispatcher().onBackPressed());   // same as the system back button
             drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
         } else {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(false);
-            drawerToggle.setDrawerIndicatorEnabled(true);
             drawerToggle.setToolbarNavigationClickListener(null);
             drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED);
         }
