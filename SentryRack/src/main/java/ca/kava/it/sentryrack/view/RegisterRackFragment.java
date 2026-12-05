@@ -25,7 +25,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import ca.kava.it.sentryrack.R;
 import ca.kava.it.sentryrack.controller.RegisterRackController;
-import ca.kava.it.sentryrack.model.RackInputValidator;
+import ca.kava.it.sentryrack.model.InputValidator;
 
 public class RegisterRackFragment extends Fragment implements RegisterRackController.Callback {
 
@@ -68,7 +68,7 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
         floorLayout.setError(null);
         roomLayout.setError(null);
 
-        registeredRackName = RackInputValidator.normalize(textOf(rackNameInput));
+        registeredRackName = InputValidator.normalizeSpaces(textOf(rackNameInput));
         boolean started = controller.register(registeredRackName, textOf(floorInput), textOf(roomInput));
         registerButton.setEnabled(!started);
     }

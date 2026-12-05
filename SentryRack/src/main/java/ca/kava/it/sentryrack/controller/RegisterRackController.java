@@ -9,7 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import ca.kava.it.sentryrack.R;
-import ca.kava.it.sentryrack.model.RackInputValidator;
+import ca.kava.it.sentryrack.model.InputValidator;
 import ca.kava.it.sentryrack.model.RackRegistration;
 import ca.kava.it.sentryrack.model.RackRepository;
 import ca.kava.it.sentryrack.model.UserData;
@@ -39,17 +39,17 @@ public class RegisterRackController {
     }
 
     public boolean register(String rackName, String floorName, String roomName) {
-        String rack = RackInputValidator.normalize(rackName);
-        String floor = RackInputValidator.normalize(floorName);
-        String room = RackInputValidator.normalize(roomName);
+        String rack = InputValidator.normalizeSpaces(rackName);
+        String floor = InputValidator.normalizeSpaces(floorName);
+        String room = InputValidator.normalizeSpaces(roomName);
 
         // Check every field so the user sees all the problems at once
         boolean valid = true;
-        valid &= showFieldError(Field.RACK_NAME, RackInputValidator.validateRackName(rack),
+        valid &= checkField(Field.RACK_NAME, rack, InputValidator.isValidRackName(rack),
                 R.string.register_rack_name_error, R.string.register_rack_name_invalid);
-        valid &= showFieldError(Field.FLOOR, RackInputValidator.validateFloor(floor),
+        valid &= checkField(Field.FLOOR, floor, InputValidator.isValidFloorName(floor),
                 R.string.register_rack_floor_error, R.string.register_rack_floor_invalid);
-        valid &= showFieldError(Field.ROOM, RackInputValidator.validateRoom(room),
+        valid &= checkField(Field.ROOM, room, InputValidator.isValidRoomName(room),
                 R.string.register_rack_room_error, R.string.register_rack_room_invalid);
         if (!valid) {
             return false;
@@ -85,13 +85,13 @@ public class RegisterRackController {
     }
 
     // Sends the right error text to the screen. Returns true when the field is valid.
-    private boolean showFieldError(Field field, RackInputValidator.Result result,
-                                   int emptyErrorResId, int invalidErrorResId) {
-        if (result == RackInputValidator.Result.EMPTY) {
+    private boolean checkField(Field field, String value, boolean isValid,
+                               int emptyErrorResId, int invalidErrorResId) {
+        if (InputValidator.isBlank(value)) {
             callback.onFieldError(field, emptyErrorResId);
             return false;
         }
-        if (result == RackInputValidator.Result.INVALID) {
+        if (!isValid) {
             callback.onFieldError(field, invalidErrorResId);
             return false;
         }

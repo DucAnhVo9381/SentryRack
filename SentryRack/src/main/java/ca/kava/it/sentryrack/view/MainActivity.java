@@ -56,6 +56,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 
 import ca.kava.it.sentryrack.R;
+import ca.kava.it.sentryrack.controller.AlertWatcher;
 import ca.kava.it.sentryrack.controller.AuthController;
 import ca.kava.it.sentryrack.controller.RackFilterController;
 import ca.kava.it.sentryrack.model.UserData;
@@ -75,6 +76,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     // Search text + status filter shared with the Racks screen
     private RackFilterController filterController;
+
+    // Saves new alerts under the racks while the app is open
+    private AlertWatcher alertWatcher;
 
     // Runtime permission variables
     private FusedLocationProviderClient fusedLocationClient;
@@ -115,6 +119,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         setContentView(R.layout.main_activity);
 
         filterController = new ViewModelProvider(this).get(RackFilterController.class);
+        alertWatcher = new AlertWatcher();
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
         createNotificationChannel();
@@ -342,6 +347,21 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 .beginTransaction()
                 .replace(R.id.fragment_container, fragment)
                 .commit();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        UserData user = new AuthController().getCurrentUser();
+        if (user != null) {
+            alertWatcher.start(user.getUid());
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        alertWatcher.stop();
     }
 
     // Register Rack and Rack detail show a back arrow instead of the drawer menu icon.
