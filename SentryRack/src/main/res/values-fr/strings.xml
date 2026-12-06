@@ -440,4 +440,8 @@
     <string name="about_message_header">Message pour l\'âme</string>
     <string name="about_message_title">Le problème de l\'IA dans l\'art</string>
 
+    <!-- Dashboard alerts -->
+    <string name="dashboard_alert_leak">Fuite de liquide de refroidissement détectée</string>
+    <string name="dashboard_alert_offline">Rack hors ligne</string>
+
 </resources>

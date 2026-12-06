@@ -454,5 +454,9 @@
     <string name="about_message_title">The problem with AI in art</string>
     <string name="about_message_author" translatable="false">- Cole Tratchel -</string>
 
+    <!-- Dashboard alerts -->
+    <string name="dashboard_alert_leak">Coolant leak detected</string>
+    <string name="dashboard_alert_offline">Rack offline</string>
+
 
 </resources>
