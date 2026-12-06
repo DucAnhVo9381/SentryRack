@@ -423,4 +423,8 @@
     <string name="activity_item_title_placeholder">Racks créés</string>
     <string name="activity_item_detail_placeholder">R-001 • Niveaux de COV élevés</string>
 
+    <!-- Login branding -->
+    <string name="login_logo_description">Logo de SentryRack</string>
+    <string name="login_tagline">Plateforme de surveillance au niveau du rack</string>
+
 </resources>
