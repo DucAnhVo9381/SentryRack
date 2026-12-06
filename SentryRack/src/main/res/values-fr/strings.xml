@@ -419,4 +419,8 @@
     <string name="dashboard_item_message_placeholder">Niveaux de COV élevés détectés</string>
     <string name="dashboard_item_time_placeholder">il y a 0 min</string>
 
+    <!-- Activity item -->
+    <string name="activity_item_title_placeholder">Racks créés</string>
+    <string name="activity_item_detail_placeholder">R-001 • Niveaux de COV élevés</string>
+
 </resources>

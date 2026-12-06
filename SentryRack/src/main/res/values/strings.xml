@@ -431,5 +431,9 @@
     <string name="dashboard_item_message_placeholder">High VOC Levels Detected</string>
     <string name="dashboard_item_time_placeholder">0m ago</string>
 
+    <!-- Activity item -->
+    <string name="activity_item_title_placeholder">Racks created</string>
+    <string name="activity_item_detail_placeholder">R-001 • High VOC Levels</string>
+
 
 </resources>
