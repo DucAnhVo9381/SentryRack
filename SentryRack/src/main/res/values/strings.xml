@@ -466,5 +466,8 @@
     <string name="contact_call_icon_description">Phone icon</string>
     <string name="contact_web_icon_description">Website icon</string>
 
+    <string name="register_rack_add_icon_description">Add rack</string>
+    <string name="register_rack_info_icon_description">Information</string>
+
 
 </resources>

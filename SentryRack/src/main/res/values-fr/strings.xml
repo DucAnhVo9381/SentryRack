@@ -452,4 +452,7 @@
     <string name="contact_call_icon_description">Icône de téléphone</string>
     <string name="contact_web_icon_description">Icône de site Web</string>
 
+    <string name="register_rack_add_icon_description">Ajouter un rack</string>
+    <string name="register_rack_info_icon_description">Information</string>
+
 </resources>
