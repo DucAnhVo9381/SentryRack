@@ -426,5 +426,10 @@
     <string name="alert_item_view_rack">View Rack</string>
     <string name="alert_item_acknowledge">Acknowledge</string>
 
+    <!-- Dashboard item -->
+    <string name="dashboard_item_rack_placeholder" translatable="false">R-001</string>
+    <string name="dashboard_item_message_placeholder">High VOC Levels Detected</string>
+    <string name="dashboard_item_time_placeholder">0m ago</string>
+
 
 </resources>

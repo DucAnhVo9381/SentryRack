@@ -415,4 +415,8 @@
     <string name="alert_item_view_rack">Voir le rack</string>
     <string name="alert_item_acknowledge">Confirmer</string>
 
+    <!-- Dashboard item -->
+    <string name="dashboard_item_message_placeholder">Niveaux de COV élevés détectés</string>
+    <string name="dashboard_item_time_placeholder">il y a 0 min</string>
+
 </resources>
