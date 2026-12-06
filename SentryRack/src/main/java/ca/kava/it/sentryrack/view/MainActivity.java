@@ -48,6 +48,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -67,6 +68,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private NavigationView navigationView;
     private BottomNavigationView bottomNav;
     private ActionBarDrawerToggle drawerToggle;   // menu icon, swapped for a back arrow on sub screens
+    private ExtendedFloatingActionButton registerRackFab;
 
     // Search text + status filter shared with the Racks screen
     private RackFilterController filterController;
@@ -169,6 +171,16 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             requestLocation();
         }
 
+        // When user click on fab button, the previous screen will be added to a stack through fragment manager so back arrow works properly
+        registerRackFab = findViewById(R.id.registerRackFab);
+        registerRackFab.setOnClickListener(v ->
+                getSupportFragmentManager()
+                        .beginTransaction()
+                        .replace(R.id.fragment_container, new RegisterRackFragment())
+                        .addToBackStack(null)
+                        .commit()
+        );
+
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -176,9 +188,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
                 if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
                     drawerLayout.closeDrawer(GravityCompat.START);
-                }else if (current instanceof RegisterRackFragment
-                        || current instanceof RackDetailFragment) {
-                        setCurrentFragment(new RacksFragment());
+                }else if (current instanceof RegisterRackFragment || current instanceof RackDetailFragment) {
+                    getSupportFragmentManager().popBackStack();
                 } else if (!(getSupportFragmentManager().findFragmentById(R.id.fragment_container) instanceof DashboardFragment)) {
                     bottomNav.getMenu().findItem(R.id.dashboard).setChecked(true);
                     bottomNav.setSelectedItemId(R.id.dashboard);
@@ -188,8 +199,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             }
         });
     }
-    // Drawer header: name, email and photo from the profile (Account screen).Photo: custom photo > Google photo > app logo. Called again when the profile changes.
 
+    // Drawer header: name, email and photo from the profile (Account screen).Photo: custom photo > Google photo > app logo. Called again when the profile changes.
     /** Drawer header: loads the profile once (app start) and shows it.
      * @author Anvesh Rachakonda
      * @date 2026-11-22
@@ -354,6 +365,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                         if (fragment instanceof DialogFragment) return;   // dialogs do not change the screen
                         showBackArrow(fragment instanceof RegisterRackFragment
                                 || fragment instanceof RackDetailFragment);
+
+                        updateFabVisibility(fragment);
                     }
                 }, false);
     }
@@ -369,6 +382,20 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         } else {
             drawerToggle.setToolbarNavigationClickListener(null);
             drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED);
+        }
+    }
+
+    // Fab only appears on the main monitoring screens
+    private void updateFabVisibility(Fragment fragment) {
+        boolean show = fragment instanceof DashboardFragment
+                        || fragment instanceof AlertsFragment
+                        || fragment instanceof ActivityFragment;
+
+        if(show) {
+            registerRackFab.hide();
+            registerRackFab.postDelayed(() -> registerRackFab.show(), 75);      // Replay the fab entrance animation when navigating between screens that support the fab (comply with android standard)
+        } else {
+            registerRackFab.hide();     // Material hide animation
         }
     }
 
