@@ -64,56 +64,6 @@
     <string name="setting_portrait_locked_msg">Screen locked to portrait</string>
     <string name="setting_portrait_unlocked_msg">Screen rotation unlocked</string>
 
-    <!-- Dashboard screen -->
-
-    <!-- Racks screen -->
-    <string name="racks_title">Racks</string>
-    <string name="racks_subtitle">Manage and investigate server racks</string>
-    <string name="racks_search_hint">Search racks...</string>
-    <string name="racks_chip_all">All</string>
-    <string name="racks_chip_healthy">Healthy</string>
-    <string name="racks_chip_warning">Warning</string>
-    <string name="racks_chip_critical">Critical</string>
-    <string name="racks_register_button">Register Rack</string>
-    <plurals name="racks_total_count">
-        <item quantity="one">%d Rack</item>
-        <item quantity="other">%d Racks</item>
-    </plurals>
-    <string name="racks_health_label">Health Score</string>
-    <string name="racks_status_offline">OFFLINE</string>
-    <string name="racks_status_leak">LEAK</string>
-    <string name="racks_status_healthy">Healthy</string>
-    <string name="racks_simulated_data">SIMULATED DATA</string>
-    <string name="racks_no_sensor_data">No sensor readings available</string>
-    <string name="racks_door_open">OPEN</string>
-    <string name="racks_door_closed">Closed</string>
-
-    <!-- Register rack screen -->
-    <string name="required_marker" translatable="false">" *"</string>
-    <string name="register_rack_title">Register Rack</string>
-    <string name="register_rack_subtitle">Add a new rack to your system</string>
-    <string name="register_rack_name_label">Rack Name</string>
-    <string name="register_rack_name_hint">e.g. R-001</string>
-    <string name="register_rack_floor_label">Floor</string>
-    <string name="register_rack_floor_hint">e.g. Floor 1</string>
-    <string name="register_rack_room_label">Room</string>
-    <string name="register_rack_room_hint">e.g. Room A</string>
-    <string name="register_rack_info">Only rack information is required. Health status and sensor readings will be monitored automatically after registration.</string>
-    <string name="register_rack_button">Register Rack</string>
-    <string name="register_rack_name_error">Rack name is required</string>
-    <string name="register_rack_floor_error">Floor is required</string>
-    <string name="register_rack_room_error">Room is required</string>
-    <string name="register_rack_duplicate_error">A rack with this name already exists in this room</string>
-    <string name="register_rack_login_required">Please sign in before registering a rack.</string>
-    <string name="register_rack_failed">Could not register the rack: %1$s</string>
-    <string name="register_rack_success_title">Rack registered</string>
-    <string name="register_rack_success_message">%1$s was added.\n\nRack ID:\n%2$s\n\nIf Firebase /sensorTemplate is configured, its readings were copied into /latest/%2$s as simulated starting values. Your sensor application should update that rack’s readings and set simulated to false.</string>
-    <string name="register_rack_copy_id">Copy ID</string>
-    <string name="register_rack_done">Done</string>
-    <string name="register_rack_id_copied">Rack ID copied</string>
-    <string name="register_rack_clip_label">Rack ID</string>
-
-
     <!-- UserData (profile) screen - bottom navigation tab -->
     <string name="user_name_default">User</string>
     <string name="user_change_password">Change password</string>
@@ -237,9 +187,9 @@
     <string name="about_monitor_leak">Water leaks</string>
     <string name="about_team_header">Our team</string>
     <string name="about_member_1" translatable="false">Andres \"Jack of all trades, master of none\" Zambrano</string>
-    <string name="about_member_2" translatable="false">Duc Anh \"The egotistical hater\" Volk</string>
-    <string name="about_member_3" translatable="false">Anvesh \"The crafty pretender\" Rachakonda</string>
-    <string name="about_member_4" translatable="false">Krushna \"The privileged sweet talker\" Patel</string>
+    <string name="about_member_2" translatable="false">Duc Anh \"Crybaby\" Volk</string>
+    <string name="about_member_3" translatable="false">Anvesh \"Crafty\" Rachakonda</string>
+    <string name="about_member_4" translatable="false">Krushna \"Sweet talker\" Patel</string>
     <string name="about_group" translatable="false">Group KAVA · Humber Polytechnic</string>
     <string name="about_copyright">© 2026 Sentry Rack. All rights reserved.</string>
     <string name="about_message"><![CDATA[Let\'s just call it how it is. If you claim to have a passion for some kind of art or hobby and you use artificial intelligence for any step of that process, you should just give up. The reality is AI has never been and will never be just a tool. It is a fast-forward button for lazy or talentless people to skip past the difficult part of a project. And I think that is where so many people misinterpret what art really is. 10% of the effort that goes on behind a film or a book or a painting was finding the idea. The rest was the journey. The rest was the struggles that went behind actually carrying it out. That is what makes something beautiful. And if you\'re using a program to promt your way to the finish line, at the end of the day, you\'re not an artist. You\'re someone who knows how to work a keyboard.]]></string>
@@ -344,9 +294,28 @@
     <string name="register_creating_account">Creating Account…</string>
     <string name="register_success">Account created successfully</string>
 
+    <!-- Racks screen -->
+    <string name="racks_title">Racks</string>
+    <string name="racks_subtitle">Manage and investigate server racks</string>
+    <string name="racks_search_hint">Search racks...</string>
+    <string name="racks_chip_all">All</string>
+    <string name="racks_chip_healthy">Healthy</string>
+    <string name="racks_chip_warning">Warning</string>
+    <string name="racks_chip_critical">Critical</string>
+    <string name="racks_register_button">Register Rack</string>
+    <plurals name="racks_total_count">
+        <item quantity="one">%d Rack</item>
+        <item quantity="other">%d Racks</item>
+    </plurals>
+    <string name="racks_health_label">Health Score</string>
+    <string name="racks_status_offline">Offline</string>
+    <string name="racks_status_healthy">Healthy</string>
+    <string name="racks_door_open">Open</string>
+    <string name="racks_door_closed">Closed</string>
+
     <!-- Racks: status, summary, empty and delete texts -->
-    <string name="racks_status_warning">WARNING</string>
-    <string name="racks_status_critical">CRITICAL</string>
+    <string name="racks_status_warning">Warning</string>
+    <string name="racks_status_critical">Critical</string>
     <string name="racks_all_normal">All sensors normal</string>
     <string name="racks_more_issues">(+%1$d more)</string>
     <string name="racks_empty_none">No racks registered yet</string>
@@ -390,5 +359,29 @@
     <string name="register_rack_floor_invalid">Use up to 20 letters, numbers, spaces, - or .</string>
     <string name="register_rack_room_invalid">Use up to 30 letters, numbers, spaces, - or .</string>
 
+    <!-- Register rack screen -->
+    <string name="required_marker" translatable="false">" *"</string>
+    <string name="register_rack_title">Register Rack</string>
+    <string name="register_rack_subtitle">Add a new rack to your system</string>
+    <string name="register_rack_name_label">Rack Name</string>
+    <string name="register_rack_name_hint">e.g. R-001</string>
+    <string name="register_rack_floor_label">Floor</string>
+    <string name="register_rack_floor_hint">e.g. Floor 1</string>
+    <string name="register_rack_room_label">Room</string>
+    <string name="register_rack_room_hint">e.g. Room A</string>
+    <string name="register_rack_info">Only rack information is required. Health status and sensor readings will be monitored automatically after registration.</string>
+    <string name="register_rack_button">Register Rack</string>
+    <string name="register_rack_name_error">Rack name is required</string>
+    <string name="register_rack_floor_error">Floor is required</string>
+    <string name="register_rack_room_error">Room is required</string>
+    <string name="register_rack_duplicate_error">A rack with this name already exists in this room</string>
+    <string name="register_rack_login_required">Please sign in before registering a rack.</string>
+    <string name="register_rack_failed">Could not register the rack: %1$s</string>
+    <string name="register_rack_success_title">Rack registered</string>
+    <string name="register_rack_success_message">%1$s was added.\n\nRack ID:\n%2$s\n\nIf Firebase /sensorTemplate is configured, its readings were copied into /latest/%2$s as simulated starting values. Your sensor application should update that rack’s readings and set simulated to false.</string>
+    <string name="register_rack_copy_id">Copy ID</string>
+    <string name="register_rack_done">Done</string>
+    <string name="register_rack_id_copied">Rack ID copied</string>
+    <string name="register_rack_clip_label">Rack ID</string>
 
 </resources>

@@ -273,7 +273,7 @@ public class DashboardRackController {
         RackStatus current = items.get(rackId);
         if (current == null) return;
         items.put(rackId, new RackStatus(rackId, names.get(rackId), floorNames.getOrDefault(rackId, ""), roomNames.getOrDefault(rackId, ""), current.timestamp,
-                current.simulated, current.hasSensorData, current.coolantLevel,
+                current.hasSensorData, current.coolantLevel,
                 current.leak, current.currentA,
                 current.powerW, current.doorOpen, current.aqi, current.tvoc, current.eco2));
         publish();

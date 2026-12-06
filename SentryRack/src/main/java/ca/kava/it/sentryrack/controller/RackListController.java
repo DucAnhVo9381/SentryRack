@@ -107,7 +107,7 @@ public class RackListController {
                         RackStatus cur = items.get(rackId);
                         if (cur != null) {
                             items.put(rackId, new RackStatus(rackId, names.get(rackId), cur.floorName, cur.roomName,
-                                    cur.timestamp, cur.simulated, cur.hasSensorData,
+                                    cur.timestamp, cur.hasSensorData,
                                     cur.coolantLevel, cur.leak, cur.currentA,
                                     cur.powerW, cur.doorOpen, cur.aqi, cur.tvoc, cur.eco2));
                             publish();
