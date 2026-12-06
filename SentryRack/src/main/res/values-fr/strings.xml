@@ -436,4 +436,8 @@
 
     <string name="register_rack_image_description">Rack</string>
 
+    <!-- About message -->
+    <string name="about_message_header">Message pour l\'âme</string>
+    <string name="about_message_title">Le problème de l\'IA dans l\'art</string>
+
 </resources>

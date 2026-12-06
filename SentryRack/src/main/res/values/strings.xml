@@ -449,5 +449,10 @@
 
     <string name="register_rack_image_description">Rack</string>
 
+    <!-- About message -->
+    <string name="about_message_header">Message for the soul</string>
+    <string name="about_message_title">The problem with AI in art</string>
+    <string name="about_message_author" translatable="false">- Cole Tratchel -</string>
+
 
 </resources>

@@ -200,7 +200,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/about_section_space"
             android:layout_marginBottom="@dimen/about_space_small"
-            android:text="Message for the soul"
+            android:text="@string/about_message_header"
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textStyle="bold" />
 
@@ -219,7 +219,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingVertical="@dimen/about_space_small"
-                    android:text="The problem with AI in art"
+                    android:text="@string/about_message_title"
                     android:textStyle="bold"
                     android:gravity="center"
                     android:textAppearance="?attr/textAppearanceBodyLarge" />
@@ -235,7 +235,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/about_space_small"
-                    android:text="- Cole Tratchel -"
+                    android:text="@string/about_message_author"
                     android:textStyle="italic"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
