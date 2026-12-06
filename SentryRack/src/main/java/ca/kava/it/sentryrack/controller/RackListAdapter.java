@@ -9,7 +9,6 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -100,16 +99,12 @@ public class RackListAdapter extends ListAdapter<RackStatus, RackListAdapter.VH>
         public final TextView racksName;
         public final TextView racksStatusChip;
         public final TextView racksLocation;
-        public final ProgressBar racksHealthProgress;
-        public final TextView racksHealthValue;
 
         public VH(@NonNull View v) {
             super(v);
             racksName = v.findViewById(R.id.racksName);
             racksStatusChip = v.findViewById(R.id.racksStatusChip);
             racksLocation = v.findViewById(R.id.racksLocation);
-            racksHealthProgress = v.findViewById(R.id.racksHealthProgress);
-            racksHealthValue = v.findViewById(R.id.racksHealthValue);
         }
     }
 

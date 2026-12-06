@@ -16,6 +16,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -25,7 +26,7 @@ import java.util.List;
 
 import ca.kava.it.sentryrack.R;
 import ca.kava.it.sentryrack.controller.DashboardListAdapter;
-import ca.kava.it.sentryrack.controller.RackListAdapter;
+import ca.kava.it.sentryrack.controller.RackFilterController;
 import ca.kava.it.sentryrack.model.DashboardModel;
 import ca.kava.it.sentryrack.model.UserData;
 import ca.kava.it.sentryrack.controller.AuthController;
@@ -41,6 +42,7 @@ public class DashboardFragment extends Fragment implements DashboardRackControll
     private TextView healthyCount;
     private TextView warningCount;
     private TextView criticalCount;
+    private RackFilterController filterViewModel;
 
     private static final long STALE_CHECK_INTERVAL_MS = 20_000;
     private final Handler staleHandler = new Handler(Looper.getMainLooper());
@@ -62,6 +64,8 @@ public class DashboardFragment extends Fragment implements DashboardRackControll
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.dashboard_fragment, container, false);
+
+        filterViewModel = new ViewModelProvider(requireActivity()).get(RackFilterController.class);
 
         AuthController authController = new AuthController();
         UserData currentUserData = authController.getCurrentUser();
@@ -85,11 +89,31 @@ public class DashboardFragment extends Fragment implements DashboardRackControll
         warningCount = view.findViewById(R.id.dashboardWarningCount);
         criticalCount = view.findViewById(R.id.dashboardCriticalCount);
 
+        View healthyCard = view.findViewById(R.id.dashboardHealthyCard);
+        View warningCard = view.findViewById(R.id.dashboardWarningCard);
+        View criticalCard = view.findViewById(R.id.dashboardCriticalCard);
+
         RecyclerView attentionRecycler = view.findViewById(R.id.dashboardRecyclerView);
         dashboardListAdapter = new DashboardListAdapter();
         attentionRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         attentionRecycler.setAdapter(dashboardListAdapter);
         rackController = new DashboardRackController(this);
+
+        // When user click on the card view, they will be taken to racks screen with the matching filter chip selected
+        healthyCard.setOnClickListener(v -> {
+            filterViewModel.setStatusFilter(RackFilterController.StatusFilter.HEALTHY);
+            ((MainActivity) requireActivity()).selectBottomNavItem(R.id.racks);
+        });
+
+        warningCard.setOnClickListener(v -> {
+            filterViewModel.setStatusFilter(RackFilterController.StatusFilter.WARNING);
+            ((MainActivity) requireActivity()).selectBottomNavItem(R.id.racks);
+        });
+
+        criticalCard.setOnClickListener(v -> {
+            filterViewModel.setStatusFilter(RackFilterController.StatusFilter.CRITICAL);
+            ((MainActivity) requireActivity()).selectBottomNavItem(R.id.racks);
+        });
 
         return view;
     }
@@ -113,6 +137,7 @@ public class DashboardFragment extends Fragment implements DashboardRackControll
         if (rackController != null) rackController.stop();
         staleHandler.removeCallbacks(staleRunnable);
     }
+
     // Analytics: count every time the Home screen is shown (D5 #38)
     @Override
     public void onResume() {

@@ -339,6 +339,11 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 .commit();
     }
 
+    // Navigate from Dashboard to Racks through bottom navigation (keep setCurrentFragment private)
+    public void selectBottomNavItem(int itemId) {
+        bottomNav.setSelectedItemId(itemId);
+    }
+
     // Register Rack and Rack detail show a back arrow instead of the drawer menu icon.
     // Listens to every screen change, even the ones started from inside a fragment.
     private void watchScreenForBackArrow() {

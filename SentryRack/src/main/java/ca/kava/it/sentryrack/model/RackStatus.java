@@ -54,9 +54,12 @@ public class RackStatus {
 
     public final String rackId;
     public final String name;
+    public final String floorName;
+    public final String roomName;
     public final long timestamp;
     public final boolean hasSensorData;
     public final double coolantLevel;
+    public final boolean leak;
     public final double currentA;
     public final double powerW;
     public final boolean doorOpen;
@@ -65,15 +68,18 @@ public class RackStatus {
     public final int eco2;
     public final HealthReport report;          // null when the script has not reported yet
 
-    public RackStatus(String rackId, String name, long timestamp,
+    public RackStatus(String rackId, String name, String floorName, String roomName, long timestamp,
                       boolean hasSensorData,
-                      double coolantLevel, double currentA, double powerW, boolean doorOpen,
+                      double coolantLevel,boolean leak, double currentA, double powerW, boolean doorOpen,
                       int aqi, int tvoc, int eco2, HealthReport report) {
         this.rackId = rackId;
         this.name = name;
+        this.floorName = floorName;
+        this.roomName = roomName;
         this.timestamp = timestamp;
         this.hasSensorData = hasSensorData;
         this.coolantLevel = coolantLevel;
+        this.leak = leak;
         this.currentA = currentA;
         this.powerW = powerW;
         this.doorOpen = doorOpen;
@@ -84,14 +90,16 @@ public class RackStatus {
     }
 
     public static RackStatus placeholder(String rackId, String name) {
-        return new RackStatus(rackId, name, 0, false,
-                0, 0, 0, false, 0, 0, 0, null);
+        return new RackStatus(rackId, name, "", "", 0, false,
+                0, false, 0, 0, false, 0, 0, 0, null);
     }
 
-    public static RackStatus fromSnapshot(String rackId, String name, DataSnapshot s) {
+    public static RackStatus fromSnapshot(String rackId, String name, String floorName, String roomName, DataSnapshot s) {
         return new RackStatus(
                 rackId,
                 name,
+                floorName,
+                roomName,
                 num(s.child("timestamp").getValue()).longValue(),
                 s.child("coolantLevel").exists() || s.child("current").exists()
                         || s.child("door").exists() || s.child("airQuality").exists(),
@@ -189,12 +197,14 @@ public class RackStatus {
                 && Double.compare(powerW, r.powerW) == 0 && doorOpen == r.doorOpen
                 && aqi == r.aqi && tvoc == r.tvoc && eco2 == r.eco2
                 && rackId.equals(r.rackId) && Objects.equals(name, r.name)
+                && Objects.equals(floorName, r.floorName)
+                && Objects.equals(roomName, r.roomName)
                 && Objects.equals(report, r.report);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(rackId, name, timestamp, hasSensorData, coolantLevel, currentA,
+        return Objects.hash(rackId, name, floorName, roomName, timestamp, hasSensorData, coolantLevel, leak, currentA,
                 powerW, doorOpen, aqi, tvoc, eco2, report);
     }
 }

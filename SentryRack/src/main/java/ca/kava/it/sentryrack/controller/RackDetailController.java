@@ -40,7 +40,7 @@ public class RackDetailController {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 callback.onRackChanged(snapshot.exists()
-                        ? RackStatus.fromSnapshot(rackId, name, snapshot)
+                        ? RackStatus.fromSnapshot(rackId, name, "", "", snapshot)
                         : RackStatus.placeholder(rackId, name));
             }
 
