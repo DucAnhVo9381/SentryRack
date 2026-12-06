@@ -241,10 +241,7 @@ public class DashboardRackController {
     private void updateName(String rackId) {
         RackStatus current = items.get(rackId);
         if (current == null) return;
-        items.put(rackId, new RackStatus(rackId, names.get(rackId), current.timestamp,
-                current.simulated, current.hasSensorData, current.coolantLevel,
-                current.leak, current.currentA,
-                current.powerW, current.doorOpen, current.aqi, current.tvoc, current.eco2));
+        items.put(rackId, current.withName(names.get(rackId)));
         publish();
     }
 
