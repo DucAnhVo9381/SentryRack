@@ -34,6 +34,8 @@ public class DashboardRackController {
     private final Callback callback;
     private final Map<String, RackStatus> items = new LinkedHashMap<>();
     private final Map<String, String> names = new HashMap<>();
+    private final Map<String, String> roomNames = new HashMap<>();
+    private final Map<String, String> floorNames = new HashMap<>();
     private final Map<String, ValueEventListener> latestListeners = new HashMap<>();
     private final Map<String, ChildEventListener> roomListeners = new HashMap<>();
     private final Map<String, Set<String>> roomRacks = new HashMap<>();
@@ -100,6 +102,8 @@ public class DashboardRackController {
         roomRacks.clear();
         items.clear();
         names.clear();
+        roomNames.clear();
+        floorNames.clear();
         locationsRef = null;
         locationsListener = null;
     }
@@ -201,13 +205,36 @@ public class DashboardRackController {
         items.put(rackId, RackStatus.placeholder(rackId, rackId));
         publish();
 
-        root.child("racks").child(rackId).child("name")
+        root.child("racks").child(rackId)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         if (requestGeneration != generation || !items.containsKey(rackId)) return;
-                        String name = snapshot.getValue(String.class);
+
+                        String name = snapshot.child("name").getValue(String.class);
+                        String roomId = snapshot.child("roomId").getValue(String.class);
+                        String floorId = snapshot.child("floorId").getValue(String.class);
+
                         names.put(rackId, name != null ? name : rackId);
+
+                        if (roomId != null) {
+                            root.child("rooms").child(roomId).child("name").get()
+                                    .addOnSuccessListener(roomSnapshot -> {
+                                        String roomName = roomSnapshot.getValue(String.class);
+                                        roomNames.put(rackId, roomName != null ? roomName : "");
+                                        updateName(rackId);
+                                    });
+                        }
+
+                        if (floorId != null) {
+                            root.child("floors").child(floorId).child("name").get()
+                                    .addOnSuccessListener(floorSnapshot -> {
+                                        String floorName = floorSnapshot.getValue(String.class);
+                                        floorNames.put(rackId, floorName != null ? floorName : "");
+                                        updateName(rackId);
+                                    });
+                        }
+
                         updateName(rackId);
                     }
 
@@ -224,8 +251,12 @@ public class DashboardRackController {
                 if (!snapshot.exists()) {
                     RackRepository.initializeLatestFromTemplate(rackId, callback::onError);
                 }
+
                 String name = names.containsKey(rackId) ? names.get(rackId) : rackId;
-                items.put(rackId, RackStatus.fromSnapshot(rackId, name, snapshot));
+                String floorName = floorNames.getOrDefault(rackId, "");
+                String roomName = roomNames.getOrDefault(rackId, "");
+
+                items.put(rackId, RackStatus.fromSnapshot(rackId, name, floorName, roomName, snapshot));
                 publish();
             }
 
@@ -241,7 +272,7 @@ public class DashboardRackController {
     private void updateName(String rackId) {
         RackStatus current = items.get(rackId);
         if (current == null) return;
-        items.put(rackId, new RackStatus(rackId, names.get(rackId), current.timestamp,
+        items.put(rackId, new RackStatus(rackId, names.get(rackId), floorNames.getOrDefault(rackId, ""), roomNames.getOrDefault(rackId, ""), current.timestamp,
                 current.simulated, current.hasSensorData, current.coolantLevel,
                 current.leak, current.currentA,
                 current.powerW, current.doorOpen, current.aqi, current.tvoc, current.eco2));

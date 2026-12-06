@@ -9,7 +9,6 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -63,28 +62,7 @@ public class RackListAdapter extends ListAdapter<RackStatus, RackListAdapter.VH>
         h.racksStatusChip.setBackgroundColor(
                 ContextCompat.getColor(context, RackIssueText.statusColorRes(condition, stale)));
 
-        // One-line summary. Sensor values are on the rack detail screen.
-        String summary;
-        List<RackStatus.Issue> issues = r.getIssues(STALE_MS);
-        if (!r.hasSensorData) {
-            summary = context.getString(R.string.racks_no_sensor_data);
-        } else if (issues.isEmpty()) {
-            summary = context.getString(R.string.racks_all_normal);
-        } else {
-            summary = context.getString(RackIssueText.messageRes(issues.get(0)));
-            if (issues.size() > 1) {
-                summary += " " + context.getString(R.string.racks_more_issues, issues.size() - 1);
-            }
-        }
-        if (r.simulated) {
-            summary += " · " + context.getString(R.string.racks_simulated_data);
-        }
-        h.racksLocation.setText(summary);
-
-        // Health score
-        int healthScore = r.getHealthScore(STALE_MS);
-        h.racksHealthProgress.setProgress(healthScore);
-        h.racksHealthValue.setText(String.valueOf(healthScore));
+        h.racksLocation.setText(r.floorName + " • " + r.roomName);
 
         h.itemView.setOnClickListener(v -> {
             if (clickListener != null) {
@@ -103,16 +81,12 @@ public class RackListAdapter extends ListAdapter<RackStatus, RackListAdapter.VH>
         public final TextView racksName;
         public final TextView racksStatusChip;
         public final TextView racksLocation;
-        public final ProgressBar racksHealthProgress;
-        public final TextView racksHealthValue;
 
         public VH(@NonNull View v) {
             super(v);
             racksName = v.findViewById(R.id.racksName);
             racksStatusChip = v.findViewById(R.id.racksStatusChip);
             racksLocation = v.findViewById(R.id.racksLocation);
-            racksHealthProgress = v.findViewById(R.id.racksHealthProgress);
-            racksHealthValue = v.findViewById(R.id.racksHealthValue);
         }
     }
 

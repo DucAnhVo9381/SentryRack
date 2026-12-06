@@ -106,7 +106,7 @@ public class RackListController {
                         names.put(rackId, name != null ? name : rackId);
                         RackStatus cur = items.get(rackId);
                         if (cur != null) {
-                            items.put(rackId, new RackStatus(rackId, names.get(rackId),
+                            items.put(rackId, new RackStatus(rackId, names.get(rackId), cur.floorName, cur.roomName,
                                     cur.timestamp, cur.simulated, cur.hasSensorData,
                                     cur.coolantLevel, cur.leak, cur.currentA,
                                     cur.powerW, cur.doorOpen, cur.aqi, cur.tvoc, cur.eco2));
@@ -128,7 +128,7 @@ public class RackListController {
                     RackRepository.initializeLatestFromTemplate(rackId, callback::onError);
                 }
                 String name = names.containsKey(rackId) ? names.get(rackId) : rackId;
-                items.put(rackId, RackStatus.fromSnapshot(rackId, name, s));
+                items.put(rackId, RackStatus.fromSnapshot(rackId, name, "", "", s));
                 publish();
             }
 

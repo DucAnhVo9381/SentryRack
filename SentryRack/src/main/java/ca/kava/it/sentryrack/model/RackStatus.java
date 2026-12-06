@@ -49,6 +49,8 @@ public class RackStatus {
 
     public final String rackId;
     public final String name;
+    public final String floorName;
+    public final String roomName;
     public final long timestamp;
     public final boolean simulated;
     public final boolean hasSensorData;
@@ -61,13 +63,15 @@ public class RackStatus {
     public final int tvoc;
     public final int eco2;
 
-    public RackStatus(String rackId, String name, long timestamp, boolean simulated,
+    public RackStatus(String rackId, String name, String floorName, String roomName, long timestamp, boolean simulated,
                       boolean hasSensorData,
                       double coolantLevel,
                       boolean leak, double currentA, double powerW, boolean doorOpen,
                       int aqi, int tvoc, int eco2) {
         this.rackId = rackId;
         this.name = name;
+        this.floorName = floorName;
+        this.roomName = roomName;
         this.timestamp = timestamp;
         this.simulated = simulated;
         this.hasSensorData = hasSensorData;
@@ -82,14 +86,16 @@ public class RackStatus {
     }
 
     public static RackStatus placeholder(String rackId, String name) {
-        return new RackStatus(rackId, name, 0, false, false,
+        return new RackStatus(rackId, name, "", "", 0, false, false,
                 0, false, 0, 0, false, 0, 0, 0);
     }
 
-    public static RackStatus fromSnapshot(String rackId, String name, DataSnapshot s) {
+    public static RackStatus fromSnapshot(String rackId, String name, String floorName, String roomName, DataSnapshot s) {
         return new RackStatus(
                 rackId,
                 name,
+                floorName,
+                roomName,
                 num(s.child("timestamp").getValue()).longValue(),
                 Boolean.TRUE.equals(s.child("simulated").getValue(Boolean.class)),
                 s.child("coolantLevel").exists() || s.child("current").exists()
@@ -185,12 +191,14 @@ public class RackStatus {
                 && leak == r.leak && Double.compare(currentA, r.currentA) == 0
                 && Double.compare(powerW, r.powerW) == 0 && doorOpen == r.doorOpen
                 && aqi == r.aqi && tvoc == r.tvoc && eco2 == r.eco2
-                && rackId.equals(r.rackId) && Objects.equals(name, r.name);
+                && rackId.equals(r.rackId) && Objects.equals(name, r.name)
+                && Objects.equals(floorName, r.floorName)
+                && Objects.equals(roomName, r.roomName);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(rackId, name, timestamp, simulated, hasSensorData, coolantLevel, leak, currentA,
+        return Objects.hash(rackId, name, floorName, roomName, timestamp, simulated, hasSensorData, coolantLevel, leak, currentA,
                 powerW, doorOpen, aqi, tvoc, eco2);
     }
 }
