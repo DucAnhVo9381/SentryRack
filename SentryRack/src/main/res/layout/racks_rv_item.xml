@@ -21,7 +21,7 @@
             android:id="@+id/racksImage"
             android:layout_width="60dp"
             android:layout_height="60dp"
-            android:contentDescription="Rack Image"
+            android:contentDescription="@string/rack_item_image_description"
             android:src="@drawable/racks_icon"
             android:layout_gravity="center_vertical"/>
 
@@ -101,7 +101,7 @@
                     android:id="@+id/racksHealthValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="100"
+                    android:text="@string/rack_item_score_placeholder"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>

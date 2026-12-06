@@ -427,4 +427,7 @@
     <string name="login_logo_description">Logo de SentryRack</string>
     <string name="login_tagline">Plateforme de surveillance au niveau du rack</string>
 
+    <!-- Rack item -->
+    <string name="rack_item_image_description">Image du rack</string>
+
 </resources>
