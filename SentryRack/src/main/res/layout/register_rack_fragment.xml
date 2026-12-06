@@ -44,7 +44,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:src="@drawable/racks_icon"
-                android:contentDescription="Rack" />
+                android:contentDescription="@string/register_rack_image_description" />
 
             <ImageView
                 android:id="@+id/registerRackPlusIcon"

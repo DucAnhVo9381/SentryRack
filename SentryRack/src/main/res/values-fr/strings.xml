@@ -434,4 +434,6 @@
     <string name="confirm_dialog_background_description">Arrière-plan de la boîte de dialogue</string>
     <string name="confirm_dialog_icon_description">Icône de confirmation</string>
 
+    <string name="register_rack_image_description">Rack</string>
+
 </resources>
