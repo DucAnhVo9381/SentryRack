@@ -403,5 +403,15 @@
     <string name="dashboard_floor_racks_placeholder">18 Racks</string>
     <string name="dashboard_location_map">Rack locations map</string>
 
+    <!-- Alerts -->
+    <string name="alerts_subtitle">Active issues requiring immediate attention</string>
+    <string name="alerts_tab_active_placeholder">Active (0)</string>
+    <string name="alerts_tab_resolved">Resolved</string>
+    <string name="alerts_list_title">Active Alerts</string>
+    <string name="bullet_separator" translatable="false">•</string>
+    <string name="alerts_count_placeholder">0 Alerts</string>
+
+
+
 
 </resources>
