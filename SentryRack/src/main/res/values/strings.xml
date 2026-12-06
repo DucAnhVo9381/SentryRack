@@ -390,5 +390,18 @@
     <string name="register_rack_floor_invalid">Use up to 20 letters, numbers, spaces, - or .</string>
     <string name="register_rack_room_invalid">Use up to 30 letters, numbers, spaces, - or .</string>
 
+    <!-- Dashboard -->
+    <string name="dashboard_title">Dashboard</string>
+    <string name="dashboard_greeting_placeholder">Good Morning, User</string>
+    <string name="dashboard_summary_title">Overview of Monitored Racks</string>
+    <string name="dashboard_total_racks_placeholder">0 Racks</string>
+    <string name="dashboard_count_placeholder" translatable="false">0</string>
+    <string name="dashboard_attention_title">Racks Requiring Attention</string>
+    <string name="dashboard_view_all">View All</string>
+    <string name="dashboard_location_title">Rack Locations</string>
+    <string name="dashboard_floor_placeholder">Floor 1</string>
+    <string name="dashboard_floor_racks_placeholder">18 Racks</string>
+    <string name="dashboard_location_map">Rack locations map</string>
+
 
 </resources>

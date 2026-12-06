@@ -18,7 +18,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Dashboard"
+            android:text="@string/dashboard_title"
             android:textSize="28sp"
             android:textStyle="bold"/>
 
@@ -26,7 +26,7 @@
             android:id="@+id/dashboardGreeting"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Good Morning, User"
+            android:text="@string/dashboard_greeting_placeholder"
             android:textSize="16sp"/>
 
         <!-- HEALTH CARDS SECTION -->
@@ -43,7 +43,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Overview of Monitored Racks"
+                android:text="@string/dashboard_summary_title"
                 android:textSize="18sp"
                 android:textStyle="bold"/>
 
@@ -51,7 +51,7 @@
                 android:id="@+id/dashboardTotalRackCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="0 Racks"
+                android:text="@string/dashboard_total_racks_placeholder"
                 android:textStyle="bold"/>
         </LinearLayout>
 
@@ -81,7 +81,7 @@
                         android:id="@+id/dashboardHealthyCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0"
+                        android:text="@string/dashboard_count_placeholder"
                         android:textColor="@android:color/white"
                         android:textSize="28sp"
                         android:textStyle="bold"/>
@@ -90,7 +90,7 @@
                         android:id="@+id/dashboardHealthyLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Healthy"
+                        android:text="@string/racks_chip_healthy"
                         android:textColor="@android:color/white"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -115,7 +115,7 @@
                         android:id="@+id/dashboardWarningCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0"
+                        android:text="@string/dashboard_count_placeholder"
                         android:textColor="@android:color/black"
                         android:textSize="28sp"
                         android:textStyle="bold"/>
@@ -124,7 +124,7 @@
                         android:id="@+id/dashboardWarningLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Warning"
+                        android:text="@string/racks_chip_warning"
                         android:textColor="@android:color/black"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -149,7 +149,7 @@
                         android:id="@+id/dashboardCriticalCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0"
+                        android:text="@string/dashboard_count_placeholder"
                         android:textColor="@android:color/white"
                         android:textSize="28sp"
                         android:textStyle="bold"/>
@@ -158,7 +158,7 @@
                         android:id="@+id/dashboardCriticalLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Critical"
+                        android:text="@string/racks_chip_critical"
                         android:textColor="@android:color/white"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -177,7 +177,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Racks Requiring Attention"
+                android:text="@string/dashboard_attention_title"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -185,7 +185,7 @@
                 android:id="@+id/dashboardViewAllAttention"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="View All"
+                android:text="@string/dashboard_view_all"
                 android:textColor="#1565C0"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -211,7 +211,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Rack Locations"
+                android:text="@string/dashboard_location_title"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -237,17 +237,18 @@
                 <ImageView
                     android:layout_width="60dp"
                     android:layout_height="60dp"
+                    android:contentDescription="@string/dashboard_location_map"
                     android:src="@android:drawable/ic_menu_mapmode"/>
 
                 <TextView
                     android:layout_height="wrap_content"
                     android:layout_width="wrap_content"
-                    android:text="Floor 1"/>
+                    android:text="@string/dashboard_floor_placeholder"/>
 
                 <TextView
                     android:layout_height="wrap_content"
                     android:layout_width="wrap_content"
-                    android:text="18 Racks"/>
+                    android:text="@string/dashboard_floor_racks_placeholder"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
