@@ -448,4 +448,8 @@
 
     <string name="activity_item_icon_description">Icône d\'activité</string>
 
+    <string name="contact_email_icon_description">Icône de courriel</string>
+    <string name="contact_call_icon_description">Icône de téléphone</string>
+    <string name="contact_web_icon_description">Icône de site Web</string>
+
 </resources>

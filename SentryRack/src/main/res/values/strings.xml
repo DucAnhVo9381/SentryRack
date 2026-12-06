@@ -462,5 +462,9 @@
 
     <string name="activity_item_icon_description">Activity icon</string>
 
+    <string name="contact_email_icon_description">Email icon</string>
+    <string name="contact_call_icon_description">Phone icon</string>
+    <string name="contact_web_icon_description">Website icon</string>
+
 
 </resources>
