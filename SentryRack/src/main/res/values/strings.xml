@@ -411,7 +411,12 @@
     <string name="bullet_separator" translatable="false">•</string>
     <string name="alerts_count_placeholder">0 Alerts</string>
 
-
+    <!-- Activity -->
+    <string name="activity_subtitle">System-wide records and lifecycle history</string>
+    <string name="activity_tab_records">Records</string>
+    <string name="activity_tab_management_log">Management Log</string>
+    <string name="activity_list_title">Recent Activity</string>
+    <string name="activity_count_placeholder">0 Events</string>
 
 
 </resources>
