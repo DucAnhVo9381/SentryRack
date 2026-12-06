@@ -64,7 +64,6 @@ public class RackRepository {
 
             Map<String, Object> initialReadings = copyObject(template);
             initialReadings.put("timestamp", 0L);
-            initialReadings.put("simulated", true);
             root.child("latest").child(rackId).runTransaction(new Transaction.Handler() {
                 @NonNull
                 @Override
@@ -197,7 +196,6 @@ public class RackRepository {
             if (template.exists() && template.hasChildren()) {
                 Map<String, Object> initialReadings = copyObject(template);
                 initialReadings.put("timestamp", 0L);
-                initialReadings.put("simulated", true);
                 updates.put("/latest/" + rackId, initialReadings);
             }
             rootRef.updateChildren(updates, (error, ref) -> {
@@ -319,6 +317,7 @@ public class RackRepository {
                 || (node.getChildrenCount() == 1 && node.hasChild(key));
     }
 
+    // Runs all deletions as one atomic Firebase update
     private void commitDelete(Map<String, Object> updates, DeleteRackCallback callback) {
         rootRef.updateChildren(updates, (error, ref) -> {
             if (error != null) {

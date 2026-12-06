@@ -218,7 +218,6 @@ def read_sensors(state, ts, inject=None):
     air = sim_air(state, ts)
     return {
         "timestamp": ts,
-        "simulated": True,
         "hall": hall,
         "door": {"open": hall["doorOpen"]},
         "waterLevel": water,

@@ -43,7 +43,6 @@ public class RackDetailFragment extends Fragment implements RackDetailController
     private TextView statusChip;
     private TextView lastUpdateText;
     private TextView issuesText;
-    private TextView simulatedText;
     private ProgressBar healthProgress;
     private TextView healthValue;
     private TextView coolantValue;
@@ -82,7 +81,6 @@ public class RackDetailFragment extends Fragment implements RackDetailController
         statusChip = view.findViewById(R.id.detailStatusChip);
         lastUpdateText = view.findViewById(R.id.detailLastUpdate);
         issuesText = view.findViewById(R.id.detailIssues);
-        simulatedText = view.findViewById(R.id.detailSimulated);
         healthProgress = view.findViewById(R.id.detailHealthProgress);
         healthValue = view.findViewById(R.id.detailHealthValue);
 
@@ -154,8 +152,6 @@ public class RackDetailFragment extends Fragment implements RackDetailController
         int score = rack.getHealthScore(staleMs);
         healthProgress.setProgress(score);
         healthValue.setText(String.valueOf(score));
-
-        simulatedText.setVisibility(rack.simulated ? View.VISIBLE : View.GONE);
 
         // Last update time
         if (rack.timestamp == 0) {

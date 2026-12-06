@@ -30,7 +30,7 @@ public class RackStatusUnitTest {
     private static final long STALE = RackStatus.STALE_AFTER_MS;
 
     private RackStatus rack(long timestamp, HealthReport report) {
-        return new RackStatus("rack-1", "Rack 1", timestamp, false, true,
+        return new RackStatus("rack-1", "Rack 1", timestamp, true,
                 50, 4, 480, false, 1, 20, 450, report);
     }
 

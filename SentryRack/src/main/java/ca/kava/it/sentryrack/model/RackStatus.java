@@ -55,7 +55,6 @@ public class RackStatus {
     public final String rackId;
     public final String name;
     public final long timestamp;
-    public final boolean simulated;
     public final boolean hasSensorData;
     public final double coolantLevel;
     public final double currentA;
@@ -66,14 +65,13 @@ public class RackStatus {
     public final int eco2;
     public final HealthReport report;          // null when the script has not reported yet
 
-    public RackStatus(String rackId, String name, long timestamp, boolean simulated,
+    public RackStatus(String rackId, String name, long timestamp,
                       boolean hasSensorData,
                       double coolantLevel, double currentA, double powerW, boolean doorOpen,
                       int aqi, int tvoc, int eco2, HealthReport report) {
         this.rackId = rackId;
         this.name = name;
         this.timestamp = timestamp;
-        this.simulated = simulated;
         this.hasSensorData = hasSensorData;
         this.coolantLevel = coolantLevel;
         this.currentA = currentA;
@@ -86,7 +84,7 @@ public class RackStatus {
     }
 
     public static RackStatus placeholder(String rackId, String name) {
-        return new RackStatus(rackId, name, 0, false, false,
+        return new RackStatus(rackId, name, 0, false,
                 0, 0, 0, false, 0, 0, 0, null);
     }
 
@@ -95,7 +93,6 @@ public class RackStatus {
                 rackId,
                 name,
                 num(s.child("timestamp").getValue()).longValue(),
-                Boolean.TRUE.equals(s.child("simulated").getValue(Boolean.class)),
                 s.child("coolantLevel").exists() || s.child("current").exists()
                         || s.child("door").exists() || s.child("airQuality").exists(),
                 num(s.child("coolantLevel").child("value").getValue()).doubleValue(),
@@ -140,7 +137,7 @@ public class RackStatus {
 
     // Same readings and report, other name (the name arrives after the first readings)
     public RackStatus withName(String newName) {
-        return new RackStatus(rackId, newName, timestamp, simulated, hasSensorData, coolantLevel,
+        return new RackStatus(rackId, newName, timestamp, hasSensorData, coolantLevel,
                 currentA, powerW, doorOpen, aqi, tvoc, eco2, report);
     }
 
@@ -185,7 +182,7 @@ public class RackStatus {
         if (this == o) return true;
         if (!(o instanceof RackStatus)) return false;
         RackStatus r = (RackStatus) o;
-        return timestamp == r.timestamp && simulated == r.simulated
+        return timestamp == r.timestamp
                 && hasSensorData == r.hasSensorData
                 && Double.compare(coolantLevel, r.coolantLevel) == 0
                 && Double.compare(currentA, r.currentA) == 0
@@ -197,7 +194,7 @@ public class RackStatus {
 
     @Override
     public int hashCode() {
-        return Objects.hash(rackId, name, timestamp, simulated, hasSensorData, coolantLevel, currentA,
+        return Objects.hash(rackId, name, timestamp, hasSensorData, coolantLevel, currentA,
                 powerW, doorOpen, aqi, tvoc, eco2, report);
     }
 }

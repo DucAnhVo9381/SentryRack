@@ -76,9 +76,6 @@ public class RackListAdapter extends ListAdapter<RackStatus, RackListAdapter.VH>
                 summary += " " + context.getString(R.string.racks_more_issues, issues.size() - 1);
             }
         }
-        if (r.simulated) {
-            summary += " · " + context.getString(R.string.racks_simulated_data);
-        }
         h.racksLocation.setText(summary);
 
         // Health score
