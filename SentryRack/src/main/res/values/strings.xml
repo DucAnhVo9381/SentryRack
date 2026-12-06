@@ -443,5 +443,9 @@
     <string name="rack_item_image_description">Rack image</string>
     <string name="rack_item_score_placeholder" translatable="false">100</string>
 
+    <!-- Confirm dialog -->
+    <string name="confirm_dialog_background_description">Dialog background</string>
+    <string name="confirm_dialog_icon_description">Confirm dialog icon</string>
+
 
 </resources>

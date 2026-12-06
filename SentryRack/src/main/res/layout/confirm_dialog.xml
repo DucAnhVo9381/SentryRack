@@ -20,7 +20,7 @@
             android:layout_alignBottom="@id/confirmDialogContentContainer"
             android:scaleType="centerCrop"
             android:src="@drawable/confirm_dialog_background"
-            android:contentDescription="Dialog Background"/>
+            android:contentDescription="@string/confirm_dialog_background_description"/>
 
         <!-- Semi-Transparent Dark Overlay (also pinned to content bounds) -->
         <View
@@ -52,7 +52,7 @@
                     android:layout_height="28dp"
                     android:src="@drawable/confirm_dialog_icon"
                     android:layout_marginEnd="8dp"
-                    android:contentDescription="Confirm dialog icon"/>
+                    android:contentDescription="@string/confirm_dialog_icon_description"/>
 
                 <TextView
                     android:id="@+id/confirmDialogTitle"

@@ -430,4 +430,8 @@
     <!-- Rack item -->
     <string name="rack_item_image_description">Image du rack</string>
 
+    <!-- Confirm dialog -->
+    <string name="confirm_dialog_background_description">Arrière-plan de la boîte de dialogue</string>
+    <string name="confirm_dialog_icon_description">Icône de confirmation</string>
+
 </resources>
