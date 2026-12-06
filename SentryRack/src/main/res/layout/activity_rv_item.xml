@@ -17,7 +17,7 @@
 
         <!-- ICON -->
         <ImageView
-            android:id="@+id/activityIcon"
+            android:contentDescription="@string/activity_item_icon_description"
             android:layout_width="52dp"
             android:layout_height="52dp"
             android:background="@color/colorPrimary"

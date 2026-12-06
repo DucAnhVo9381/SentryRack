@@ -446,4 +446,6 @@
 
     <string name="alert_item_icon_description">Icône d\'alerte</string>
 
+    <string name="activity_item_icon_description">Icône d\'activité</string>
+
 </resources>
