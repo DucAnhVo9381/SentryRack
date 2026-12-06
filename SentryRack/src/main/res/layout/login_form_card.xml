@@ -93,7 +93,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/login_button_height"
             android:layout_marginTop="@dimen/login_space_small"
-            android:text="Sign In" />
+            android:text="@string/login_sign_in" />
 
         <!-- ──── OR ──── -->
         <LinearLayout
