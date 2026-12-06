@@ -444,4 +444,6 @@
     <string name="dashboard_alert_leak">Fuite de liquide de refroidissement détectée</string>
     <string name="dashboard_alert_offline">Rack hors ligne</string>
 
+    <string name="alert_item_icon_description">Icône d\'alerte</string>
+
 </resources>
