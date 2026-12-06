@@ -418,5 +418,13 @@
     <string name="activity_list_title">Recent Activity</string>
     <string name="activity_count_placeholder">0 Events</string>
 
+    <!-- Alert item -->
+    <string name="alert_item_title_placeholder">High VOC Levels</string>
+    <string name="alert_item_location_placeholder">R-001 • Floor 1 • Room A</string>
+    <string name="alert_item_time_placeholder">2m ago</string>
+    <string name="alert_item_message_placeholder">VOC levels are higher than normal.</string>
+    <string name="alert_item_view_rack">View Rack</string>
+    <string name="alert_item_acknowledge">Acknowledge</string>
+
 
 </resources>

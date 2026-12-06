@@ -41,7 +41,7 @@
                     android:id="@+id/alertTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="High VOC Levels"
+                    android:text="@string/alert_item_title_placeholder"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
@@ -50,7 +50,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="R-001 • Floor 1 • Room A"
+                    android:text="@string/alert_item_location_placeholder"
                     android:textSize="14sp" />
 
                 <TextView
@@ -58,7 +58,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="2m ago"
+                    android:text="@string/alert_item_time_placeholder"
                     android:textColor="?android:textColorSecondary"
                     android:textSize="12sp" />
 
@@ -71,7 +71,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="VOC levels are higher than normal."
+            android:text="@string/alert_item_message_placeholder"
             android:textSize="16sp" />
 
         <!-- BUTTONS -->
@@ -87,7 +87,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="View Rack"
+                android:text="@string/alert_item_view_rack"
                 android:textAllCaps="false" />
 
             <com.google.android.material.button.MaterialButton
@@ -96,7 +96,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:text="Acknowledge"
+                android:text="@string/alert_item_acknowledge"
                 android:textAllCaps="false" />
 
         </LinearLayout>

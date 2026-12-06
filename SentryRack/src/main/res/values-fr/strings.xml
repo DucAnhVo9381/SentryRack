@@ -407,4 +407,12 @@
     <string name="activity_list_title">Activité récente</string>
     <string name="activity_count_placeholder">0 événements</string>
 
+    <!-- Alert item -->
+    <string name="alert_item_title_placeholder">Niveaux de COV élevés</string>
+    <string name="alert_item_location_placeholder">R-001 • Étage 1 • Salle A</string>
+    <string name="alert_item_time_placeholder">il y a 2 min</string>
+    <string name="alert_item_message_placeholder">Les niveaux de COV sont plus élevés que la normale.</string>
+    <string name="alert_item_view_rack">Voir le rack</string>
+    <string name="alert_item_acknowledge">Confirmer</string>
+
 </resources>
