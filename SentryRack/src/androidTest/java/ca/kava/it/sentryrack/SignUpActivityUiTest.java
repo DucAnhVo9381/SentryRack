@@ -52,7 +52,7 @@ public class SignUpActivityUiTest {
                      ActivityScenario.launch(SignUpActivity.class)) {
             submitRegistrationForm();
 
-            onView(withText("Name is required")).check(matches(isDisplayed()));
+            onView(withText(R.string.error_name_required)).check(matches(isDisplayed()));
         }
     }
 
@@ -63,7 +63,7 @@ public class SignUpActivityUiTest {
             enterText(R.id.registerNameInput, "Test User");
             submitRegistrationForm();
 
-            onView(withText("Email is required")).check(matches(isDisplayed()));
+            onView(withText(R.string.error_email_required)).check(matches(isDisplayed()));
         }
     }
 
@@ -75,7 +75,7 @@ public class SignUpActivityUiTest {
             enterText(R.id.registerEmailInput, "test@example.com");
             submitRegistrationForm();
 
-            onView(withText("Password is required.")).check(matches(isDisplayed()));
+            onView(withText(R.string.error_password_required)).check(matches(isDisplayed()));
         }
     }
 
@@ -86,7 +86,7 @@ public class SignUpActivityUiTest {
             enterValidRegistrationDetails("first-password", "different-password");
             submitRegistrationForm();
 
-            onView(withText("Passwords do not match")).check(matches(isDisplayed()));
+            onView(withText(R.string.user_pw_error_match)).check(matches(isDisplayed()));
         }
     }
 
@@ -163,7 +163,7 @@ public class SignUpActivityUiTest {
             enterText(R.id.registerNameInput, "Test User");
             submitRegistrationForm();
 
-            onView(withText("Phone number is required")).check(matches(isDisplayed()));
+            onView(withText(R.string.error_phone_required)).check(matches(isDisplayed()));
         }
     }
 
@@ -175,7 +175,7 @@ public class SignUpActivityUiTest {
             enterText(R.id.registerEmailInput, "not-an-email");
             submitRegistrationForm();
 
-            onView(withText("Please enter a valid email address")).check(matches(isDisplayed()));
+            onView(withText(R.string.error_email_invalid)).check(matches(isDisplayed()));
         }
     }
 }

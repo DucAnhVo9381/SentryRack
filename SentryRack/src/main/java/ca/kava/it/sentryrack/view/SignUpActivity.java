@@ -90,7 +90,8 @@ public class SignUpActivity extends AppCompatActivity implements SignUpControlle
 
     // Display field-specific validation errors returned by SignUpController
     @Override
-    public void onValidationError(SignUpController.Field field, String errorMessage) {
+    public void onValidationError(SignUpController.Field field, int errorResId) {
+        String errorMessage = getString(errorResId);
         switch (field) {
             case NAME:
                 nameLayout.setError(errorMessage);

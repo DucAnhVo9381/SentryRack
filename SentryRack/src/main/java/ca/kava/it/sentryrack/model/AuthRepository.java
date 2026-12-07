@@ -4,6 +4,8 @@
 // Krushna Patel N01713093 ONC
 package ca.kava.it.sentryrack.model;
 
+import ca.kava.it.sentryrack.R;
+import ca.kava.it.sentryrack.SentryRackApp;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.GoogleAuthProvider;
@@ -43,7 +45,7 @@ public class AuthRepository {
                         if (e instanceof FirebaseAuthInvalidCredentialsException) {
                             callback.onError("USER NOT FOUND");
                         } else {
-                            callback.onError("Unable to sign in. Please try again");
+                            callback.onError(SentryRackApp.text(R.string.auth_sign_in_failed));
                         }
                     }
                 });
@@ -58,9 +60,9 @@ public class AuthRepository {
                         Exception e = task.getException();
 
                         if (e instanceof FirebaseAuthUserCollisionException) {
-                            callback.onError("An account with this email already exists");
+                            callback.onError(SentryRackApp.text(R.string.auth_email_in_use));
                         } else {
-                            callback.onError("Unable to create account");
+                            callback.onError(SentryRackApp.text(R.string.auth_create_failed));
                         }
                     }
                 });
@@ -73,7 +75,7 @@ public class AuthRepository {
                     if (task.isSuccessful() && firebaseAuth.getCurrentUser() != null) {
                         callback.onSuccess(UserData.fromFirebaseUser(firebaseAuth.getCurrentUser()));
                     } else {
-                        String err = task.getException() != null ? task.getException().getMessage() : "Google sign-in failed";
+                        String err = task.getException() != null ? task.getException().getMessage() : SentryRackApp.text(R.string.auth_google_failed);
                         callback.onError(err);
                     }
                 });
@@ -83,9 +85,9 @@ public class AuthRepository {
         firebaseAuth.sendPasswordResetEmail(email)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
-                        callback.onSuccess("If an account exists for this email, a password reset link has been sent");
+                        callback.onSuccess(SentryRackApp.text(R.string.auth_reset_sent));
                     } else {
-                        String err = task.getException() != null ? task.getException().getMessage() : "Failed to send reset email";
+                        String err = task.getException() != null ? task.getException().getMessage() : SentryRackApp.text(R.string.auth_reset_failed);
                         callback.onError(err);
                     }
                 });

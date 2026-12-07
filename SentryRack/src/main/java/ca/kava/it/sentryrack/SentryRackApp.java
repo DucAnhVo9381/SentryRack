@@ -6,6 +6,8 @@ package ca.kava.it.sentryrack;
 
 import android.app.Application;
 
+import androidx.annotation.StringRes;
+
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.database.FirebaseDatabase;
 
@@ -21,9 +23,23 @@ import com.google.firebase.database.FirebaseDatabase;
  */
 public class SentryRackApp extends Application {
 
+    private static SentryRackApp instance;
+
+    /**
+     * Text from strings.xml for classes that have no Context (models and controllers),
+     * so no message is hard-coded in Java and French phones get French text.
+     * Empty in plain JUnit tests, where the app is not started.
+     * @author Anvesh Rachakonda
+     * @date 2026-12-07
+     */
+    public static String text(@StringRes int resId) {
+        return instance == null ? "" : instance.getString(resId);
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
+        instance = this;
         // Robolectric unit tests start this class without Firebase: skip there instead of crashing
         if (FirebaseApp.getApps(this).isEmpty()) return;
         FirebaseDatabase.getInstance().setPersistenceEnabled(true);

@@ -4,6 +4,8 @@
 // Krushna Patel N01713093 ONC
 package ca.kava.it.sentryrack.controller;
 
+import ca.kava.it.sentryrack.R;
+import androidx.annotation.StringRes;
 import ca.kava.it.sentryrack.model.InputValidator;
 import ca.kava.it.sentryrack.model.UserData;
 
@@ -11,7 +13,7 @@ public class SignUpController implements AuthController.Callback {
     public enum Field {NAME, PHONE, EMAIL, PASSWORD, CONFIRM_PASSWORD, PRIVACY}
 
     public interface Callback {
-        void onValidationError(Field field, String errorMessage);
+        void onValidationError(Field field, @StringRes int errorResId);   // text in strings.xml
         void onLoading();
         void onSuccess(UserData userData);
         void onError(String errorMessage);
@@ -30,44 +32,44 @@ public class SignUpController implements AuthController.Callback {
         boolean hasError = false;
 
         if (InputValidator.isBlank(name)) {
-            sendValidationError(Field.NAME, "Name is required");
+            sendValidationError(Field.NAME, R.string.error_name_required);
             hasError = true;
         } else if (!InputValidator.isValidFullName(name)) {
-            sendValidationError(Field.NAME, "Please enter a valid name");
+            sendValidationError(Field.NAME, R.string.error_name_invalid);
             hasError = true;
         }
 
         if (InputValidator.isBlank(phone)) {
-            sendValidationError(Field.PHONE, "Phone number is required");
+            sendValidationError(Field.PHONE, R.string.error_phone_required);
             hasError = true;
         } else if (!InputValidator.isValidPhoneNumber(phone)) {
-            sendValidationError(Field.PHONE, "Please enter a valid phone number");
+            sendValidationError(Field.PHONE, R.string.error_phone_invalid);
             hasError = true;
         }
 
         if (InputValidator.isBlank(email)) {
-            sendValidationError(Field.EMAIL, "Email is required");
+            sendValidationError(Field.EMAIL, R.string.error_email_required);
             hasError = true;
         } else if (!InputValidator.isValidEmail(email)) {
-            sendValidationError(Field.EMAIL, "Please enter a valid email address");
+            sendValidationError(Field.EMAIL, R.string.error_email_invalid);
             hasError = true;
         }
 
         if (InputValidator.isBlank(password)) {
-            sendValidationError(Field.PASSWORD, "Password is required.");
+            sendValidationError(Field.PASSWORD, R.string.error_password_required);
             hasError = true;
         } else if (!InputValidator.isValidPassword(password)) {
-            sendValidationError(Field.PASSWORD, "Password must be at least 9 characters, an uppercase letter, a number, and a special character");
+            sendValidationError(Field.PASSWORD, R.string.error_password_rules);
             hasError = true;
         }
 
         if (!InputValidator.passwordsMatch(password, confirmPassword)) {
-            sendValidationError(Field.CONFIRM_PASSWORD, "Passwords do not match");
+            sendValidationError(Field.CONFIRM_PASSWORD, R.string.user_pw_error_match);
             hasError = true;
         }
 
         if (!privacyAccepted) {
-            sendValidationError(Field.PRIVACY, "Please accept the privacy policy");
+            sendValidationError(Field.PRIVACY, R.string.error_privacy_required);
             hasError = true;
         }
 
@@ -79,9 +81,9 @@ public class SignUpController implements AuthController.Callback {
     }
 
     // Helper method to report validation errors back to the View
-    private void sendValidationError(SignUpController.Field field, String message) {
+    private void sendValidationError(SignUpController.Field field, @StringRes int messageResId) {
         if (callback != null) {
-            callback.onValidationError(field, message);
+            callback.onValidationError(field, messageResId);
         }
     }
 

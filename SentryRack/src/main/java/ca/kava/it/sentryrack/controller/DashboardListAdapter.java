@@ -4,6 +4,8 @@
 // Krushna Patel N01713093 ONC
 package ca.kava.it.sentryrack.controller;
 
+import android.text.format.DateUtils;
+import android.content.Context;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,7 +17,6 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.concurrent.TimeUnit;
 
 import ca.kava.it.sentryrack.R;
 import ca.kava.it.sentryrack.model.DashboardModel;
@@ -58,27 +59,19 @@ public class DashboardListAdapter extends ListAdapter<DashboardModel, DashboardL
 
         holder.rackName.setText(alert.rackName);
         holder.message.setText(alert.message);
-        holder.timestamp.setText(formatTimeAgo(alert.timestamp));
+        holder.timestamp.setText(formatTimeAgo(holder.itemView.getContext(), alert.timestamp));
         holder.indicator.setBackgroundColor(alert.critical ? Color.RED : Color.YELLOW);
     }
 
-    // Convert timestamp into 5m ago, 1h ago, etc.
-    private String formatTimeAgo(long timestamp) {
-        if (timestamp <= 0) {
-            return "Now";
-        }
-
+    // "Now", "5 min. ago", "1 hr. ago"... in the phone's language, same as the Alerts list
+    // (Android's DateUtils instead of hard-coded "m ago" text) - Anvesh Rachakonda 2026-12-07
+    private CharSequence formatTimeAgo(Context context, long timestamp) {
         long diffMillis = System.currentTimeMillis() - timestamp;
-        long minutes = TimeUnit.MILLISECONDS.toMinutes(diffMillis);
-
-        if (minutes < 1) { return "Now"; }
-        if (minutes < 60) { return minutes + "m ago"; }
-
-        long hours = minutes / 60;
-        if (hours < 24) { return hours + "h ago"; }
-
-        long days = hours / 24;
-        return days + "d ago";
+        if (timestamp <= 0 || diffMillis < DateUtils.MINUTE_IN_MILLIS) {
+            return context.getString(R.string.time_now);
+        }
+        return DateUtils.getRelativeTimeSpanString(timestamp, System.currentTimeMillis(),
+                DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE);
     }
 
     // Holds references to dashboard recycler view item's views

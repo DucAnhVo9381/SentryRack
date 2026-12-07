@@ -5,6 +5,8 @@
 
 package ca.kava.it.sentryrack.controller;
 
+import ca.kava.it.sentryrack.R;
+import ca.kava.it.sentryrack.SentryRackApp;
 import androidx.annotation.NonNull;
 
 import com.google.firebase.database.DataSnapshot;
@@ -61,7 +63,7 @@ public class LogController {
     public void start(String uid) {
         stop();
         if (uid == null || uid.trim().isEmpty()) {
-            callback.onError("No signed-in user");
+            callback.onError(SentryRackApp.text(R.string.error_not_signed_in));
             return;
         }
         userLocationsRef = root.child("users").child(uid).child("locations");
@@ -150,7 +152,7 @@ public class LogController {
     /** Acknowledge button: the alert becomes RESOLVED (both copies) and moves to Activity. */
     public void acknowledge(LogEntry alert, String uid, LogRepository.ResultCallback result) {
         if (uid == null || alert == null || !alert.isActiveAlert()) {
-            result.onResult(false, "Not signed in");
+            result.onResult(false, SentryRackApp.text(R.string.error_not_signed_in));
             return;
         }
         LogRepository.resolveAlert(alert.id, alert.rackId, uid, result);

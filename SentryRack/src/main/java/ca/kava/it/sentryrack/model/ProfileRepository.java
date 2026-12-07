@@ -4,6 +4,8 @@
 // Krushna Patel N01713093 ONC
 package ca.kava.it.sentryrack.model;
 
+import ca.kava.it.sentryrack.R;
+import ca.kava.it.sentryrack.SentryRackApp;
 import android.net.Uri;
 
 import androidx.annotation.NonNull;
@@ -107,7 +109,7 @@ public class ProfileRepository {
     public void updateName(String name, @NonNull ResultCallback callback) {
         FirebaseUser user = getUser();
         if (user == null) {
-            callback.onResult(false, "Not signed in");
+            callback.onResult(false, SentryRackApp.text(R.string.error_not_signed_in));
             return;
         }
         user.updateProfile(new UserProfileChangeRequest.Builder().setDisplayName(name).build())
@@ -124,7 +126,7 @@ public class ProfileRepository {
     public void setField(String field, @Nullable Object value, @NonNull ResultCallback callback) {
         FirebaseUser user = getUser();
         if (user == null) {
-            callback.onResult(false, "Not signed in");
+            callback.onResult(false, SentryRackApp.text(R.string.error_not_signed_in));
             return;
         }
         usersRef.child(user.getUid()).child(field).setValue(value)
@@ -137,7 +139,7 @@ public class ProfileRepository {
                                @NonNull ResultCallback callback) {
         FirebaseUser user = getUser();
         if (user == null || user.getEmail() == null) {
-            callback.onResult(false, "Not signed in");
+            callback.onResult(false, SentryRackApp.text(R.string.error_not_signed_in));
             return;
         }
         user.reauthenticate(EmailAuthProvider.getCredential(user.getEmail(), currentPassword))
@@ -158,7 +160,7 @@ public class ProfileRepository {
     public void deleteAccount(@Nullable String password, @NonNull ResultCallback callback) {
         FirebaseUser user = getUser();
         if (user == null) {
-            callback.onResult(false, "Not signed in");
+            callback.onResult(false, SentryRackApp.text(R.string.error_not_signed_in));
             return;
         }
         if (hasPassword() && user.getEmail() != null) {
