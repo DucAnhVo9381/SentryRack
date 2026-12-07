@@ -1,141 +1,340 @@
+
 #!/usr/bin/env python3
-"""SentryRack rack monitor: ONE script, ONE instance (one Pi) for everything.
-
-Every cycle, for every rack:
-  1. read the four sensors (simulated for now, see read_sensors)
-  2. judge the readings: issues, condition and health score
-     (the ONLY place with thresholds, the 5 minute cooldown and the penalties)
-  3. write latest/{rackId} (with a status block) and history/{rackId}
-  4. raise alerts: one log entry in logs/{logId} AND racks/{rackId}/logs/{logId}
-  5. send a phone notification (Firebase push) for every WARNING / CRITICAL alert
-
-Run:   python3 rackMonitor.py                  all racks in the database
-       python3 rackMonitor.py RACK_ID [...]    only these racks
-       python3 rackMonitor.py --inject leak    force a problem (demo and screenshots)
-       python3 rackMonitor.py --once           one cycle, then stop
-See scripts/README.md.
 """
+SentryRack Interactive Rack Monitor
+
+Features:
+- Retrieves rack IDs and names from Firebase.
+- Allows rack selection using numbered CLI options.
+- Allows manual sensor event creation.
+- Runs monitoring in the background.
+- No random sensor events or repetitive status messages.
+- Preserves Firebase alerts, history, health scores and notifications.
+
+Run:
+    python3 rackMonitor.py
+
+Optional:
+    python3 rackMonitor.py --interval 10
+    python3 rackMonitor.py RACK_ID RACK_ID_2
+"""
+
 import argparse
 import math
 import os
-import random
 import secrets
+import threading
 import time
 
-# ======================= RULES (thresholds, cooldown, penalties) =======================
-CURRENT_CRITICAL_A = 10        # amps at or above: over-current (critical)
-CURRENT_HIGH_A = 8             # amps at or above: high current (warning)
-AQI_POOR = 4                   # air quality index at or above: poor air (critical)
-AQI_ELEVATED = 3               # air quality index at or above: declining air (warning)
-TVOC_POOR = 400                # TVOC at or above: poor air (critical)
-TVOC_ELEVATED = 250            # TVOC at or above: declining air (warning)
-COOLDOWN_SEC = 5 * 60          # after an alert is resolved, the same issue waits this long
+# ============================================================
+# RULES
+# ============================================================
 
-# issue: (severity, points removed from the health score of 100)
+CURRENT_CRITICAL_A = 10
+CURRENT_HIGH_A = 8
+
+AQI_POOR = 4
+AQI_ELEVATED = 3
+
+TVOC_POOR = 400
+TVOC_ELEVATED = 250
+
+COOLDOWN_SEC = 5 * 60
+
 ISSUES = {
     "LEAK": ("CRITICAL", 50),
     "OVER_CURRENT": ("CRITICAL", 30),
     "POOR_AIR": ("CRITICAL", 30),
     "HIGH_CURRENT": ("WARNING", 10),
     "ELEVATED_AIR": ("WARNING", 10),
-    "DOOR_OPEN": ("HEALTHY", 10),   # information only: lowers the score, never raises an alert
+    "DOOR_OPEN": ("HEALTHY", 10),
 }
-SEVERITY_ORDER = {"CRITICAL": 0, "WARNING": 1, "HEALTHY": 2}
-PUSH_SEVERITIES = ("CRITICAL", "WARNING")   # these alerts also send a phone notification
-PUSH_TOPIC_PREFIX = "alerts_"               # + locationId, same as AlertPushController in the app
 
-# Log cleanup - Krushna Patel 2026-12-07
-LOG_RETENTION_DAYS = 30        # finished log entries older than this are deleted (ACTIVE alerts never)
-CLEANUP_EVERY_SEC = 6 * 60 * 60  # while running, clean up once at start and then every 6 hours
+SEVERITY_ORDER = {
+    "CRITICAL": 0,
+    "WARNING": 1,
+    "HEALTHY": 2,
+}
 
-# ======================= SETTINGS (environment variables or options) =======================
-SERVICE_ACCOUNT = os.environ.get("SERVICE_ACCOUNT", "serviceAccountKey.json")
-DATABASE_URL = os.environ.get("DATABASE_URL", "https://sentryrack-default-rtdb.firebaseio.com/")
+PUSH_SEVERITIES = ("CRITICAL", "WARNING")
+PUSH_TOPIC_PREFIX = "alerts_"
+
+# ============================================================
+# SETTINGS
+# ============================================================
+
+SERVICE_ACCOUNT = os.environ.get(
+    "SERVICE_ACCOUNT", "serviceAccountKey.json"
+)
+
+DATABASE_URL = os.environ.get(
+    "DATABASE_URL",
+    "https://sentryrack-default-rtdb.firebaseio.com/"
+)
+
 INTERVAL_SEC = int(os.environ.get("INTERVAL_SEC", "10"))
 
-db = None   # firebase_admin.db, set by connect()
+db = None
 
+# Protects simulated sensor states shared by the menu and monitor.
+state_lock = threading.Lock()
+
+# Signals the background monitor to stop.
+stop_event = threading.Event()
+
+
+# ============================================================
+# FIREBASE CONNECTION
+# ============================================================
 
 def connect():
+
     import firebase_admin
+
     from firebase_admin import credentials
     from firebase_admin import db as firebase_db
+
     global db
-    firebase_admin.initialize_app(credentials.Certificate(SERVICE_ACCOUNT),
-                                  {"databaseURL": DATABASE_URL})
+
+    if not firebase_admin._apps:
+
+        firebase_admin.initialize_app(
+            credentials.Certificate(SERVICE_ACCOUNT),
+            {
+                "databaseURL": DATABASE_URL
+            }
+        )
+
     db = firebase_db
 
 
-# ======================= JUDGING THE READINGS (pure functions) =======================
+def get_racks(selected_ids=None):
+
+    """Retrieve rack information directly from Firebase."""
+
+    racks = db.reference("racks").get() or {}
+
+    if selected_ids:
+        racks = {
+            rack_id: racks[rack_id]
+            for rack_id in selected_ids
+            if rack_id in racks
+        }
+
+    return {
+        rack_id: rack
+        for rack_id, rack in racks.items()
+        if isinstance(rack, dict)
+    }
+
+
+# ============================================================
+# SENSOR STATE
+# ============================================================
+
+def new_state():
+
+    """Normal sensor readings for a newly initialized rack."""
+
+    return {
+        "door_open": False,
+        "amps": 4.0,
+        "eco2": 450,
+        "tvoc": 20,
+        "leak": False,
+    }
+
+
+# Each rack maintains its own independent sensor state.
+states = {}
+
+
+# ============================================================
+# SENSOR READING GENERATION
+# ============================================================
+
+def read_sensors(state, timestamp):
+
+    """Generate sensor readings from the manually controlled state."""
+
+    x = 20 if state["door_open"] else 900
+    y = 0
+    z = 0
+
+    magnitude = math.sqrt(
+        x * x + y * y + z * z
+    )
+
+    hall = {
+        "x": round(x, 1),
+        "y": round(y, 1),
+        "z": round(z, 1),
+        "magnitude": round(magnitude, 1),
+        "unit": "uT",
+        "doorOpen": state["door_open"],
+        "timestamp": timestamp,
+    }
+
+    water = {
+        "leak": state["leak"],
+        "timestamp": timestamp,
+    }
+
+    amps = round(state["amps"], 2)
+
+    current = {
+        "value": amps,
+        "powerW": round(amps * 120, 1),
+    }
+
+    eco2 = state["eco2"]
+    tvoc = state["tvoc"]
+
+    aqi = 1 + min(4, eco2 // 500)
+
+    air = {
+        "aqi": aqi,
+        "tvoc": tvoc,
+        "eco2": eco2,
+    }
+
+    return {
+        "timestamp": timestamp,
+        "hall": hall,
+        "door": {
+            "open": state["door_open"]
+        },
+        "waterLevel": water,
+        "current": current,
+        "airQuality": air,
+    }
+
+
+# ============================================================
+# ISSUE DETECTION
+# ============================================================
+
 def find_issues(readings):
-    """All current problems of a rack, most serious first."""
+
     found = []
-    if readings["waterLevel"]["leak"]:      # water sensor: only Normal or Leak
+
+    if readings["waterLevel"]["leak"]:
         found.append("LEAK")
 
     amps = readings["current"]["value"]
+
     if amps >= CURRENT_CRITICAL_A:
         found.append("OVER_CURRENT")
+
     elif amps >= CURRENT_HIGH_A:
         found.append("HIGH_CURRENT")
 
     aqi = readings["airQuality"]["aqi"]
     tvoc = readings["airQuality"]["tvoc"]
+
     if aqi >= AQI_POOR or tvoc >= TVOC_POOR:
         found.append("POOR_AIR")
+
     elif aqi >= AQI_ELEVATED or tvoc >= TVOC_ELEVATED:
         found.append("ELEVATED_AIR")
 
     if readings["door"]["open"]:
         found.append("DOOR_OPEN")
-    return sorted(found, key=lambda issue: SEVERITY_ORDER[ISSUES[issue][0]])
+
+    return sorted(
+        found,
+        key=lambda issue: SEVERITY_ORDER[
+            ISSUES[issue][0]
+        ]
+    )
 
 
 def condition_of(issues):
-    """CRITICAL, WARNING or HEALTHY: the worst severity among the issues."""
-    severities = [ISSUES[issue][0] for issue in issues]
+
+    severities = [
+        ISSUES[issue][0]
+        for issue in issues
+    ]
+
     if "CRITICAL" in severities:
         return "CRITICAL"
+
     if "WARNING" in severities:
         return "WARNING"
+
     return "HEALTHY"
 
 
 def health_score(issues):
-    """100 minus the penalty of every issue, never below 0."""
-    return max(0, 100 - sum(ISSUES[issue][1] for issue in issues))
 
+    return max(
+        0,
+        100 - sum(
+            ISSUES[issue][1]
+            for issue in issues
+        )
+    )
+
+
+# ============================================================
+# ALERT MANAGEMENT
+# ============================================================
 
 def issues_to_raise(issues, logs, now_ms):
-    """Which issues need a NEW alert now?
 
-    Not when the same issue already has an ACTIVE alert, and not until the cooldown is over
-    since that issue was last resolved. Information-only issues (door open) never alert.
-    """
-    alerts = [entry for entry in (logs or {}).values()
-              if isinstance(entry, dict) and entry.get("type") == "ALERT"]
+    alerts = [
+        entry
+        for entry in (logs or {}).values()
+        if isinstance(entry, dict)
+        and entry.get("type") == "ALERT"
+    ]
+
     to_raise = []
+
     for issue in issues:
+
         if ISSUES[issue][0] == "HEALTHY":
             continue
-        same = [alert for alert in alerts if alert.get("issue") == issue]
-        if any(alert.get("status") == "ACTIVE" for alert in same):
+
+        same = [
+            alert
+            for alert in alerts
+            if alert.get("issue") == issue
+        ]
+
+        if any(
+            alert.get("status") == "ACTIVE"
+            for alert in same
+        ):
             continue
-        last_resolved = max([alert.get("resolvedAt", 0) for alert in same
-                             if alert.get("status") == "RESOLVED"], default=0)
-        if last_resolved and now_ms - last_resolved < COOLDOWN_SEC * 1000:
+
+        last_resolved = max(
+            [
+                alert.get("resolvedAt", 0)
+                for alert in same
+                if alert.get("status") == "RESOLVED"
+            ],
+            default=0
+        )
+
+        if (
+            last_resolved
+            and now_ms - last_resolved < COOLDOWN_SEC * 1000
+        ):
             continue
+
         to_raise.append(issue)
+
     return to_raise
 
 
 def build_alert(rack_id, rack, issue, now_ms):
-    """The log entry of a new alert."""
+
     return {
         "type": "ALERT",
         "rackId": rack_id,
         "rackName": rack.get("name", ""),
-        "locationId": rack.get("locationId", ""),   # who may see it (access rules use this)
+        "locationId": rack.get("locationId", ""),
         "issue": issue,
         "severity": ISSUES[issue][0],
         "status": "ACTIVE",
@@ -144,222 +343,560 @@ def build_alert(rack_id, rack, issue, now_ms):
     }
 
 
-# ======================= SENSORS (simulated: replace the sim_* functions with real readings) =======================
-def clamp(v, lo, hi):
-    return max(lo, min(hi, v))
+# ============================================================
+# FIREBASE ALERT STORAGE
+# ============================================================
 
-
-def new_state():
-    return {"door_open": False, "amps": 4.0, "eco2": 450, "tvoc": 20, "leak": False}
-
-
-def sim_hall(state, ts):
-    if random.random() < 0.1:
-        state["door_open"] = not state["door_open"]
-    x = (20 if state["door_open"] else 900) + random.uniform(-30, 30)
-    y = random.uniform(-40, 40)
-    z = random.uniform(-40, 40)
-    return {
-        "x": round(x, 1), "y": round(y, 1), "z": round(z, 1),
-        "magnitude": round(math.sqrt(x * x + y * y + z * z), 1),
-        "unit": "uT",
-        "doorOpen": state["door_open"],
-        "timestamp": ts,
-    }
-
-
-def sim_water(state, ts):
-    """Water sensor under the rack: only says whether there is a leak."""
-    return {"leak": state["leak"], "timestamp": ts}
-
-
-def sim_current(state, ts):
-    state["amps"] = clamp(state["amps"] + random.uniform(-0.4, 0.4), 0.5, 12)
-    amps = round(state["amps"], 2)
-    return {"amps": amps, "powerWatts": round(amps * 120, 1),   # assumes 120 V
-            "overCurrentAlert": amps >= CURRENT_CRITICAL_A, "timestamp": ts}
-
-
-def sim_air(state, ts):
-    state["eco2"] = int(clamp(state["eco2"] + random.randint(-25, 25), 400, 2000))
-    state["tvoc"] = int(clamp(state["tvoc"] + random.randint(-10, 10), 0, 600))
-    aqi = 1 + min(4, state["eco2"] // 500)
-    return {"eco2": state["eco2"], "tvoc": state["tvoc"], "aqi": aqi,
-            "airQualityAlert": aqi >= AQI_POOR or state["tvoc"] >= TVOC_POOR, "timestamp": ts}
-
-
-def apply_injection(state, inject):
-    """Forces one problem on the simulated sensors (for demos and screenshots)."""
-    if inject == "leak":
-        state["leak"] = True
-    elif inject == "overcurrent":
-        state["amps"] = 11.0
-    elif inject == "highcurrent":
-        state["amps"] = 9.0
-    elif inject == "air":
-        state["eco2"] = 2000
-        state["tvoc"] = 450
-
-
-def read_sensors(state, ts, inject=None):
-    """All four sensors of one rack, in the shape the app reads from latest/{rackId}."""
-    apply_injection(state, inject)
-    hall = sim_hall(state, ts)
-    water = sim_water(state, ts)
-    current = sim_current(state, ts)
-    air = sim_air(state, ts)
-    return {
-        "timestamp": ts,
-        "hall": hall,
-        "door": {"open": hall["doorOpen"]},
-        "waterLevel": water,
-        "current": {"value": current["amps"], "powerW": current["powerWatts"]},
-        "airQuality": {"aqi": air["aqi"], "tvoc": air["tvoc"], "eco2": air["eco2"]},
-    }
-
-
-# ======================= DATABASE =======================
 def raise_alert(rack_id, entry):
-    """Saves one alert in both places in a single update: logs/{id} and racks/{rackId}/logs/{id}."""
-    log_id = f"{entry['timestamp']}-{secrets.token_hex(3)}"
+
+    log_id = (
+        f"{entry['timestamp']}-"
+        f"{secrets.token_hex(3)}"
+    )
+
     db.reference("/").update({
+
         f"logs/{log_id}": entry,
+
         f"racks/{rack_id}/logs/{log_id}": entry,
+
     })
+
     return log_id
 
 
+# ============================================================
+# PUSH NOTIFICATIONS
+# ============================================================
+
 def send_push(rack, entry, log_id):
-    """Phone notification for everyone in the rack's building (topic alerts_{locationId}).
-    Only data is sent: the app writes the text in the phone's language. A failed push
-    never stops the monitor, the alert is already saved."""
-    if entry["severity"] not in PUSH_SEVERITIES or not entry["locationId"]:
+
+    if (
+        entry["severity"] not in PUSH_SEVERITIES
+        or not entry["locationId"]
+    ):
         return
+
     from firebase_admin import messaging
 
     def name_of(table, key):
-        return (db.reference(f"{table}/{key}/name").get() or "") if key else ""
+
+        return (
+            db.reference(f"{table}/{key}/name").get() or ""
+        ) if key else ""
 
     try:
-        messaging.send(messaging.Message(
-            topic=PUSH_TOPIC_PREFIX + entry["locationId"],
-            data={
-                "logId": log_id,
-                "issue": entry["issue"],
-                "severity": entry["severity"],
-                "rackName": entry["rackName"],
-                "floorName": str(name_of("floors", rack.get("floorId"))),
-                "roomName": str(name_of("rooms", rack.get("roomId"))),
-            },
-            android=messaging.AndroidConfig(priority="high"),   # delivered right away, even in Doze
-        ))
+
+        messaging.send(
+            messaging.Message(
+
+                topic=(
+                    PUSH_TOPIC_PREFIX
+                    + entry["locationId"]
+                ),
+
+                data={
+                    "logId": log_id,
+                    "issue": entry["issue"],
+                    "severity": entry["severity"],
+                    "rackName": entry["rackName"],
+
+                    "floorName": str(
+                        name_of("floors", rack.get("floorId"))
+                    ),
+
+                    "roomName": str(
+                        name_of("rooms", rack.get("roomId"))
+                    ),
+                },
+
+                android=messaging.AndroidConfig(
+                    priority="high"
+                ),
+            )
+        )
+
     except Exception as error:
-        print(f"  push failed: {error}")
+
+        print(f"\nPush notification failed: {error}")
 
 
-def is_old_log(entry, cutoff_ms):
-    """True for a finished log entry older than the cutoff. ACTIVE alerts are never old:
-    acknowledging on the Alerts screen stays the only way to clear an alert."""
-    if not isinstance(entry, dict):
-        return False
-    if entry.get("type") == "ALERT":
-        return (entry.get("status") == "RESOLVED"
-                and 0 < (entry.get("resolvedAt") or 0) < cutoff_ms)
-    return 0 < (entry.get("timestamp") or 0) < cutoff_ms
+# ============================================================
+# MONITORING ONE RACK
+# ============================================================
 
+def monitor_rack(rack_id):
 
-def cleanup_old_logs(now_ms):
-    """Deletes finished log entries older than LOG_RETENTION_DAYS, both copies
-    (logs/{id} and racks/{rackId}/logs/{id}) in one update. Keeps the database small,
-    so the app and this script download less. - Krushna Patel 2026-12-07"""
-    cutoff_ms = now_ms - LOG_RETENTION_DAYS * 24 * 60 * 60 * 1000
-    logs_ref = db.reference("logs")
-    try:
-        # Only entries created before the cutoff. Needs ".indexOn": ["locationId", "timestamp"] under "logs".
-        candidates = logs_ref.order_by_child("timestamp").end_at(cutoff_ms).get() or {}
-    except Exception as error:
-        print(f"Cleanup: add \"timestamp\" to .indexOn under logs in the database rules ({error}). "
-              "Reading every log once instead.")
-        candidates = logs_ref.get() or {}
+    rack = db.reference(
+        f"racks/{rack_id}"
+    ).get()
 
-    updates = {}
-    for log_id, entry in candidates.items():
-        if is_old_log(entry, cutoff_ms):
-            updates[f"logs/{log_id}"] = None
-            if entry.get("rackId"):
-                updates[f"racks/{entry['rackId']}/logs/{log_id}"] = None   # no-op if the rack is gone
-    if updates:
-        db.reference("/").update(updates)
-    print(f"Cleanup: deleted {sum(1 for path in updates if path.startswith('logs/'))} log entries "
-          f"older than {LOG_RETENTION_DAYS} days")
+    if rack is None:
 
+        return
 
-def monitor_rack(rack_id, states, now_ms, inject=None):
-    """One cycle for one rack. Returns False when the rack no longer exists."""
-    rack = db.reference(f"racks/{rack_id}").get()
-    if rack is None:                     # deleted in the app: stop writing for it
-        states.pop(rack_id, None)
-        return False
+    # Copy readings while holding the lock so that the CLI
+    # cannot change them halfway through a monitoring cycle.
 
-    state = states.setdefault(rack_id, new_state())
-    readings = read_sensors(state, now_ms, inject)
+    with state_lock:
+
+        if rack_id not in states:
+            states[rack_id] = new_state()
+
+        readings = read_sensors(
+            states[rack_id],
+            int(time.time() * 1000)
+        )
+
+    now_ms = readings["timestamp"]
 
     issues = find_issues(readings)
+
     readings["status"] = {
+
         "condition": condition_of(issues),
+
         "healthScore": health_score(issues),
-        "issues": issues,                # Firebase keeps no empty list: missing means no issues
+
+        "issues": issues,
+
     }
-    db.reference(f"latest/{rack_id}").set(readings)
-    db.reference(f"history/{rack_id}").push(readings)
 
-    for issue in issues_to_raise(issues, rack.get("logs"), now_ms):
-        entry = build_alert(rack_id, rack, issue, now_ms)
-        log_id = raise_alert(rack_id, entry)
-        send_push(rack, entry, log_id)
-        print(f"  ALERT {issue} on {rack.get('name', rack_id)} ({log_id})")
+    # Update latest sensor readings.
+    db.reference(
+        f"latest/{rack_id}"
+    ).set(readings)
 
-    print(f"{rack.get('name', rack_id)}: {readings['status']['condition']} "
-          f"score={readings['status']['healthScore']} issues={issues}")
-    return True
+    # Save historical sensor readings.
+    db.reference(
+        f"history/{rack_id}"
+    ).push(readings)
+
+    # Generate alerts when required.
+    for issue in issues_to_raise(
+        issues,
+        rack.get("logs"),
+        now_ms
+    ):
+
+        entry = build_alert(
+            rack_id,
+            rack,
+            issue,
+            now_ms
+        )
+
+        log_id = raise_alert(
+            rack_id,
+            entry
+        )
+
+        send_push(
+            rack,
+            entry,
+            log_id
+        )
+
+        print(
+            f"\nALERT: {issue} on "
+            f"{rack.get('name', rack_id)}"
+        )
 
 
-def racks_to_monitor(selected):
-    if selected:
-        return selected
-    return list((db.reference("racks").get(shallow=True) or {}).keys())
+# ============================================================
+# BACKGROUND MONITORING
+# ============================================================
 
+def monitoring_loop(rack_ids, interval):
+
+    """
+    Runs continuously in the background.
+
+    The CLI remains available while monitoring is running.
+    No repetitive status messages are printed.
+    """
+
+    while not stop_event.is_set():
+
+        for rack_id in list(rack_ids):
+
+            if stop_event.is_set():
+                break
+
+            try:
+
+                monitor_rack(rack_id)
+
+            except Exception as error:
+
+                print(
+                    f"\nMonitoring error for {rack_id}: {error}"
+                )
+
+        stop_event.wait(interval)
+
+
+# ============================================================
+# SENSOR EVENT CONTROLS
+# ============================================================
+
+def apply_event(rack_id, option):
+
+    """Apply an event only to the selected rack."""
+
+    with state_lock:
+
+        state = states[rack_id]
+
+        if option == 1:
+
+            state["leak"] = True
+            message = "Water leak activated."
+
+        elif option == 2:
+
+            state["amps"] = 9.0
+            message = "High current activated (9A)."
+
+        elif option == 3:
+
+            state["amps"] = 11.0
+            message = "Over-current activated (11A)."
+
+        elif option == 4:
+
+            state["eco2"] = 2000
+            state["tvoc"] = 450
+            message = "Poor air quality activated."
+
+        elif option == 5:
+
+            state["eco2"] = 1200
+            state["tvoc"] = 300
+            message = "Elevated air quality activated."
+
+        elif option == 6:
+
+            state["door_open"] = True
+            message = "Rack door opened."
+
+        elif option == 7:
+
+            state["door_open"] = False
+            message = "Rack door closed."
+
+        elif option == 8:
+
+            states[rack_id] = new_state()
+            message = "All events reset. Sensors returned to normal."
+
+        else:
+
+            return
+
+    print(f"\nSUCCESS: {message}")
+
+    print(
+        "The new readings will be processed "
+        "during the next monitoring cycle."
+    )
+
+
+# ============================================================
+# DISPLAY SENSOR READINGS
+# ============================================================
+
+def display_status(rack_id):
+
+    with state_lock:
+
+        state = states[rack_id].copy()
+
+    aqi = 1 + min(
+        4,
+        state["eco2"] // 500
+    )
+
+    print("\n========== SENSOR READINGS ==========")
+
+    print(f"Rack ID:       {rack_id}")
+
+    print(
+        f"Water Leak:    "
+        f"{'DETECTED' if state['leak'] else 'NORMAL'}"
+    )
+
+    print(f"Current:       {state['amps']:.2f} A")
+
+    print(f"Power:         {state['amps'] * 120:.1f} W")
+
+    print(f"Air Quality:   AQI {aqi}")
+
+    print(f"eCO2:          {state['eco2']} ppm")
+
+    print(f"TVOC:          {state['tvoc']} ppb")
+
+    print(
+        f"Door:          "
+        f"{'OPEN' if state['door_open'] else 'CLOSED'}"
+    )
+
+    print("=====================================\n")
+
+
+# ============================================================
+# RACK EVENT MENU
+# ============================================================
+
+def rack_menu(rack_id, rack):
+
+    rack_name = rack.get("name", "Unnamed Rack")
+
+    while True:
+
+        print("\n======================================")
+        print("          SENTRYRACK CONTROL")
+        print("======================================")
+
+        print(f"Selected Rack: {rack_name}")
+        print(f"Firebase ID:   {rack_id}")
+
+        print("--------------------------------------")
+
+        print("1. Simulate Water Leak")
+        print("2. Simulate High Current")
+        print("3. Simulate Over Current")
+        print("4. Simulate Poor Air Quality")
+        print("5. Simulate Elevated Air Quality")
+        print("6. Open Rack Door")
+        print("7. Close Rack Door")
+        print("8. Reset All Events")
+        print("9. View Sensor Readings")
+
+        print("--------------------------------------")
+
+        print("0. Back to Rack Selection")
+
+        print("======================================")
+
+        choice = input("Enter selection: ").strip()
+
+        if choice == "0":
+
+            break
+
+        elif choice in ("1", "2", "3", "4", "5", "6", "7", "8"):
+
+            apply_event(
+                rack_id,
+                int(choice)
+            )
+
+        elif choice == "9":
+
+            display_status(rack_id)
+
+        else:
+
+            print("\nInvalid selection. Please try again.")
+
+
+# ============================================================
+# MAIN RACK SELECTION MENU
+# ============================================================
+
+def rack_selection_menu(rack_ids):
+
+    while not stop_event.is_set():
+
+        try:
+
+            racks = get_racks(rack_ids)
+
+        except Exception as error:
+
+            print(f"\nUnable to retrieve racks: {error}")
+
+            input("Press Enter to retry...")
+
+            continue
+
+        if not racks:
+
+            print("\nNo racks were found in Firebase.")
+
+            print("Check that your database contains a racks/ node.")
+
+            input("\nPress Enter to try again...")
+
+            continue
+
+        print("\n======================================")
+        print("           SENTRYRACK")
+        print("======================================")
+
+        print("Monitoring service is running.")
+
+        print("\nAvailable Racks:")
+
+        rack_list = list(racks.items())
+
+        for index, (rack_id, rack) in enumerate(
+            rack_list,
+            start=1
+        ):
+
+            print(
+                f"{index}. "
+                f"{rack.get('name', 'Unnamed Rack')} "
+                f"(ID: {rack_id})"
+            )
+
+        print("\n--------------------------------------")
+
+        print("R. Refresh Rack List")
+        print("0. Exit")
+
+        print("======================================")
+
+        choice = input("Select a rack: ").strip().lower()
+
+        if choice == "0":
+
+            break
+
+        elif choice == "r":
+
+            print("\nRefreshing rack list...")
+
+            continue
+
+        try:
+
+            selected_index = int(choice) - 1
+
+            if not 0 <= selected_index < len(rack_list):
+
+                raise ValueError
+
+        except ValueError:
+
+            print("\nInvalid selection.")
+
+            continue
+
+        rack_id, rack = rack_list[selected_index]
+
+        # Initialize this rack's independent sensor state.
+        with state_lock:
+
+            if rack_id not in states:
+                states[rack_id] = new_state()
+
+        rack_menu(
+            rack_id,
+            rack
+        )
+
+
+# ============================================================
+# MAIN
+# ============================================================
 
 def main():
-    parser = argparse.ArgumentParser(description="SentryRack rack monitor")
-    parser.add_argument("racks", nargs="*", help="rack ids (default: every rack in the database)")
-    parser.add_argument("--interval", type=int, default=INTERVAL_SEC, help="seconds between cycles")
-    parser.add_argument("--inject", choices=["leak", "overcurrent", "highcurrent", "air"], help="force a problem")
-    parser.add_argument("--once", action="store_true", help="run one cycle and stop")
+
+    parser = argparse.ArgumentParser(
+        description="SentryRack Interactive Monitor"
+    )
+
+    parser.add_argument(
+        "racks",
+        nargs="*",
+        help="Optional Firebase rack IDs to monitor"
+    )
+
+    parser.add_argument(
+        "--interval",
+        type=int,
+        default=INTERVAL_SEC,
+        help="Monitoring interval in seconds"
+    )
+
     args = parser.parse_args()
 
-    connect()
-    print(f"Monitoring {', '.join(args.racks) if args.racks else 'all racks'} "
-          f"every {args.interval}s (Ctrl+C to stop)")
-    states = {}
-    last_cleanup = 0   # log cleanup only in a continuous run, not with --once - Krushna Patel 2026-12-07
+    if args.interval < 1:
+
+        parser.error("--interval must be at least 1")
+
+    print("\nConnecting to Firebase...")
+
     try:
-        while True:
-            now_ms = int(time.time() * 1000)
-            if not args.once and time.time() - last_cleanup >= CLEANUP_EVERY_SEC:
-                try:
-                    cleanup_old_logs(now_ms)
-                except Exception as error:   # a failed cleanup never stops the monitor
-                    print(f"Cleanup failed: {error}")
-                last_cleanup = time.time()
-            for rack_id in racks_to_monitor(args.racks):
-                monitor_rack(rack_id, states, now_ms, args.inject)
-            if args.once:
-                break
-            time.sleep(args.interval)
+
+        connect()
+
+        racks = get_racks(args.racks)
+
+    except Exception as error:
+
+        print(f"\nFirebase connection failed: {error}")
+
+        return
+
+    if not racks:
+
+        print("\nNo matching racks found in Firebase.")
+
+        return
+
+    rack_ids = list(racks.keys())
+
+    # Initialize the independent state for every selected rack.
+    with state_lock:
+
+        for rack_id in rack_ids:
+
+            states[rack_id] = new_state()
+
+    print("\n======================================")
+    print("       SENTRYRACK CONNECTED")
+    print("======================================")
+
+    print("Firebase connection successful.")
+
+    print(f"Racks loaded: {len(rack_ids)}")
+
+    print("Monitoring service started.")
+
+    print("Sensor events can now be controlled from the menu.")
+
+    print("======================================")
+
+    # Start background monitoring.
+    monitor_thread = threading.Thread(
+        target=monitoring_loop,
+        args=(rack_ids, args.interval),
+        daemon=True
+    )
+
+    monitor_thread.start()
+
+    try:
+
+        rack_selection_menu(rack_ids)
+
     except KeyboardInterrupt:
-        print("Stopped.")
+
+        print("\nExiting SentryRack...")
+
+    finally:
+
+        stop_event.set()
+
+        monitor_thread.join(timeout=args.interval + 5)
+
+        print("\nSentryRack monitoring stopped.")
 
 
 if __name__ == "__main__":
+
     main()
