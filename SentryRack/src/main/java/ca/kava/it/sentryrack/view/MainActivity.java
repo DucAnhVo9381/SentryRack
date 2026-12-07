@@ -53,6 +53,7 @@ import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.snackbar.Snackbar;
 
 import ca.kava.it.sentryrack.R;
+import ca.kava.it.sentryrack.controller.AlertPushController;
 import ca.kava.it.sentryrack.controller.AuthController;
 import ca.kava.it.sentryrack.controller.RackFilterController;
 import ca.kava.it.sentryrack.model.UserData;
@@ -171,6 +172,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         if (savedInstanceState == null) {
             bottomNav.setSelectedItemId(R.id.dashboard);
             requestLocation();
+            openAlertsFromNotification(getIntent());
         }
 
         // When user click on fab button, the previous screen will be added to a stack through fragment manager so back arrow works properly
@@ -260,6 +262,21 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         super.onStart();
         UserData user = new AuthController().getCurrentUser();
         alertBell.start(user == null ? null : user.getUid());
+        AlertPushController.subscribe(user == null ? null : user.getUid());
+    }
+
+    // Tapping an alert notification opens the Alerts screen (app open or in the background)
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        openAlertsFromNotification(intent);
+    }
+
+    private void openAlertsFromNotification(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra(AlertMessagingService.EXTRA_OPEN_ALERTS, false)) return;
+        intent.removeExtra(AlertMessagingService.EXTRA_OPEN_ALERTS);   // only once, not after rotation
+        setCurrentFragment(new AlertsFragment());
     }
 
     @Override
@@ -448,6 +465,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private void logout() {
+        AlertPushController.unsubscribeAll();   // no alert pushes after logout - Anvesh Rachakonda 2026-12-07
         AuthController authController = new AuthController();
         authController.logout();
 

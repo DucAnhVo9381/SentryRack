@@ -69,10 +69,15 @@ public final class RackIssueText {
     // The user types only "1" and "A" when registering; the words are added here (EN/FR).
     // @author Anvesh Rachakonda @date 2026-12-07
     public static String locationText(Context context, RackStatus r) {
-        boolean hasFloor = r.floorName != null && !r.floorName.isEmpty();
-        boolean hasRoom = r.roomName != null && !r.roomName.isEmpty();
-        String floor = hasFloor ? context.getString(R.string.racks_floor_name, r.floorName) : "";
-        String room = hasRoom ? context.getString(R.string.racks_room_name, r.roomName) : "";
+        return locationText(context, r.floorName, r.roomName);
+    }
+
+    // Same text from the names alone (alert push notification)
+    public static String locationText(Context context, String floorName, String roomName) {
+        boolean hasFloor = floorName != null && !floorName.isEmpty();
+        boolean hasRoom = roomName != null && !roomName.isEmpty();
+        String floor = hasFloor ? context.getString(R.string.racks_floor_name, floorName) : "";
+        String room = hasRoom ? context.getString(R.string.racks_room_name, roomName) : "";
         if (hasFloor && hasRoom) {
             return floor + " • " + room;
         }

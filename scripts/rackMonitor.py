@@ -7,6 +7,7 @@ Every cycle, for every rack:
      (the ONLY place with thresholds, the 5 minute cooldown and the penalties)
   3. write latest/{rackId} (with a status block) and history/{rackId}
   4. raise alerts: one log entry in logs/{logId} AND racks/{rackId}/logs/{logId}
+  5. send a phone notification (Firebase push) for every WARNING / CRITICAL alert
 
 Run:   python3 rackMonitor.py                  all racks in the database
        python3 rackMonitor.py RACK_ID [...]    only these racks
@@ -40,6 +41,8 @@ ISSUES = {
     "DOOR_OPEN": ("HEALTHY", 10),   # information only: lowers the score, never raises an alert
 }
 SEVERITY_ORDER = {"CRITICAL": 0, "WARNING": 1, "HEALTHY": 2}
+PUSH_SEVERITIES = ("CRITICAL", "WARNING")   # these alerts also send a phone notification
+PUSH_TOPIC_PREFIX = "alerts_"               # + locationId, same as AlertPushController in the app
 
 # ======================= SETTINGS (environment variables or options) =======================
 SERVICE_ACCOUNT = os.environ.get("SERVICE_ACCOUNT", "serviceAccountKey.json")
@@ -222,6 +225,34 @@ def raise_alert(rack_id, entry):
     return log_id
 
 
+def send_push(rack, entry, log_id):
+    """Phone notification for everyone in the rack's building (topic alerts_{locationId}).
+    Only data is sent: the app writes the text in the phone's language. A failed push
+    never stops the monitor, the alert is already saved."""
+    if entry["severity"] not in PUSH_SEVERITIES or not entry["locationId"]:
+        return
+    from firebase_admin import messaging
+
+    def name_of(table, key):
+        return (db.reference(f"{table}/{key}/name").get() or "") if key else ""
+
+    try:
+        messaging.send(messaging.Message(
+            topic=PUSH_TOPIC_PREFIX + entry["locationId"],
+            data={
+                "logId": log_id,
+                "issue": entry["issue"],
+                "severity": entry["severity"],
+                "rackName": entry["rackName"],
+                "floorName": str(name_of("floors", rack.get("floorId"))),
+                "roomName": str(name_of("rooms", rack.get("roomId"))),
+            },
+            android=messaging.AndroidConfig(priority="high"),   # delivered right away, even in Doze
+        ))
+    except Exception as error:
+        print(f"  push failed: {error}")
+
+
 def monitor_rack(rack_id, states, now_ms, inject=None):
     """One cycle for one rack. Returns False when the rack no longer exists."""
     rack = db.reference(f"racks/{rack_id}").get()
@@ -242,7 +273,9 @@ def monitor_rack(rack_id, states, now_ms, inject=None):
     db.reference(f"history/{rack_id}").push(readings)
 
     for issue in issues_to_raise(issues, rack.get("logs"), now_ms):
-        log_id = raise_alert(rack_id, build_alert(rack_id, rack, issue, now_ms))
+        entry = build_alert(rack_id, rack, issue, now_ms)
+        log_id = raise_alert(rack_id, entry)
+        send_push(rack, entry, log_id)
         print(f"  ALERT {issue} on {rack.get('name', rack_id)} ({log_id})")
 
     print(f"{rack.get('name', rack_id)}: {readings['status']['condition']} "

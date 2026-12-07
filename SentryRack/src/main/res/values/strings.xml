@@ -492,6 +492,11 @@
     <string name="edit_rack_save">Save changes</string>
     <string name="edit_rack_saved">%1$s updated</string>
     <string name="rack_detail_edit">Edit rack</string>
+    <!-- Alert push notifications - Anvesh Rachakonda 2026-12-07 -->
+    <string name="push_channel_name">Rack alerts</string>
+    <string name="push_channel_description">Warning and critical alerts from your racks</string>
+    <string name="push_title_critical">Critical: %1$s</string>
+    <string name="push_title_warning">Warning: %1$s</string>
     <string name="activity_by_you">%1$s • by you</string>
     <string name="activity_by_teammate">%1$s • by a teammate</string>
 </resources>

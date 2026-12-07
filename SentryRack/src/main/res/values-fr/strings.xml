@@ -475,6 +475,11 @@
     <string name="edit_rack_save">Enregistrer</string>
     <string name="edit_rack_saved">%1$s mis à jour</string>
     <string name="rack_detail_edit">Modifier le rack</string>
+    <!-- Notifications d'alerte - Anvesh Rachakonda 2026-12-07 -->
+    <string name="push_channel_name">Alertes des racks</string>
+    <string name="push_channel_description">Alertes d\'avertissement et critiques de vos racks</string>
+    <string name="push_title_critical">Critique : %1$s</string>
+    <string name="push_title_warning">Avertissement : %1$s</string>
     <string name="activity_by_you">%1$s • par vous</string>
     <string name="activity_by_teammate">%1$s • par un coéquipier</string>
 </resources>

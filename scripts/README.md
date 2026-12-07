@@ -34,6 +34,7 @@ A new rack starts receiving data on the next cycle, without restarting the scrip
 - A problem becomes an alert only when it has no ACTIVE alert and the cooldown is over.
 - The app marks an alert RESOLVED (`status`, `resolvedAt`, `resolvedBy`) in both places. After `COOLDOWN_SEC` (5 minutes) the same problem can alert again.
 - An open door lowers the health score but never raises an alert.
+- Every WARNING / CRITICAL alert also sends a phone notification (Firebase Cloud Messaging) to the topic `alerts_{locationId}`. The app joins the topic of each building the user belongs to and leaves them all on logout. The same service account key is used, nothing else to set up. A failed push is printed and the monitor keeps running.
 
 | Issue | Condition | Points removed from 100 |
 |---|---|---|
