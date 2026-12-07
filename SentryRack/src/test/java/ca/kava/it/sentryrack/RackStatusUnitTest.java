@@ -30,7 +30,7 @@ public class RackStatusUnitTest {
     private static final long STALE = RackStatus.STALE_AFTER_MS;
 
     private RackStatus rack(long timestamp, HealthReport report) {
-        return new RackStatus("rack-1", "Rack 1", timestamp, true,
+        return new RackStatus("rack-1", "Rack 1", "Floor 1", "Room A", timestamp, true,
                 50, 4, 480, false, 1, 20, 450, report);
     }
 
@@ -143,13 +143,15 @@ public class RackStatusUnitTest {
         assertEquals(70, report(Condition.CRITICAL, 70).healthScore);
     }
 
-    // 11. withName changes only the name
+    // 11. withDetails changes only the name, floor and room
     @Test
-    public void withName_keepsReadingsAndReport() {
+    public void withDetails_keepsReadingsAndReport() {
         RackStatus original = fresh(report(Condition.CRITICAL, 50, Issue.LEAK));
-        RackStatus renamed = original.withName("Rack 2");
+        RackStatus renamed = original.withDetails("Rack 2", "Floor 3", "Room C");
 
         assertEquals("Rack 2", renamed.name);
+        assertEquals("Floor 3", renamed.floorName);
+        assertEquals("Room C", renamed.roomName);
         assertEquals(original.rackId, renamed.rackId);
         assertEquals(original.timestamp, renamed.timestamp);
         assertEquals(original.coolantLevel, renamed.coolantLevel, 0.0);
@@ -167,7 +169,8 @@ public class RackStatusUnitTest {
         assertEquals(first, same);
         assertEquals(first.hashCode(), same.hashCode());
         assertNotEquals(first, otherReport);
-        assertNotEquals(first, first.withName("Other"));
+        assertNotEquals(first, first.withDetails("Other", "Floor 1", "Room A"));
+        assertNotEquals(first, first.withDetails("Rack 1", "Floor 2", "Room A"));
         assertFalse(first.equals(null));
     }
 }

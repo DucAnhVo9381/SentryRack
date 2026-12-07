@@ -9,6 +9,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -16,8 +17,6 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
-
-import java.util.List;
 
 import ca.kava.it.sentryrack.R;
 import ca.kava.it.sentryrack.model.RackStatus;
@@ -62,20 +61,8 @@ public class RackListAdapter extends ListAdapter<RackStatus, RackListAdapter.VH>
         h.racksStatusChip.setBackgroundColor(
                 ContextCompat.getColor(context, RackIssueText.statusColorRes(condition, stale)));
 
-        // One-line summary. Sensor values are on the rack detail screen.
-        String summary;
-        List<RackStatus.Issue> issues = r.getIssues(STALE_MS);
-        if (!r.hasSensorData) {
-            summary = context.getString(R.string.racks_no_sensor_data);
-        } else if (issues.isEmpty()) {
-            summary = context.getString(R.string.racks_all_normal);
-        } else {
-            summary = context.getString(RackIssueText.messageRes(issues.get(0)));
-            if (issues.size() > 1) {
-                summary += " " + context.getString(R.string.racks_more_issues, issues.size() - 1);
-            }
-        }
-        h.racksLocation.setText(summary);
+        // Where the rack is. Sensor values and problems are on the rack detail screen.
+        h.racksLocation.setText(locationText(r));
 
         // Health score
         int healthScore = r.getHealthScore(STALE_MS);
@@ -95,16 +82,33 @@ public class RackListAdapter extends ListAdapter<RackStatus, RackListAdapter.VH>
         });
     }
 
+    // "Floor 1 • Room A", or only the part we have
+    private static String locationText(RackStatus r) {
+        boolean hasFloor = r.floorName != null && !r.floorName.isEmpty();
+        boolean hasRoom = r.roomName != null && !r.roomName.isEmpty();
+        if (hasFloor && hasRoom) {
+            return r.floorName + " • " + r.roomName;
+        }
+        if (hasFloor) {
+            return r.floorName;
+        }
+        return hasRoom ? r.roomName : "";
+    }
+
     public static class VH extends RecyclerView.ViewHolder {
         public final TextView racksName;
         public final TextView racksStatusChip;
         public final TextView racksLocation;
+        public final ProgressBar racksHealthProgress;
+        public final TextView racksHealthValue;
 
         public VH(@NonNull View v) {
             super(v);
             racksName = v.findViewById(R.id.racksName);
             racksStatusChip = v.findViewById(R.id.racksStatusChip);
             racksLocation = v.findViewById(R.id.racksLocation);
+            racksHealthProgress = v.findViewById(R.id.racksHealthProgress);
+            racksHealthValue = v.findViewById(R.id.racksHealthValue);
         }
     }
 

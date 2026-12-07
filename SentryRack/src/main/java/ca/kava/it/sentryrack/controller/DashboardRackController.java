@@ -272,7 +272,8 @@ public class DashboardRackController {
     private void updateName(String rackId) {
         RackStatus current = items.get(rackId);
         if (current == null) return;
-        items.put(rackId, current.withName(names.get(rackId)));
+        items.put(rackId, current.withDetails(names.get(rackId),
+                floorNames.getOrDefault(rackId, ""), roomNames.getOrDefault(rackId, "")));
         publish();
     }
 

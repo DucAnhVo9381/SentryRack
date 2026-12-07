@@ -59,7 +59,6 @@ public class RackStatus {
     public final long timestamp;
     public final boolean hasSensorData;
     public final double coolantLevel;
-    public final boolean leak;
     public final double currentA;
     public final double powerW;
     public final boolean doorOpen;
@@ -70,7 +69,7 @@ public class RackStatus {
 
     public RackStatus(String rackId, String name, String floorName, String roomName, long timestamp,
                       boolean hasSensorData,
-                      double coolantLevel,boolean leak, double currentA, double powerW, boolean doorOpen,
+                      double coolantLevel, double currentA, double powerW, boolean doorOpen,
                       int aqi, int tvoc, int eco2, HealthReport report) {
         this.rackId = rackId;
         this.name = name;
@@ -79,7 +78,6 @@ public class RackStatus {
         this.timestamp = timestamp;
         this.hasSensorData = hasSensorData;
         this.coolantLevel = coolantLevel;
-        this.leak = leak;
         this.currentA = currentA;
         this.powerW = powerW;
         this.doorOpen = doorOpen;
@@ -91,7 +89,7 @@ public class RackStatus {
 
     public static RackStatus placeholder(String rackId, String name) {
         return new RackStatus(rackId, name, "", "", 0, false,
-                0, false, 0, 0, false, 0, 0, 0, null);
+                0, 0, 0, false, 0, 0, 0, null);
     }
 
     public static RackStatus fromSnapshot(String rackId, String name, String floorName, String roomName, DataSnapshot s) {
@@ -143,10 +141,10 @@ public class RackStatus {
         return 0;
     }
 
-    // Same readings and report, other name (the name arrives after the first readings)
-    public RackStatus withName(String newName) {
-        return new RackStatus(rackId, newName, timestamp, hasSensorData, coolantLevel,
-                currentA, powerW, doorOpen, aqi, tvoc, eco2, report);
+    // Same readings and report, other name, floor and room (they arrive after the first readings)
+    public RackStatus withDetails(String newName, String newFloorName, String newRoomName) {
+        return new RackStatus(rackId, newName, newFloorName, newRoomName, timestamp, hasSensorData,
+                coolantLevel, currentA, powerW, doorOpen, aqi, tvoc, eco2, report);
     }
 
     public boolean isStale(long maxAgeMs) {
@@ -204,7 +202,7 @@ public class RackStatus {
 
     @Override
     public int hashCode() {
-        return Objects.hash(rackId, name, floorName, roomName, timestamp, hasSensorData, coolantLevel, leak, currentA,
+        return Objects.hash(rackId, name, floorName, roomName, timestamp, hasSensorData, coolantLevel, currentA,
                 powerW, doorOpen, aqi, tvoc, eco2, report);
     }
 }

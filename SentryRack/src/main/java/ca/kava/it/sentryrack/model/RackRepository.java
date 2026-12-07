@@ -185,6 +185,10 @@ public class RackRepository {
         updates.put(rackBase + "lastSeen", 0);
         updates.put("/rooms/" + roomId + "/racks/" + rackId, true);
 
+        // Activity log: rack created (saved in the same atomic update)
+        LogRepository.addRackCreated(updates, LogRepository.newLogId(), rackId, r.rackName,
+                locationId, r.uid, System.currentTimeMillis());
+
         rootRef.child("sensorTemplate").get().addOnCompleteListener(templateTask -> {
             if (!templateTask.isSuccessful()) {
                 Exception error = templateTask.getException();
@@ -239,18 +243,24 @@ public class RackRepository {
 
 
     // Deletes a rack and removes all Firebase references to it + cascade delete if necessaryg
-    public void deleteRack(String rackId, DeleteRackCallback callback) {
+    public void deleteRack(String rackId, String userId, DeleteRackCallback callback) {
         rootRef.child("racks").child(rackId).get()
                 .addOnSuccessListener(rack -> {
                     String roomId = rack.child("roomId").getValue(String.class);
                     String floorId = rack.child("floorId").getValue(String.class);
                     String buildingId = rack.child("buildingId").getValue(String.class);
                     String locationId = rack.child("locationId").getValue(String.class);
+                    String rackName = rack.child("name").getValue(String.class);
 
                     Map<String, Object> updates = new HashMap<>();
-                    updates.put("/racks/" + rackId, null);
+                    updates.put("/racks/" + rackId, null);    // rack details and the rack's own copy of its logs
                     updates.put("/latest/" + rackId, null);
                     updates.put("/history/" + rackId, null);
+
+                    // Activity log: rack deleted. The top-level logs of this rack stay, they are its history.
+                    LogRepository.addRackDeleted(updates, LogRepository.newLogId(), rackId,
+                            rackName != null ? rackName : rackId, locationId, userId,
+                            System.currentTimeMillis());
 
                     if (roomId == null || floorId == null
                             || buildingId == null || locationId == null) {
