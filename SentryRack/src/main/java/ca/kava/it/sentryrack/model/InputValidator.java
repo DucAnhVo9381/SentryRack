@@ -47,6 +47,22 @@ public class InputValidator {
                     "$"
     );
 
+    // Register Rack screen. Keep the limits in sync with android:maxLength in register_rack_fragment.xml.
+    public static final int RACK_NAME_MAX = 30;
+    public static final int FLOOR_NAME_MAX = 20;
+    public static final int ROOM_NAME_MAX = 30;
+
+    public static final Pattern RACK_NAME_PATTERN = Pattern.compile(
+            "^[\\p{L}\\p{N}]" +                // Starts with a letter or number
+                    "[\\p{L}\\p{N} ._#-]*$"     // Then letters, numbers, spaces and . _ # -
+    );
+
+    // Floor and room names use the same rules
+    public static final Pattern FLOOR_ROOM_PATTERN = Pattern.compile(
+            "^[\\p{L}\\p{N}]" +                // Starts with a letter or number
+                    "[\\p{L}\\p{N} .-]*$"       // Then letters, numbers, spaces and . -
+    );
+
     public static boolean isValidFullName(String name) {
         return name != null && FULL_NAME.matcher(name).matches();
     }
@@ -69,5 +85,28 @@ public class InputValidator {
 
     public static boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
+    }
+
+    // Trims the text and turns every run of spaces into one space ("R   01 " -> "R 01")
+    public static String normalizeSpaces(String value) {
+        return value == null ? "" : value.trim().replaceAll("\\s+", " ");
+    }
+
+    public static boolean isValidRackName(String name) {
+        return isValidText(name, RACK_NAME_PATTERN, RACK_NAME_MAX);
+    }
+
+    public static boolean isValidFloorName(String floor) {
+        return isValidText(floor, FLOOR_ROOM_PATTERN, FLOOR_NAME_MAX);
+    }
+
+    public static boolean isValidRoomName(String room) {
+        return isValidText(room, FLOOR_ROOM_PATTERN, ROOM_NAME_MAX);
+    }
+
+    // Not empty, not longer than the limit and only allowed characters (extra spaces are ignored)
+    private static boolean isValidText(String value, Pattern allowed, int maxLength) {
+        String text = normalizeSpaces(value);
+        return !text.isEmpty() && text.length() <= maxLength && allowed.matcher(text).matches();
     }
 }

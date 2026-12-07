@@ -19,7 +19,7 @@
             android:id="@+id/alertsTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Alerts"
+            android:text="@string/menu_alerts"
             android:textSize="28sp"
             android:textStyle="bold" />
 
@@ -27,34 +27,15 @@
             android:id="@+id/alertsSubtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Active issues requiring immediate attention"
+            android:text="@string/alerts_subtitle"
             android:textSize="16sp" />
-
-        <!-- TABS -->
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/alertsTabLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-
-            app:tabGravity="fill"
-            app:tabIndicatorFullWidth="true"
-            app:tabMode="fixed">
-
-            <com.google.android.material.tabs.TabItem
-                android:text="Active (0)" />
-
-            <com.google.android.material.tabs.TabItem
-                android:text="Resolved" />
-
-        </com.google.android.material.tabs.TabLayout>
 
         <!-- HEADER -->
         <LinearLayout
             android:id="@+id/alertsHeaderRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="20dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -62,7 +43,7 @@
                 android:id="@+id/alertsHeaderTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Active Alerts"
+                android:text="@string/alerts_list_title"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -70,15 +51,27 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="8dp"
-                android:text="•" />
+                android:text="@string/bullet_separator" />
 
             <TextView
                 android:id="@+id/alertsTotalCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="0 Alerts" />
+                android:text="@string/alerts_count_placeholder" />
 
         </LinearLayout>
+
+        <!-- EMPTY MESSAGE (shown when there are no active alerts) - Anvesh Rachakonda 2026-12-06 -->
+        <TextView
+            android:id="@+id/alertsEmptyText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:gravity="center"
+            android:text="@string/alerts_empty"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="16sp"
+            android:visibility="gone" />
 
         <!-- ALERTS LIST -->
         <androidx.recyclerview.widget.RecyclerView

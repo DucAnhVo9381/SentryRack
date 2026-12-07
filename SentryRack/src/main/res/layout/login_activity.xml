@@ -32,7 +32,7 @@
             android:layout_height="170dp"
             android:layout_marginBottom="-40dp"
             android:scaleType="centerCrop"
-            android:contentDescription="SentryRack logo"
+            android:contentDescription="@string/login_logo_description"
             android:src="@drawable/login_logo"/>
 
         <TextView

@@ -64,55 +64,6 @@
     <string name="setting_portrait_locked_msg">Écran verrouillé en mode portrait</string>
     <string name="setting_portrait_unlocked_msg">Rotation de l\'écran déverrouillée</string>
 
-    <!-- Home screen (dashboard) -->
-
-
-    <!-- Racks screen -->
-    <string name="racks_title">Baies</string>
-    <string name="racks_subtitle">Gérez et inspectez les baies de serveurs</string>
-    <string name="racks_search_hint">Rechercher des baies...</string>
-    <string name="racks_chip_all">Toutes</string>
-    <string name="racks_chip_healthy">Saines</string>
-    <string name="racks_chip_warning">Avertissement</string>
-    <string name="racks_chip_critical">Critiques</string>
-    <string name="racks_register_button">Enregistrer une baie</string>
-    <plurals name="racks_total_count">
-        <item quantity="one">%d baie</item>
-        <item quantity="many">%d baies</item>
-        <item quantity="other">%d baies</item>
-    </plurals>
-    <string name="racks_health_label">Indice de santé</string>
-    <string name="racks_status_offline">HORS LIGNE</string>
-    <string name="racks_status_leak">FUITE</string>
-    <string name="racks_status_healthy">Saine</string>
-    <string name="racks_door_open">OUVERTE</string>
-    <string name="racks_door_closed">Fermée</string>
-
-    <!-- Register rack screen -->
-    <string name="register_rack_title">Enregistrer une baie</string>
-    <string name="register_rack_subtitle">Ajoutez une nouvelle baie à votre système</string>
-    <string name="register_rack_name_label">Nom de la baie</string>
-    <string name="register_rack_name_hint">p. ex. R-001</string>
-    <string name="register_rack_floor_label">Étage</string>
-    <string name="register_rack_floor_hint">p. ex. Étage 1</string>
-    <string name="register_rack_room_label">Salle</string>
-    <string name="register_rack_room_hint">p. ex. Salle A</string>
-    <string name="register_rack_info">Seules les informations de la baie sont requises. L\'état de santé et les relevés des capteurs seront surveillés automatiquement après l\'enregistrement.</string>
-    <string name="register_rack_button">Enregistrer la baie</string>
-    <string name="register_rack_name_error">Le nom de la baie est requis</string>
-    <string name="register_rack_floor_error">L\'étage est requis</string>
-    <string name="register_rack_room_error">La salle est requise</string>
-    <string name="register_rack_duplicate_error">Une baie portant ce nom existe déjà dans cette salle</string>
-    <string name="register_rack_login_required">Veuillez vous connecter avant d\'enregistrer une baie.</string>
-    <string name="register_rack_failed">Impossible d\'enregistrer la baie : %1$s</string>
-    <string name="register_rack_success_title">Baie enregistrée</string>
-    <string name="register_rack_success_message">%1$s a été ajoutée.\n\nID de la baie :\n%2$s\n\nVotre application de capteurs a besoin de cet ID pour envoyer les relevés de cette baie.</string>
-    <string name="register_rack_copy_id">Copier l\'ID</string>
-    <string name="register_rack_done">Terminé</string>
-    <string name="register_rack_id_copied">ID de la baie copié</string>
-    <string name="register_rack_clip_label">ID de la baie</string>
-
-
     <!-- UserData (profile) screen - bottom navigation tab -->
     <string name="user_name_default">Utilisateur</string>
     <string name="user_change_password">Changer le mot de passe</string>
@@ -236,8 +187,6 @@
 
     <!-- Paramètres : unités des capteurs + réinitialisation - @author Anvesh Rachakonda @date 2026-11-16 -->
     <string name="settings_group_sensor_units">Unités des capteurs</string>
-    <string name="setting_unit_coolant">Niveau du liquide de refroidissement</string>
-    <string name="setting_unit_coolant_summary">Liste des baies et modèles</string>
     <string name="setting_unit_current">Courant</string>
     <string name="setting_unit_current_summary">Capteur de courant ACS723</string>
     <string name="setting_unit_power">Puissance</string>
@@ -251,9 +200,6 @@
     <string name="setting_reset_all">Réinitialiser tous les paramètres</string>
     <string name="setting_reset_all_summary">Thème, unités et décimales par défaut</string>
     <string name="setting_decimals_example">Exemple : %1$s</string>
-    <string name="unit_millimetre">Millimètres</string>
-    <string name="unit_centimetre">Centimètres</string>
-    <string name="unit_inch">Pouces</string>
     <string name="unit_ampere">Ampères</string>
     <string name="unit_milliampere">Milliampères</string>
     <string name="unit_watt">Watts</string>
@@ -261,7 +207,6 @@
     <string name="unit_ppb">Parties par milliard</string>
     <string name="unit_ppm">Parties par million</string>
     <string name="unit_percent">Pour cent</string>
-    <string name="racks_sensor_details">Liquide : %1$s · Courant : %2$s · Puissance : %3$s\nCOVT : %4$s · eCO₂ : %5$s · Porte : %6$s</string>
     <string name="reset_all_title">Réinitialiser tous les paramètres?</string>
     <string name="reset_all_msg">Le thème, le verrouillage portrait, les unités et les décimales reviendront par défaut. Vous resterez connecté.</string>
     <string name="reset_all_confirm">Réinitialiser</string>
@@ -335,9 +280,31 @@
     <string name="register_creating_account">Création du compte…</string>
     <string name="register_success">Compte créé avec succès</string>
 
+    <!-- Racks screen -->
+    <string name="racks_title">Baies</string>
+    <string name="racks_subtitle">Gérez et inspectez les baies de serveurs</string>
+    <string name="racks_search_hint">Rechercher des baies...</string>
+    <string name="racks_chip_all">Toutes</string>
+    <string name="racks_chip_healthy">Saines</string>
+    <string name="racks_chip_warning">Avertissement</string>
+    <string name="racks_chip_critical">Critiques</string>
+    <string name="racks_register_button">Enregistrer une baie</string>
+    <plurals name="racks_total_count">
+        <item quantity="one">%d baie</item>
+        <item quantity="many">%d baies</item>
+        <item quantity="other">%d baies</item>
+    </plurals>
+    <string name="racks_health_label">Indice de santé</string>
+    <string name="racks_floor_name">Étage %1$s</string>
+    <string name="racks_room_name">Salle %1$s</string>
+    <string name="racks_status_offline">Hors Ligne</string>
+    <string name="racks_status_healthy">Saine</string>
+    <string name="racks_door_open">Ouverte</string>
+    <string name="racks_door_closed">Fermée</string>
+
     <!-- Baies : état, résumé, vide et suppression -->
-    <string name="racks_status_warning">AVERTISSEMENT</string>
-    <string name="racks_status_critical">CRITIQUE</string>
+    <string name="racks_status_warning">Avertissement</string>
+    <string name="racks_status_critical">Critique</string>
     <string name="racks_all_normal">Tous les capteurs sont normaux</string>
     <string name="racks_more_issues">(+%1$d autres)</string>
     <string name="racks_empty_none">Aucune baie enregistrée</string>
@@ -348,9 +315,10 @@
     <string name="racks_deleted">%1$s supprimée</string>
 
     <!-- Problèmes de baie -->
+    <string name="rack_detail_section_water">Capteur de fuite d\'eau</string>
+    <string name="rack_detail_water_normal">Normal</string>
+    <string name="rack_detail_water_leak">Fuite</string>
     <string name="issue_leak">Fuite détectée</string>
-    <string name="issue_coolant_overflow">Débordement du réservoir de liquide</string>
-    <string name="issue_coolant_low">Niveau de liquide bas</string>
     <string name="issue_over_current">Surintensité détectée</string>
     <string name="issue_high_current">Courant élevé</string>
     <string name="issue_poor_air">Mauvaise qualité de l’air</string>
@@ -359,20 +327,22 @@
     <string name="issue_offline">Baie hors ligne, aucune mesure récente</string>
 
     <!-- Écran de détail de la baie -->
-    <string name="rack_detail_issues">Problèmes</string>
-    <string name="rack_detail_no_issues">Aucun problème détecté</string>
-    <string name="rack_detail_last_update">Dernière mise à jour : %1$s</string>
+    <string name="rack_detail_last_update">Dernière mise à jour</string>
+    <!-- Détails de la baie (nouvelle version) - Anvesh Rachakonda 2026-12-07 -->
+    <string name="rack_detail_health">Santé</string>
+    <string name="rack_detail_created_on">Créée le</string>
+    <string name="sensor_level_normal">Normal</string>
+    <string name="sensor_level_increased">En hausse</string>
+    <string name="sensor_level_very_high">Très élevé</string>
+    <string name="sensor_level_decreased">En baisse</string>
     <string name="rack_detail_never">Aucune mesure pour le moment</string>
     <string name="rack_detail_no_value">--</string>
-    <string name="rack_detail_section_coolant">Liquide de refroidissement</string>
     <string name="rack_detail_section_power">Alimentation</string>
-    <string name="rack_detail_section_door">Accès</string>
     <string name="rack_detail_section_air">Qualité de l’air</string>
-    <string name="rack_detail_coolant_level">Niveau</string>
     <string name="rack_detail_current">Courant</string>
     <string name="rack_detail_power_draw">Puissance</string>
     <string name="rack_detail_door_state">Porte</string>
-    <string name="rack_detail_aqi">IQA</string>
+    <string name="rack_detail_aqi">Indice de qualité de l’air</string>
     <string name="rack_detail_tvoc">COVT</string>
     <string name="rack_detail_eco2">eCO₂</string>
 
@@ -381,4 +351,155 @@
     <string name="register_rack_floor_invalid">Utilisez jusqu’à 20 lettres, chiffres, espaces, - ou .</string>
     <string name="register_rack_room_invalid">Utilisez jusqu’à 30 lettres, chiffres, espaces, - ou .</string>
 
-</resources>
+    <!-- Dashboard -->
+    <string name="dashboard_title">Tableau de bord</string>
+    <string name="dashboard_greeting_placeholder">Bonjour, utilisateur</string>
+    <string name="dashboard_summary_title">Aperçu des racks surveillés</string>
+    <string name="dashboard_total_racks_placeholder">0 racks</string>
+    <string name="dashboard_attention_title">Racks nécessitant une attention</string>
+    <string name="dashboard_view_all">Tout voir</string>
+    <string name="dashboard_location_title">Emplacements des racks</string>
+    <string name="dashboard_floor_placeholder">Étage 1</string>
+    <string name="dashboard_floor_racks_placeholder">18 racks</string>
+    <string name="dashboard_location_map">Carte des emplacements des racks</string>
+
+    <!-- Alerts -->
+    <string name="alerts_subtitle">Problèmes actifs nécessitant une attention immédiate</string>
+    <string name="alerts_list_title">Alertes actives</string>
+    <string name="alerts_count_placeholder">0 alertes</string>
+
+    <!-- Activity -->
+    <string name="activity_subtitle">Registres et historique du cycle de vie du système</string>
+    <string name="activity_list_title">Activité récente</string>
+    <string name="activity_count_placeholder">0 événements</string>
+
+    <!-- Alert item -->
+    <string name="alert_item_title_placeholder">Niveaux de COV élevés</string>
+    <string name="alert_item_location_placeholder">R-001 • Étage 1 • Salle A</string>
+    <string name="alert_item_time_placeholder">il y a 2 min</string>
+    <string name="alert_item_message_placeholder">Les niveaux de COV sont plus élevés que la normale.</string>
+    <string name="alert_item_view_rack">Voir le rack</string>
+    <string name="alert_item_acknowledge">Confirmer</string>
+
+    <!-- Dashboard item -->
+    <string name="dashboard_item_message_placeholder">Niveaux de COV élevés détectés</string>
+    <string name="dashboard_item_time_placeholder">il y a 0 min</string>
+
+    <!-- Activity item -->
+    <string name="activity_item_title_placeholder">Racks créés</string>
+    <string name="activity_item_detail_placeholder">R-001 • Niveaux de COV élevés</string>
+
+    <!-- Login branding -->
+    <string name="login_logo_description">Logo de SentryRack</string>
+    <string name="login_tagline">Plateforme de surveillance au niveau du rack</string>
+
+    <!-- Rack item -->
+    <string name="rack_item_image_description">Image du rack</string>
+
+    <!-- Confirm dialog -->
+    <string name="confirm_dialog_background_description">Arrière-plan de la boîte de dialogue</string>
+    <string name="confirm_dialog_icon_description">Icône de confirmation</string>
+
+    <string name="register_rack_image_description">Rack</string>
+
+    <!-- About message -->
+    <string name="about_message_header">Message pour l\'âme</string>
+    <string name="about_message_title">Le problème de l\'IA dans l\'art</string>
+
+    <!-- Dashboard alerts -->
+
+    <string name="alert_item_icon_description">Icône d\'alerte</string>
+
+    <string name="activity_item_icon_description">Icône d\'activité</string>
+
+    <string name="contact_email_icon_description">Icône de courriel</string>
+    <string name="contact_call_icon_description">Icône de téléphone</string>
+    <string name="contact_web_icon_description">Icône de site Web</string>
+
+    <string name="register_rack_add_icon_description">Ajouter un rack</string>
+    <string name="register_rack_info_icon_description">Information</string>
+
+    <!-- Register rack screen -->
+    <string name="register_rack_title">Enregistrer une baie</string>
+    <string name="register_rack_subtitle">Ajoutez une nouvelle baie à votre système</string>
+    <string name="register_rack_name_label">Nom de la baie</string>
+    <string name="register_rack_name_hint">p. ex. R-001</string>
+    <string name="register_rack_floor_label">Étage</string>
+    <string name="register_rack_floor_hint">Étage #</string>
+    <string name="register_rack_room_label">Salle</string>
+    <string name="register_rack_room_hint">Salle #</string>
+    <string name="register_rack_info">Seules les informations de la baie sont requises. L\'état de santé et les relevés des capteurs seront surveillés automatiquement après l\'enregistrement.</string>
+    <string name="register_rack_button">Enregistrer la baie</string>
+    <string name="register_rack_name_error">Le nom de la baie est requis</string>
+    <string name="register_rack_floor_error">L\'étage est requis</string>
+    <string name="register_rack_room_error">La salle est requise</string>
+    <string name="register_rack_duplicate_error">Une baie portant ce nom existe déjà dans cette salle</string>
+    <string name="register_rack_login_required">Veuillez vous connecter avant d\'enregistrer une baie.</string>
+    <string name="register_rack_failed">Impossible d\'enregistrer la baie : %1$s</string>
+    <string name="register_rack_registered">%1$s enregistrée. ID de la baie copié dans le presse-papiers.</string>
+    <string name="register_rack_clip_label">ID de la baie</string>
+
+    <!-- Écran Alertes (en direct) - Anvesh Rachakonda 2026-12-06 -->
+    <plurals name="alerts_count">
+        <item quantity="one">%d alerte</item>
+        <item quantity="other">%d alertes</item>
+    </plurals>
+    <string name="alerts_empty">Aucune alerte active. Tous les racks vont bien.</string>
+    <string name="alerts_load_error">Impossible de charger les alertes : %1$s</string>
+    <string name="alert_item_rack_line">%1$s • %2$s</string>
+    <string name="alert_item_desc_critical">Problème critique. Vérifiez ce rack immédiatement.</string>
+    <string name="alert_item_desc_warning">Avertissement. Vérifiez ce rack bientôt.</string>
+    <string name="alert_acknowledged">Confirmée : %1$s</string>
+    <string name="alert_acknowledge_failed">Impossible de confirmer l\'alerte : %1$s</string>
+    <!-- Écran Activité (en direct) - Anvesh Rachakonda 2026-12-06 -->
+    <string-array name="activity_filters">
+        <item>Tout</item>
+        <item>Rack créé</item>
+        <item>Rack supprimé</item>
+        <item>Rack modifié</item>
+        <item>Alerte résolue</item>
+    </string-array>
+    <plurals name="activity_count">
+        <item quantity="one">%d événement</item>
+        <item quantity="other">%d événements</item>
+    </plurals>
+    <string name="activity_empty">Aucune activité pour le moment.</string>
+    <string name="activity_load_error">Impossible de charger l\'activité : %1$s</string>
+    <string name="activity_type_created">Rack créé</string>
+    <string name="activity_type_deleted">Rack supprimé</string>
+    <string name="activity_type_resolved">Alerte résolue : %1$s</string>
+    <string name="activity_type_edited">Rack modifié</string>
+    <!-- Modifier un rack (réutilise l'écran Enregistrer un rack) - Anvesh Rachakonda 2026-12-07 -->
+    <string name="edit_rack_title">Modifier le rack</string>
+    <string name="edit_rack_subtitle">Changez le nom du rack ou déplacez-le vers un autre étage ou une autre salle.</string>
+    <string name="edit_rack_save">Enregistrer</string>
+    <string name="edit_rack_saved">%1$s mis à jour</string>
+    <string name="rack_detail_edit">Modifier le rack</string>
+    <!-- Notifications d'alerte - Anvesh Rachakonda 2026-12-07 -->
+    <string name="push_channel_name">Alertes des racks</string>
+    <string name="push_channel_description">Alertes d\'avertissement et critiques de vos racks</string>
+    <string name="push_title_critical">Critique : %1$s</string>
+    <string name="push_title_warning">Avertissement : %1$s</string>
+    <string name="activity_by_you">%1$s • par vous</string>
+    <string name="activity_by_teammate">%1$s • par un coéquipier</string>
+
+    <!-- Activité : période et « Effacer mon activité » - Krushna Patel 2026-12-07 -->
+    <string name="activity_range_7_days">7 jours</string>
+    <string name="activity_range_30_days">30 jours</string>
+    <string name="activity_range_all">Tout</string>
+    <string name="activity_show_older">Afficher l\'activité plus ancienne</string>
+    <string name="activity_menu_clear">Effacer mon activité</string>
+    <string name="activity_clear_title">Effacer votre activité ?</string>
+    <string name="activity_clear_message">Les événements jusqu\'à maintenant seront masqués de votre liste d\'activité.\n\nVos coéquipiers les verront toujours. Rien n\'est supprimé et les alertes actives restent sur l\'écran Alertes.</string>
+    <string name="activity_clear_confirm">Effacer</string>
+    <string name="activity_cleared">Activité effacée</string>
+    <string name="activity_undo">Annuler</string>
+    <string name="activity_clear_error">Impossible d\'effacer l\'activité : %1$s</string>
+    <string name="activity_cleared_title">Vous êtes à jour</string>
+    <string name="activity_cleared_message">Vous avez effacé votre activité le %1$s. Les nouveaux événements apparaîtront ici.</string>
+    <string name="activity_show_cleared">Afficher les événements effacés</string>
+
+    <!-- Compte hors ligne - Krushna Patel 2026-12-07 -->
+    <string name="account_offline_action">Vous êtes hors ligne. Réessayez une fois connecté.</string>
+    <string name="account_offline_photo">Photo enregistrée sur ce téléphone. Elle sera synchronisée dès votre retour en ligne.</string>
+</resources>

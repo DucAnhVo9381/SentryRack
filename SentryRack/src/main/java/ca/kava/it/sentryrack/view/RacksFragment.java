@@ -43,7 +43,7 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
     private final RackRepository rackRepository = new RackRepository();
     private RackListAdapter adapter;
     private DashboardRackController controller;
-    private RackFilterController filterViewModel;
+    private RackFilterController filterController;
 
     // Every rack of the user. The adapter only gets the ones that pass search + filter.
     private List<RackStatus> allRacks = Collections.emptyList();
@@ -72,7 +72,7 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.racks_fragment, container, false);
 
-        filterViewModel = new ViewModelProvider(requireActivity()).get(RackFilterController.class);
+        filterController = new ViewModelProvider(requireActivity()).get(RackFilterController.class);
 
         RecyclerView recyclerView = view.findViewById(R.id.racksRecyclerView);
         chipGroup = view.findViewById(R.id.racksFilterChipGroup);
@@ -92,13 +92,14 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
                 requireActivity().getSupportFragmentManager()
                         .beginTransaction()
                         .replace(R.id.fragment_container, new RegisterRackFragment())
+                        .addToBackStack(null)
                         .commit());
 
         // Show the saved filter first, then listen for chip taps
-        chipGroup.check(chipIdFor(filterViewModel.currentStatusFilter()));
+        chipGroup.check(chipIdFor(filterController.currentStatusFilter()));
         chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (!checkedIds.isEmpty()) {
-                filterViewModel.setStatusFilter(filterFor(checkedIds.get(0)));
+                filterController.setStatusFilter(filterFor(checkedIds.get(0)));
             }
         });
 
@@ -110,8 +111,8 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
         super.onViewCreated(view, savedInstanceState);
 
         // Toolbar search text and status filter (also set by the Dashboard status blocks)
-        filterViewModel.getQuery().observe(getViewLifecycleOwner(), query -> applyFilters());
-        filterViewModel.getStatusFilter().observe(getViewLifecycleOwner(), filter -> {
+        filterController.getQuery().observe(getViewLifecycleOwner(), query -> applyFilters());
+        filterController.getStatusFilter().observe(getViewLifecycleOwner(), filter -> {
             int chipId = chipIdFor(filter);
             if (chipGroup.getCheckedChipId() != chipId) {
                 chipGroup.check(chipId);
@@ -160,8 +161,8 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
 
         List<RackStatus> filtered = RackFilterController.apply(
                 allRacks,
-                filterViewModel.currentQuery(),
-                filterViewModel.currentStatusFilter(),
+                filterController.currentQuery(),
+                filterController.currentStatusFilter(),
                 RackStatus.STALE_AFTER_MS);
         adapter.submitList(filtered);
 
@@ -203,6 +204,7 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
         requireActivity().getSupportFragmentManager()
                 .beginTransaction()
                 .replace(R.id.fragment_container, RackDetailFragment.newInstance(rack.rackId, rack.name))
+                .addToBackStack(null)   // toolbar/system back returns to Racks - Anvesh Rachakonda 2026-12-06
                 .commit();
     }
 
@@ -213,7 +215,9 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
                 .setMessage(getString(R.string.racks_delete_message, rack.name))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.racks_delete_confirm, (dialog, which) -> {
-                    rackRepository.deleteRack(rack.rackId, new RackRepository.DeleteRackCallback() {
+                    UserData user = new AuthController().getCurrentUser();
+                    if (user == null) return;
+                    rackRepository.deleteRack(rack.rackId, user.getUid(), new RackRepository.DeleteRackCallback() {
                         @Override
                         public void onSuccess() {
                             if (getContext() != null) {

@@ -21,7 +21,7 @@
             android:id="@+id/activityTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Activity"
+            android:text="@string/bottom_activity"
             android:textSize="28sp"
             android:textStyle="bold" />
 
@@ -29,26 +29,8 @@
             android:id="@+id/activitySubtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="System-wide records and lifecycle history"
+            android:text="@string/activity_subtitle"
             android:textSize="16sp" />
-
-        <!-- TABS -->
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/activityTabLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            app:tabIndicatorFullWidth="true"
-            app:tabGravity="fill"
-            app:tabMode="fixed">
-
-            <com.google.android.material.tabs.TabItem
-                android:text="Records" />
-
-            <com.google.android.material.tabs.TabItem
-                android:text="Management Log" />
-
-        </com.google.android.material.tabs.TabLayout>
 
         <!-- FILTER -->
         <com.google.android.material.card.MaterialCardView
@@ -60,11 +42,45 @@
 
             <Spinner
                 android:id="@+id/activityFilterSpinner"
-                android:layout_width="140dp"
+                android:layout_width="wrap_content"
+                android:minWidth="160dp"
                 android:layout_height="48dp"
                 android:paddingHorizontal="12dp" />
 
         </com.google.android.material.card.MaterialCardView>
+
+        <!-- TIME RANGE: 7 days (default) / 30 days / All time - Krushna Patel 2026-12-07 -->
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/activityRangeChips"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/activityRange7"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/activity_range_7_days" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/activityRange30"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/activity_range_30_days" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/activityRangeAll"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/activity_range_all" />
+
+        </com.google.android.material.chip.ChipGroup>
 
         <!-- HEADER -->
         <LinearLayout
@@ -79,7 +95,7 @@
                 android:id="@+id/activityHeaderTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Recent Activity"
+                android:text="@string/activity_list_title"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -88,13 +104,72 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="8dp"
-                android:text="•" />
+                android:text="@string/bullet_separator" />
 
             <TextView
                 android:id="@+id/activityTotalCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="0 Events" />
+                android:text="@string/activity_count_placeholder" />
+
+        </LinearLayout>
+
+        <!-- EMPTY MESSAGE (no entries for this filter) - Anvesh Rachakonda 2026-12-06 -->
+        <TextView
+            android:id="@+id/activityEmptyText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:gravity="center"
+            android:text="@string/activity_empty"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <!-- CLEARED STATE: the user cleared their activity and nothing newer happened
+             - Krushna Patel 2026-12-07 -->
+        <LinearLayout
+            android:id="@+id/activityClearedState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="48dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:background="@drawable/activity_cleared_bg"
+                android:importantForAccessibility="no"
+                android:scaleType="center"
+                android:src="@drawable/activity_cleared_ic" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/activity_cleared_title"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/activityClearedMessage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:textColor="?android:textColorSecondary"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/activityShowClearedButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/activity_show_cleared" />
 
         </LinearLayout>
 
@@ -106,5 +181,15 @@
             android:layout_marginTop="12dp"
             android:nestedScrollingEnabled="false" />
 
+        <!-- SHOW OLDER: 7 days -> 30 days -> All time - Krushna Patel 2026-12-07 -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/activityShowOlderButton"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:text="@string/activity_show_older" />
+
     </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+</androidx.core.widget.NestedScrollView>

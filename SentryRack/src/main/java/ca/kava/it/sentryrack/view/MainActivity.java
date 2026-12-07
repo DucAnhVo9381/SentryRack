@@ -18,11 +18,8 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
-import android.widget.Toast;
-import android.widget.RatingBar;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -34,9 +31,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
 import androidx.core.view.MenuCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
@@ -49,16 +48,16 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.snackbar.Snackbar;
-import com.google.android.material.textfield.TextInputLayout;
 
 import ca.kava.it.sentryrack.R;
+import ca.kava.it.sentryrack.controller.AlertPushController;
 import ca.kava.it.sentryrack.controller.AuthController;
 import ca.kava.it.sentryrack.controller.RackFilterController;
 import ca.kava.it.sentryrack.model.UserData;
-import ca.kava.it.sentryrack.controller.FeedbackController;
-import ca.kava.it.sentryrack.model.DeviceInfoData;
+
 import android.graphics.Bitmap;
 import android.widget.ImageView;
 import com.bumptech.glide.Glide;
@@ -69,7 +68,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private DrawerLayout drawerLayout;
     private NavigationView navigationView;
     private BottomNavigationView bottomNav;
+    private AlertBellBadge alertBell;
     private ActionBarDrawerToggle drawerToggle;   // menu icon, swapped for a back arrow on sub screens
+    private ExtendedFloatingActionButton registerRackFab;
 
     // Search text + status filter shared with the Racks screen
     private RackFilterController filterController;
@@ -119,6 +120,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        alertBell = new AlertBellBadge(this, toolbar);   // alert count on the bell - Anvesh Rachakonda 2026-12-07
 
         drawerLayout = findViewById(R.id.drawerLayout);
         navigationView = findViewById(R.id.drawer_nav_view);
@@ -145,6 +147,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         drawerToggle = new ActionBarDrawerToggle(this, drawerLayout, toolbar, R.string.open_drawer, R.string.close_drawer);
         drawerLayout.addDrawerListener(drawerToggle);
         drawerToggle.syncState();
+        // Our own back arrow, so it does not depend on the theme
+        drawerToggle.setHomeAsUpIndicator(ContextCompat.getDrawable(this, R.drawable.toolbar_back_arrow_ic));
         watchScreenForBackArrow();
 
         bottomNav = findViewById(R.id.bottomNavigation);
@@ -168,7 +172,18 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         if (savedInstanceState == null) {
             bottomNav.setSelectedItemId(R.id.dashboard);
             requestLocation();
+            openAlertsFromNotification(getIntent());
         }
+
+        // When user click on fab button, the previous screen will be added to a stack through fragment manager so back arrow works properly
+        registerRackFab = findViewById(R.id.registerRackFab);
+        registerRackFab.setOnClickListener(v ->
+                getSupportFragmentManager()
+                        .beginTransaction()
+                        .replace(R.id.fragment_container, new RegisterRackFragment())
+                        .addToBackStack(null)
+                        .commit()
+        );
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -177,9 +192,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
                 if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
                     drawerLayout.closeDrawer(GravityCompat.START);
-                }else if (current instanceof RegisterRackFragment
-                        || current instanceof RackDetailFragment) {
-                        setCurrentFragment(new RacksFragment());
+                }else if (current instanceof RegisterRackFragment || current instanceof RackDetailFragment) {
+                    getSupportFragmentManager().popBackStack();
                 } else if (!(getSupportFragmentManager().findFragmentById(R.id.fragment_container) instanceof DashboardFragment)) {
                     bottomNav.getMenu().findItem(R.id.dashboard).setChecked(true);
                     bottomNav.setSelectedItemId(R.id.dashboard);
@@ -189,8 +203,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             }
         });
     }
-    // Drawer header: name, email and photo from the profile (Account screen).Photo: custom photo > Google photo > app logo. Called again when the profile changes.
 
+    // Drawer header: name, email and photo from the profile (Account screen).Photo: custom photo > Google photo > app logo. Called again when the profile changes.
     /** Drawer header: loads the profile once (app start) and shows it.
      * @author Anvesh Rachakonda
      * @date 2026-11-22
@@ -238,7 +252,37 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         getMenuInflater().inflate(R.menu.toolbar_menu, menu);
         MenuCompat.setGroupDividerEnabled(menu, true);
         setUpSearch(menu);
+        alertBell.attach();
         return true;
+    }
+
+    // Bell badge listens to the active alerts only while the app is on screen - Anvesh Rachakonda 2026-12-07
+    @Override
+    protected void onStart() {
+        super.onStart();
+        UserData user = new AuthController().getCurrentUser();
+        alertBell.start(user == null ? null : user.getUid());
+        AlertPushController.subscribe(user == null ? null : user.getUid());
+    }
+
+    // Tapping an alert notification opens the Alerts screen (app open or in the background)
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        openAlertsFromNotification(intent);
+    }
+
+    private void openAlertsFromNotification(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra(AlertMessagingService.EXTRA_OPEN_ALERTS, false)) return;
+        intent.removeExtra(AlertMessagingService.EXTRA_OPEN_ALERTS);   // only once, not after rotation
+        setCurrentFragment(new AlertsFragment());
+    }
+
+    @Override
+    protected void onStop() {
+        alertBell.stop();
+        super.onStop();
     }
 
     // Toolbar search: searches rack names. On any other screen it jumps to Racks first.
@@ -285,6 +329,28 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 return true;
             }
         });
+    }
+
+    /** Alerts "View rack": opens Racks with that rack's name in the toolbar search.
+     * The status chip is reset to All, so the rack is never hidden by a filter.
+     * @author Anvesh Rachakonda
+     * @date 2026-12-06
+     */
+    public void showRackInSearch(String rackName) {
+        if (rackName == null || rackName.trim().isEmpty()) return;
+        filterController.setStatusFilter(RackFilterController.StatusFilter.ALL);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        MenuItem searchItem = toolbar.getMenu().findItem(R.id.toolbar_search);
+        SearchView searchView = searchItem == null ? null : (SearchView) searchItem.getActionView();
+        if (searchView != null) {
+            searchItem.expandActionView();
+            searchView.setQuery(rackName, false);   // runs the search listener: filters and opens Racks
+            searchView.clearFocus();                 // no keyboard
+        } else {
+            filterController.setQuery(rackName);
+            bottomNav.setSelectedItemId(R.id.racks);
+        }
     }
 
     // Typing in the search while on another screen opens the Racks screen
@@ -340,6 +406,11 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 .commit();
     }
 
+    // Navigate from Dashboard to Racks through bottom navigation (keep setCurrentFragment private)
+    public void selectBottomNavItem(int itemId) {
+        bottomNav.setSelectedItemId(itemId);
+    }
+
     // Register Rack and Rack detail show a back arrow instead of the drawer menu icon.
     // Listens to every screen change, even the ones started from inside a fragment.
     private void watchScreenForBackArrow() {
@@ -347,27 +418,41 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 new FragmentManager.FragmentLifecycleCallbacks() {
                     @Override
                     public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment fragment) {
-                        if (fragment.getId() != R.id.fragment_container) return;   // ignore dialogs
+                        if (fragment instanceof DialogFragment) return;   // dialogs do not change the screen
                         showBackArrow(fragment instanceof RegisterRackFragment
                                 || fragment instanceof RackDetailFragment);
+
+                        updateFabVisibility(fragment);
+                        alertBell.setOnAlertsScreen(fragment instanceof AlertsFragment);
                     }
                 }, false);
     }
 
-    // true = back arrow (drawer locked), false = menu icon (drawer works)
+    // true = back arrow (drawer locked), false = menu icon (drawer works).
+    // The drawer toggle alone swaps the icon, the ActionBar is not touched.
     private void showBackArrow(boolean show) {
-        if (getSupportActionBar() == null) return;
+        drawerToggle.setDrawerIndicatorEnabled(!show);   // disabled = back arrow
         if (show) {
-            drawerToggle.setDrawerIndicatorEnabled(false);
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             drawerToggle.setToolbarNavigationClickListener(
                     v -> getOnBackPressedDispatcher().onBackPressed());   // same as the system back button
             drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
         } else {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(false);
-            drawerToggle.setDrawerIndicatorEnabled(true);
             drawerToggle.setToolbarNavigationClickListener(null);
             drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED);
+        }
+    }
+
+    // Fab only appears on the main monitoring screens
+    private void updateFabVisibility(Fragment fragment) {
+        boolean show = fragment instanceof DashboardFragment
+                        || fragment instanceof AlertsFragment
+                        || fragment instanceof ActivityFragment;
+
+        if(show) {
+            registerRackFab.hide();
+            registerRackFab.postDelayed(() -> registerRackFab.show(), 75);      // Replay the fab entrance animation when navigating between screens that support the fab (comply with android standard)
+        } else {
+            registerRackFab.hide();     // Material hide animation
         }
     }
 
@@ -380,6 +465,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private void logout() {
+        AlertPushController.unsubscribeAll();   // no alert pushes after logout - Anvesh Rachakonda 2026-12-07
         AuthController authController = new AuthController();
         authController.logout();
 

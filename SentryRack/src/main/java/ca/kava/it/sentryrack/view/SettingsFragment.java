@@ -133,23 +133,22 @@ public class SettingsFragment extends Fragment {
     }
 
 
-    // Saved in SharedPreferences. Firebase always keeps the base unit (mm, A, W, ppb, ppm);
+    // Saved in SharedPreferences. Firebase always keeps the base unit (A, W, ppb, ppm);
     // only the value SHOWN on screen is converted (SensorUnitConverter).
 
-    private static final String KEY_UNIT_PREFIX = "sensor_unit_";   // + COOLANT, CURRENT, ...
+    private static final String KEY_UNIT_PREFIX = "sensor_unit_";   // + CURRENT, POWER, ...
     private static final String KEY_DECIMALS = "decimal_places";
     private static final SensorUnitConverter.Sensor[] UNIT_SENSORS = {
-            SensorUnitConverter.Sensor.COOLANT, SensorUnitConverter.Sensor.CURRENT,
-            SensorUnitConverter.Sensor.POWER, SensorUnitConverter.Sensor.TVOC,
-            SensorUnitConverter.Sensor.ECO2};
-    private static final int[] UNIT_ROWS = {R.id.rowUnitCoolant, R.id.rowUnitCurrent,
+            SensorUnitConverter.Sensor.CURRENT, SensorUnitConverter.Sensor.POWER,
+            SensorUnitConverter.Sensor.TVOC, SensorUnitConverter.Sensor.ECO2};
+    private static final int[] UNIT_ROWS = {R.id.rowUnitCurrent,
             R.id.rowUnitPower, R.id.rowUnitTvoc, R.id.rowUnitEco2};
-    private static final int[] UNIT_VALUES = {R.id.valueUnitCoolant, R.id.valueUnitCurrent,
+    private static final int[] UNIT_VALUES = {R.id.valueUnitCurrent,
             R.id.valueUnitPower, R.id.valueUnitTvoc, R.id.valueUnitEco2};
-    private static final int[] UNIT_TITLES = {R.string.setting_unit_coolant, R.string.setting_unit_current,
+    private static final int[] UNIT_TITLES = {R.string.setting_unit_current,
             R.string.setting_unit_power, R.string.setting_unit_tvoc, R.string.setting_unit_eco2};
-    private static final double[] SAMPLE_VALUES = {124.5, 3.2468, 1532.5, 245, 612};
-    private static final int SAMPLE_CURRENT = 1;   // decimal places example uses the current reading
+    private static final double[] SAMPLE_VALUES = {3.2468, 1532.5, 245, 612};
+    private static final int SAMPLE_CURRENT = 0;   // decimal places example uses the current reading
 
     private void setupSensorUnits(View root) {
         for (int i = 0; i < UNIT_SENSORS.length; i++) {
@@ -241,8 +240,6 @@ public class SettingsFragment extends Fragment {
     // Full unit name for the dialog (translated in values-fr)
     private static int unitNameRes(SensorUnitConverter.Unit unit) {
         switch (unit) {
-            case CENTIMETRE:  return R.string.unit_centimetre;
-            case INCH:        return R.string.unit_inch;
             case AMPERE:      return R.string.unit_ampere;
             case MILLIAMPERE: return R.string.unit_milliampere;
             case WATT:        return R.string.unit_watt;
@@ -250,8 +247,8 @@ public class SettingsFragment extends Fragment {
             case PPB:         return R.string.unit_ppb;
             case PPM_TVOC:
             case PPM:         return R.string.unit_ppm;
-            case PERCENT:     return R.string.unit_percent;
-            default:          return R.string.unit_millimetre;
+            case PERCENT:
+            default:          return R.string.unit_percent;
         }
     }
 
@@ -267,7 +264,7 @@ public class SettingsFragment extends Fragment {
                 getPrefs(context).getInt(KEY_DECIMALS, SensorUnitConverter.DEFAULT_DECIMALS));
     }
 
-    /** A base-unit reading ready for the screen, e.g. 124.5 mm -> "12.45 cm". */
+    /** A base-unit reading ready for the screen, e.g. 1532.5 W -> "1.53 kW". */
     public static String formatReading(Context context, SensorUnitConverter.Sensor sensor, double baseValue) {
         return SensorUnitConverter.format(baseValue, getUnit(context, sensor), getDecimals(context));
     }

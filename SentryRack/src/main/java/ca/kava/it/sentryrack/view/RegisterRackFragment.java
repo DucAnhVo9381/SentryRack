@@ -8,24 +8,21 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import ca.kava.it.sentryrack.R;
 import ca.kava.it.sentryrack.controller.RegisterRackController;
-import ca.kava.it.sentryrack.model.RackInputValidator;
+import ca.kava.it.sentryrack.model.InputValidator;
 
 public class RegisterRackFragment extends Fragment implements RegisterRackController.Callback {
 
@@ -38,6 +35,22 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
     private MaterialButton registerButton;
     private RegisterRackController controller;
     private String registeredRackName = "";
+
+    // Edit mode (opened from Rack details): same form, prefilled - Anvesh Rachakonda 2026-12-07
+    private static final String ARG_EDIT_RACK_ID = "editRackId";
+    private String editRackId;
+    private String loadedRack;
+    private String loadedFloor;
+    private String loadedRoom;
+
+    /** Opens this screen to edit an existing rack's name, floor and room. */
+    public static RegisterRackFragment newEditInstance(String rackId) {
+        RegisterRackFragment fragment = new RegisterRackFragment();
+        Bundle args = new Bundle();
+        args.putString(ARG_EDIT_RACK_ID, rackId);
+        fragment.setArguments(args);
+        return fragment;
+    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -55,12 +68,40 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
         controller = new RegisterRackController(this);
         registerButton.setOnClickListener(v -> registerRack());
 
-        // An error disappears as soon as the user edits that field
-        rackNameInput.addTextChangedListener(new ClearErrorWatcher(rackNameLayout));
-        floorInput.addTextChangedListener(new ClearErrorWatcher(floorLayout));
-        roomInput.addTextChangedListener(new ClearErrorWatcher(roomLayout));
+        // Shared helper (also used by Login/Sign up): clears the error on focus or typing
+        // - Anvesh Rachakonda 2026-12-07
+        Utility.clearErrorOnInput(rackNameInput, rackNameLayout);
+        Utility.clearErrorOnInput(floorInput, floorLayout);
+        Utility.clearErrorOnInput(roomInput, roomLayout);
 
+        editRackId = getArguments() != null ? getArguments().getString(ARG_EDIT_RACK_ID) : null;
+        if (editRackId != null) {
+            setUpEditMode(view);
+        }
         return view;
+    }
+
+    // Edit texts, no image or ID info card, and fill the form with the rack's current values
+    private void setUpEditMode(View view) {
+        ((TextView) view.findViewById(R.id.registerRackTitle)).setText(R.string.edit_rack_title);
+        ((TextView) view.findViewById(R.id.registerRackSubtitle)).setText(R.string.edit_rack_subtitle);
+        view.findViewById(R.id.registerRackImageContainer).setVisibility(View.GONE);
+        view.findViewById(R.id.registerRackInfoCard).setVisibility(View.GONE);
+        registerButton.setText(R.string.edit_rack_save);
+        registerButton.setEnabled(false);   // until the current values are loaded
+        controller.load(editRackId);
+    }
+
+    @Override
+    public void onRackLoaded(String rackName, String floorName, String roomName) {
+        if (!isAdded()) return;
+        loadedRack = rackName;
+        loadedFloor = floorName;
+        loadedRoom = roomName;
+        rackNameInput.setText(rackName);
+        floorInput.setText(floorName);
+        roomInput.setText(roomName);
+        registerButton.setEnabled(true);
     }
 
     private void registerRack() {
@@ -68,8 +109,20 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
         floorLayout.setError(null);
         roomLayout.setError(null);
 
-        registeredRackName = RackInputValidator.normalize(textOf(rackNameInput));
-        boolean started = controller.register(registeredRackName, textOf(floorInput), textOf(roomInput));
+        registeredRackName = InputValidator.normalizeSpaces(Utility.getText(rackNameInput));
+        String floor = InputValidator.normalizeSpaces(Utility.getText(floorInput));
+        String room = InputValidator.normalizeSpaces(Utility.getText(roomInput));
+        boolean started;
+        if (editRackId == null) {
+            started = controller.register(registeredRackName, floor, room);
+        } else if (registeredRackName.equals(loadedRack) && floor.equals(loadedFloor)
+                && room.equals(loadedRoom)) {
+            // Nothing changed: just go back to the details
+            requireActivity().getSupportFragmentManager().popBackStack();
+            return;
+        } else {
+            started = controller.update(editRackId, registeredRackName, floor, room);
+        }
         registerButton.setEnabled(!started);
     }
 
@@ -95,73 +148,38 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
     public void onNotLoggedIn() {
         if (!isAdded()) return;
         registerButton.setEnabled(true);
-        Toast.makeText(requireContext(), R.string.register_rack_login_required, Toast.LENGTH_SHORT).show();
+        Utility.showLongToast(requireContext(), getString(R.string.register_rack_login_required));
     }
 
     @Override
     public void onSuccess(String rackId, String roomId) {
         if (!isAdded()) return;
         registerButton.setEnabled(true);
-        showRegisteredDialog(rackId);
+        if (editRackId != null) {
+            // Edited: the details screen updates live from Firebase
+            Utility.showLongToast(requireContext(),
+                    getString(R.string.edit_rack_saved, registeredRackName));
+            requireActivity().getSupportFragmentManager().popBackStack();
+            return;
+        }
+        // Success: copy the new Rack ID (the sensor application needs it), tell the user,
+        // and go back to the screen the FAB was pressed on - Anvesh Rachakonda 2026-12-07
+        copyToClipboard(rackId);
+        Utility.showLongToast(requireContext(),
+                getString(R.string.register_rack_registered, registeredRackName));
+        requireActivity().getSupportFragmentManager().popBackStack();
     }
 
     @Override
     public void onError(String message) {
         if (!isAdded()) return;
         registerButton.setEnabled(true);
-        Toast.makeText(requireContext(),
-                getString(R.string.register_rack_failed, message), Toast.LENGTH_SHORT).show();
-    }
-
-    // Shows the new rack's ID (the other application needs it), then opens the Racks screen
-    private void showRegisteredDialog(String rackId) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.register_rack_success_title)
-                .setMessage(getString(R.string.register_rack_success_message, registeredRackName, rackId))
-                .setPositiveButton(R.string.register_rack_copy_id, (dialog, which) -> copyToClipboard(rackId))
-                .setNegativeButton(R.string.register_rack_done, null)
-                .setOnDismissListener(dialog -> openRacks())
-                .show();
+        Utility.showLongToast(requireContext(), getString(R.string.register_rack_failed, message));
     }
 
     private void copyToClipboard(String rackId) {
         ClipboardManager clipboard =
                 (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
         clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.register_rack_clip_label), rackId));
-        Toast.makeText(requireContext(), R.string.register_rack_id_copied, Toast.LENGTH_SHORT).show();
-    }
-
-    private void openRacks() {
-        if (!isAdded()) return;
-        requireActivity().getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container, new RacksFragment())
-                .commit();
-    }
-
-    private String textOf(TextInputEditText input) {
-        return input.getText() == null ? "" : input.getText().toString();
-    }
-
-    // Clears the error of one field when its text changes
-    private static class ClearErrorWatcher implements TextWatcher {
-        private final TextInputLayout layout;
-
-        ClearErrorWatcher(TextInputLayout layout) {
-            this.layout = layout;
-        }
-
-        @Override
-        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-        }
-
-        @Override
-        public void onTextChanged(CharSequence s, int start, int before, int count) {
-            layout.setError(null);
-        }
-
-        @Override
-        public void afterTextChanged(Editable s) {
-        }
     }
 }

@@ -16,7 +16,7 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * JUnit tests for InputValidator (Deliverable 5 #18 a, e).
- * Checks valid and invalid input used by the Login and Sign up screens.
+ * Checks valid and invalid input used by the Login, Sign up and Register Rack screens.
  * @author Anvesh Rachakonda
  * @date 2026-11-26
  */
@@ -121,5 +121,100 @@ public class InputValidatorUnitTest {
         assertNotNull(InputValidator.PASSWORD_PATTERN);
         assertNotNull(InputValidator.PHONE_PATTERN);
         assertNotNull(InputValidator.FULL_NAME);
+        assertNotNull(InputValidator.RACK_NAME_PATTERN);
+        assertNotNull(InputValidator.FLOOR_ROOM_PATTERN);
+    }
+
+    private static String repeat(char c, int times) {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < times; i++) {
+            text.append(c);
+        }
+        return text.toString();
+    }
+
+    // 14. Extra spaces are removed
+    @Test
+    public void normalizeSpaces_trimsAndCollapsesSpaces() {
+        assertEquals("R 01", InputValidator.normalizeSpaces("  R   01 "));
+    }
+
+    // 15. Null becomes an empty text
+    @Test
+    public void normalizeSpaces_null_returnsEmptyText() {
+        assertEquals("", InputValidator.normalizeSpaces(null));
+    }
+
+    // 16. Normal rack names are accepted
+    @Test
+    public void isValidRackName_realNames_returnTrue() {
+        assertTrue(InputValidator.isValidRackName("R-001"));
+        assertTrue(InputValidator.isValidRackName("Rack_01"));
+        assertTrue(InputValidator.isValidRackName("A1"));
+        assertTrue(InputValidator.isValidRackName("Rack #5"));
+        assertTrue(InputValidator.isValidRackName("Baie É1"));
+    }
+
+    // 17. Empty rack names and rack names with forbidden characters are refused
+    @Test
+    public void isValidRackName_emptyOrForbiddenCharacters_returnFalse() {
+        assertFalse(InputValidator.isValidRackName(""));
+        assertFalse(InputValidator.isValidRackName("   "));
+        assertFalse(InputValidator.isValidRackName(null));
+        assertFalse(InputValidator.isValidRackName("R@01"));
+        assertFalse(InputValidator.isValidRackName("<script>"));
+        assertFalse(InputValidator.isValidRackName("-R1"));
+        assertFalse(InputValidator.isValidRackName("R/01"));
+    }
+
+    // 18. The rack name limit is 30 characters
+    @Test
+    public void isValidRackName_lengthLimit_is30() {
+        assertTrue(InputValidator.isValidRackName(repeat('R', 30)));
+        assertFalse(InputValidator.isValidRackName(repeat('R', 31)));
+    }
+
+    // 19. Normal floors are accepted
+    @Test
+    public void isValidFloorName_realFloors_returnTrue() {
+        assertTrue(InputValidator.isValidFloorName("Floor 1"));
+        assertTrue(InputValidator.isValidFloorName("B2"));
+        assertTrue(InputValidator.isValidFloorName("Ground"));
+        assertTrue(InputValidator.isValidFloorName("1st"));
+    }
+
+    // 20. Floors that are empty, have forbidden characters or are too long are refused
+    @Test
+    public void isValidFloorName_badInput_returnsFalse() {
+        assertFalse(InputValidator.isValidFloorName(" "));
+        assertFalse(InputValidator.isValidFloorName("Floor/1"));
+        assertFalse(InputValidator.isValidFloorName("#1"));
+        assertTrue(InputValidator.isValidFloorName(repeat('F', 20)));
+        assertFalse(InputValidator.isValidFloorName(repeat('F', 21)));
+    }
+
+    // 21. Normal rooms are accepted
+    @Test
+    public void isValidRoomName_realRooms_returnTrue() {
+        assertTrue(InputValidator.isValidRoomName("Room A"));
+        assertTrue(InputValidator.isValidRoomName("A-12"));
+        assertTrue(InputValidator.isValidRoomName("Server Room 2.1"));
+    }
+
+    // 22. Rooms that are empty, have forbidden characters or are too long are refused
+    @Test
+    public void isValidRoomName_badInput_returnsFalse() {
+        assertFalse(InputValidator.isValidRoomName(""));
+        assertFalse(InputValidator.isValidRoomName("Room_A"));
+        assertTrue(InputValidator.isValidRoomName(repeat('A', 30)));
+        assertFalse(InputValidator.isValidRoomName(repeat('A', 31)));
+    }
+
+    // 23. Spaces around and inside the text do not make a valid name invalid
+    @Test
+    public void rackFieldValidators_extraSpaces_areIgnored() {
+        assertTrue(InputValidator.isValidRackName("  R-001  "));
+        assertTrue(InputValidator.isValidRackName("R    01"));
+        assertTrue(InputValidator.isValidFloorName("  Floor   1 "));
     }
 }
