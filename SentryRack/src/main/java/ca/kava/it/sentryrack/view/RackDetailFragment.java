@@ -45,7 +45,7 @@ public class RackDetailFragment extends Fragment implements RackDetailController
     private TextView issuesText;
     private ProgressBar healthProgress;
     private TextView healthValue;
-    private TextView coolantValue;
+    private TextView waterValue;
     private TextView currentValue;
     private TextView powerValue;
     private TextView doorValue;
@@ -84,7 +84,7 @@ public class RackDetailFragment extends Fragment implements RackDetailController
         healthProgress = view.findViewById(R.id.detailHealthProgress);
         healthValue = view.findViewById(R.id.detailHealthValue);
 
-        coolantValue = bindRow(view, R.id.rowCoolant, R.string.rack_detail_coolant_level);
+        waterValue = bindRow(view, R.id.rowWater, R.string.rack_detail_water_state);
         currentValue = bindRow(view, R.id.rowCurrent, R.string.rack_detail_current);
         powerValue = bindRow(view, R.id.rowPower, R.string.rack_detail_power_draw);
         doorValue = bindRow(view, R.id.rowDoor, R.string.rack_detail_door_state);
@@ -177,7 +177,7 @@ public class RackDetailFragment extends Fragment implements RackDetailController
         // Sensor values (units come from Settings > Sensor units + Decimal places)
         if (!rack.hasSensorData) {
             String none = getString(R.string.rack_detail_no_value);
-            coolantValue.setText(none);
+            waterValue.setText(none);
             currentValue.setText(none);
             powerValue.setText(none);
             doorValue.setText(none);
@@ -186,8 +186,7 @@ public class RackDetailFragment extends Fragment implements RackDetailController
             eco2Value.setText(none);
             return;
         }
-        coolantValue.setText(SettingsFragment.formatReading(
-                requireContext(), SensorUnitConverter.Sensor.COOLANT, rack.coolantLevel));
+        waterValue.setText(rack.waterLeak ? R.string.rack_detail_water_leak : R.string.rack_detail_water_normal);
         currentValue.setText(SettingsFragment.formatReading(
                 requireContext(), SensorUnitConverter.Sensor.CURRENT, rack.currentA));
         powerValue.setText(SettingsFragment.formatReading(

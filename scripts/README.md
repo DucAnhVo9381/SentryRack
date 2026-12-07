@@ -14,7 +14,7 @@ Put your Firebase service account key next to the script as `serviceAccountKey.j
 |---|---|
 | `python3 rackMonitor.py` | monitor every rack in the database |
 | `python3 rackMonitor.py RACK_ID [RACK_ID ...]` | monitor only these racks |
-| `python3 rackMonitor.py --inject leak` | force a problem to demo alerts. Options: `leak`, `overflow`, `lowcoolant`, `overcurrent`, `highcurrent`, `air` |
+| `python3 rackMonitor.py --inject leak` | force a problem to demo alerts. Options: `leak`, `overcurrent`, `highcurrent`, `air` |
 | `python3 rackMonitor.py --once` | run one cycle and stop |
 | `python3 rackMonitor.py --interval 5` | change the seconds between cycles |
 
@@ -37,11 +37,9 @@ A new rack starts receiving data on the next cycle, without restarting the scrip
 
 | Issue | Condition | Points removed from 100 |
 |---|---|---|
-| LEAK | critical | 50 |
-| COOLANT_OVERFLOW (level >= 90) | critical | 30 |
+| LEAK (water sensor detects water) | critical | 50 |
 | OVER_CURRENT (>= 10 A) | critical | 30 |
 | POOR_AIR (AQI >= 4 or TVOC >= 400) | critical | 30 |
-| COOLANT_LOW (level <= 15) | warning | 20 |
 | HIGH_CURRENT (>= 8 A) | warning | 10 |
 | ELEVATED_AIR (AQI 3 or TVOC >= 250) | warning | 10 |
 | DOOR_OPEN | information only | 10 |

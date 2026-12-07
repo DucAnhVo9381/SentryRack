@@ -14,7 +14,7 @@ import java.util.Locale;
  * Converts and formats sensor readings for Settings > Sensor units and Decimal places.
  * Plain Java (no Android code), so it can be unit tested on the computer.
  *
- * Every reading is stored in Firebase in its BASE unit (mm, A, W, ppb, ppm).
+ * Every reading is stored in Firebase in its BASE unit (A, W, ppb, ppm).
  * This class only changes how the value is SHOWN; the data in Firebase never changes.
  *
  * @author Anvesh Rachakonda
@@ -27,13 +27,10 @@ public final class SensorUnitConverter {
     public static final int DEFAULT_DECIMALS = 1;   // same as the Racks list before (%.1f)
 
     /** Sensors that have a unit (AQI is a 1-5 index and door is open/closed, so no unit). */
-    public enum Sensor { COOLANT, CURRENT, POWER, TVOC, ECO2 }
+    public enum Sensor { CURRENT, POWER, TVOC, ECO2 }
 
     /** Each unit knows its sensor, its symbol and how to get there from the base unit. */
     public enum Unit {
-        MILLIMETRE(Sensor.COOLANT, "mm", 1.0),          // base
-        CENTIMETRE(Sensor.COOLANT, "cm", 0.1),
-        INCH(Sensor.COOLANT, "in", 1.0 / 25.4),
         AMPERE(Sensor.CURRENT, "A", 1.0),               // base
         MILLIAMPERE(Sensor.CURRENT, "mA", 1000.0),
         WATT(Sensor.POWER, "W", 1.0),                   // base
@@ -69,7 +66,7 @@ public final class SensorUnitConverter {
         return units;
     }
 
-    /** Default unit = the unit the sensor sends (mm, A, W, ppb, ppm). */
+    /** Default unit = the unit the sensor sends (A, W, ppb, ppm). */
     public static Unit defaultUnit(Sensor sensor) {
         return unitsFor(sensor).get(0);
     }
@@ -91,7 +88,7 @@ public final class SensorUnitConverter {
         return Math.max(MIN_DECIMALS, Math.min(MAX_DECIMALS, decimals));
     }
 
-    /** Base-unit value -> value in the chosen unit (e.g. 124.5 mm -> 12.45 cm). */
+    /** Base-unit value -> value in the chosen unit (e.g. 1500 W -> 1.5 kW). */
     public static double convert(double baseValue, Unit unit) {
         return baseValue * unit.factorFromBase;
     }
@@ -106,14 +103,14 @@ public final class SensorUnitConverter {
                 .doubleValue();
     }
 
-    /** "12.45 cm" - converted, rounded and with the unit symbol, in the given locale. */
+    /** "1.50 kW" - converted, rounded and with the unit symbol, in the given locale. */
     public static String format(double baseValue, Unit unit, int decimals, Locale locale) {
         int places = clampDecimals(decimals);
         double shown = round(convert(baseValue, unit), places);
         return String.format(locale, "%." + places + "f %s", shown, unit.symbol);
     }
 
-    /** Same as above, in the phone's language (French uses a comma: "12,45 cm"). */
+    /** Same as above, in the phone's language (French uses a comma: "1,50 kW"). */
     public static String format(double baseValue, Unit unit, int decimals) {
         return format(baseValue, unit, decimals, Locale.getDefault());
     }

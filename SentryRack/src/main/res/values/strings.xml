@@ -200,8 +200,6 @@
 
     <!-- Settings: Sensor units + Reset - @author Anvesh Rachakonda @date 2026-11-16 -->
     <string name="settings_group_sensor_units">Sensor units</string>
-    <string name="setting_unit_coolant">Coolant level</string>
-    <string name="setting_unit_coolant_summary">Racks list and templates</string>
     <string name="setting_unit_current">Current</string>
     <string name="setting_unit_current_summary">ACS723 current sensor</string>
     <string name="setting_unit_power">Power</string>
@@ -215,9 +213,6 @@
     <string name="setting_reset_all">Reset all settings</string>
     <string name="setting_reset_all_summary">Theme, units and decimals back to default</string>
     <string name="setting_decimals_example">Example: %1$s</string>
-    <string name="unit_millimetre">Millimetres</string>
-    <string name="unit_centimetre">Centimetres</string>
-    <string name="unit_inch">Inches</string>
     <string name="unit_ampere">Amperes</string>
     <string name="unit_milliampere">Milliamperes</string>
     <string name="unit_watt">Watts</string>
@@ -225,7 +220,6 @@
     <string name="unit_ppb">Parts per billion</string>
     <string name="unit_ppm">Parts per million</string>
     <string name="unit_percent">Percent</string>
-    <string name="racks_sensor_details">Coolant: %1$s · Current: %2$s · Power: %3$s\nTVOC: %4$s · eCO₂: %5$s · Door: %6$s</string>
     <string name="reset_all_title">Reset all settings?</string>
     <string name="reset_all_msg">Theme, portrait lock, sensor units and decimal places will go back to default. You will stay signed in.</string>
     <string name="reset_all_confirm">Reset</string>
@@ -332,9 +326,11 @@
     <string name="racks_deleted">%1$s deleted</string>
 
     <!-- Rack problems -->
+    <string name="rack_detail_section_water">Water leak sensor</string>
+    <string name="rack_detail_water_state">Status</string>
+    <string name="rack_detail_water_normal">Normal</string>
+    <string name="rack_detail_water_leak">Leak</string>
     <string name="issue_leak">Leak detected</string>
-    <string name="issue_coolant_overflow">Coolant tank overflow</string>
-    <string name="issue_coolant_low">Coolant level low</string>
     <string name="issue_over_current">Over-current detected</string>
     <string name="issue_high_current">High current draw</string>
     <string name="issue_poor_air">Poor air quality</string>
@@ -348,11 +344,9 @@
     <string name="rack_detail_last_update">Last update: %1$s</string>
     <string name="rack_detail_never">No readings yet</string>
     <string name="rack_detail_no_value">--</string>
-    <string name="rack_detail_section_coolant">Coolant</string>
     <string name="rack_detail_section_power">Power</string>
     <string name="rack_detail_section_door">Access</string>
     <string name="rack_detail_section_air">Air quality</string>
-    <string name="rack_detail_coolant_level">Level</string>
     <string name="rack_detail_current">Current</string>
     <string name="rack_detail_power_draw">Power draw</string>
     <string name="rack_detail_door_state">Door</string>
@@ -426,8 +420,6 @@
     <string name="about_message_author" translatable="false">- Cole Tratchel -</string>
 
     <!-- Dashboard alerts -->
-    <string name="dashboard_alert_leak">Coolant leak detected</string>
-    <string name="dashboard_alert_offline">Rack offline</string>
 
     <string name="alert_item_icon_description">Alert icon</string>
 

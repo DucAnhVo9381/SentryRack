@@ -23,10 +23,6 @@ public final class RackIssueText {
         switch (issue) {
             case LEAK:
                 return R.string.issue_leak;
-            case COOLANT_OVERFLOW:
-                return R.string.issue_coolant_overflow;
-            case COOLANT_LOW:
-                return R.string.issue_coolant_low;
             case OVER_CURRENT:
                 return R.string.issue_over_current;
             case HIGH_CURRENT:

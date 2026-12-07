@@ -187,8 +187,6 @@
 
     <!-- Paramètres : unités des capteurs + réinitialisation - @author Anvesh Rachakonda @date 2026-11-16 -->
     <string name="settings_group_sensor_units">Unités des capteurs</string>
-    <string name="setting_unit_coolant">Niveau du liquide de refroidissement</string>
-    <string name="setting_unit_coolant_summary">Liste des baies et modèles</string>
     <string name="setting_unit_current">Courant</string>
     <string name="setting_unit_current_summary">Capteur de courant ACS723</string>
     <string name="setting_unit_power">Puissance</string>
@@ -202,9 +200,6 @@
     <string name="setting_reset_all">Réinitialiser tous les paramètres</string>
     <string name="setting_reset_all_summary">Thème, unités et décimales par défaut</string>
     <string name="setting_decimals_example">Exemple : %1$s</string>
-    <string name="unit_millimetre">Millimètres</string>
-    <string name="unit_centimetre">Centimètres</string>
-    <string name="unit_inch">Pouces</string>
     <string name="unit_ampere">Ampères</string>
     <string name="unit_milliampere">Milliampères</string>
     <string name="unit_watt">Watts</string>
@@ -212,7 +207,6 @@
     <string name="unit_ppb">Parties par milliard</string>
     <string name="unit_ppm">Parties par million</string>
     <string name="unit_percent">Pour cent</string>
-    <string name="racks_sensor_details">Liquide : %1$s · Courant : %2$s · Puissance : %3$s\nCOVT : %4$s · eCO₂ : %5$s · Porte : %6$s</string>
     <string name="reset_all_title">Réinitialiser tous les paramètres?</string>
     <string name="reset_all_msg">Le thème, le verrouillage portrait, les unités et les décimales reviendront par défaut. Vous resterez connecté.</string>
     <string name="reset_all_confirm">Réinitialiser</string>
@@ -321,9 +315,11 @@
     <string name="racks_deleted">%1$s supprimée</string>
 
     <!-- Problèmes de baie -->
+    <string name="rack_detail_section_water">Capteur de fuite d\'eau</string>
+    <string name="rack_detail_water_state">État</string>
+    <string name="rack_detail_water_normal">Normal</string>
+    <string name="rack_detail_water_leak">Fuite</string>
     <string name="issue_leak">Fuite détectée</string>
-    <string name="issue_coolant_overflow">Débordement du réservoir de liquide</string>
-    <string name="issue_coolant_low">Niveau de liquide bas</string>
     <string name="issue_over_current">Surintensité détectée</string>
     <string name="issue_high_current">Courant élevé</string>
     <string name="issue_poor_air">Mauvaise qualité de l’air</string>
@@ -337,11 +333,9 @@
     <string name="rack_detail_last_update">Dernière mise à jour : %1$s</string>
     <string name="rack_detail_never">Aucune mesure pour le moment</string>
     <string name="rack_detail_no_value">--</string>
-    <string name="rack_detail_section_coolant">Liquide de refroidissement</string>
     <string name="rack_detail_section_power">Alimentation</string>
     <string name="rack_detail_section_door">Accès</string>
     <string name="rack_detail_section_air">Qualité de l’air</string>
-    <string name="rack_detail_coolant_level">Niveau</string>
     <string name="rack_detail_current">Courant</string>
     <string name="rack_detail_power_draw">Puissance</string>
     <string name="rack_detail_door_state">Porte</string>
@@ -410,8 +404,6 @@
     <string name="about_message_title">Le problème de l\'IA dans l\'art</string>
 
     <!-- Dashboard alerts -->
-    <string name="dashboard_alert_leak">Fuite de liquide de refroidissement détectée</string>
-    <string name="dashboard_alert_offline">Rack hors ligne</string>
 
     <string name="alert_item_icon_description">Icône d\'alerte</string>
 

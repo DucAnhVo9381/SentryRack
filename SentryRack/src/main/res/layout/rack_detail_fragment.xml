@@ -107,7 +107,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- COOLANT -->
+        <!-- WATER LEAK SENSOR -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -124,12 +124,12 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/rack_detail_section_coolant"
+                    android:text="@string/rack_detail_section_water"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <include
-                    android:id="@+id/rowCoolant"
+                    android:id="@+id/rowWater"
                     layout="@layout/rack_detail_row" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

@@ -22,8 +22,6 @@ import secrets
 import time
 
 # ======================= RULES (thresholds, cooldown, penalties) =======================
-COOLANT_OVERFLOW_PCT = 90      # tank level at or above: overflow (critical)
-COOLANT_LOW_PCT = 15           # tank level at or below: low (warning)
 CURRENT_CRITICAL_A = 10        # amps at or above: over-current (critical)
 CURRENT_HIGH_A = 8             # amps at or above: high current (warning)
 AQI_POOR = 4                   # air quality index at or above: poor air (critical)
@@ -35,10 +33,8 @@ COOLDOWN_SEC = 5 * 60          # after an alert is resolved, the same issue wait
 # issue: (severity, points removed from the health score of 100)
 ISSUES = {
     "LEAK": ("CRITICAL", 50),
-    "COOLANT_OVERFLOW": ("CRITICAL", 30),
     "OVER_CURRENT": ("CRITICAL", 30),
     "POOR_AIR": ("CRITICAL", 30),
-    "COOLANT_LOW": ("WARNING", 20),
     "HIGH_CURRENT": ("WARNING", 10),
     "ELEVATED_AIR": ("WARNING", 10),
     "DOOR_OPEN": ("HEALTHY", 10),   # information only: lowers the score, never raises an alert
@@ -67,13 +63,8 @@ def connect():
 def find_issues(readings):
     """All current problems of a rack, most serious first."""
     found = []
-    if readings["coolantLevel"]["leak"]:
+    if readings["waterLevel"]["leak"]:      # water sensor: only Normal or Leak
         found.append("LEAK")
-    level = readings["coolantLevel"]["value"]
-    if level >= COOLANT_OVERFLOW_PCT:
-        found.append("COOLANT_OVERFLOW")
-    elif level <= COOLANT_LOW_PCT:
-        found.append("COOLANT_LOW")
 
     amps = readings["current"]["value"]
     if amps >= CURRENT_CRITICAL_A:
@@ -152,7 +143,7 @@ def clamp(v, lo, hi):
 
 
 def new_state():
-    return {"door_open": False, "tank_pct": 60.0, "amps": 4.0, "eco2": 450, "tvoc": 20, "leak": False}
+    return {"door_open": False, "amps": 4.0, "eco2": 450, "tvoc": 20, "leak": False}
 
 
 def sim_hall(state, ts):
@@ -171,10 +162,8 @@ def sim_hall(state, ts):
 
 
 def sim_water(state, ts):
-    state["tank_pct"] = clamp(state["tank_pct"] + random.uniform(-1.5, 1.5), 0, 100)
-    pct = round(state["tank_pct"], 1)
-    return {"percent": pct, "overflowAlert": pct >= COOLANT_OVERFLOW_PCT,
-            "lowAlert": pct <= COOLANT_LOW_PCT, "timestamp": ts}
+    """Water sensor under the rack: only says whether there is a leak."""
+    return {"leak": state["leak"], "timestamp": ts}
 
 
 def sim_current(state, ts):
@@ -196,10 +185,6 @@ def apply_injection(state, inject):
     """Forces one problem on the simulated sensors (for demos and screenshots)."""
     if inject == "leak":
         state["leak"] = True
-    elif inject == "overflow":
-        state["tank_pct"] = 95.0
-    elif inject == "lowcoolant":
-        state["tank_pct"] = 10.0
     elif inject == "overcurrent":
         state["amps"] = 11.0
     elif inject == "highcurrent":
@@ -221,7 +206,6 @@ def read_sensors(state, ts, inject=None):
         "hall": hall,
         "door": {"open": hall["doorOpen"]},
         "waterLevel": water,
-        "coolantLevel": {"value": water["percent"], "leak": state["leak"]},
         "current": {"value": current["amps"], "powerW": current["powerWatts"]},
         "airQuality": {"aqi": air["aqi"], "tvoc": air["tvoc"], "eco2": air["eco2"]},
     }
@@ -276,8 +260,7 @@ def main():
     parser = argparse.ArgumentParser(description="SentryRack rack monitor")
     parser.add_argument("racks", nargs="*", help="rack ids (default: every rack in the database)")
     parser.add_argument("--interval", type=int, default=INTERVAL_SEC, help="seconds between cycles")
-    parser.add_argument("--inject", choices=["leak", "overflow", "lowcoolant", "overcurrent",
-                                             "highcurrent", "air"], help="force a problem")
+    parser.add_argument("--inject", choices=["leak", "overcurrent", "highcurrent", "air"], help="force a problem")
     parser.add_argument("--once", action="store_true", help="run one cycle and stop")
     args = parser.parse_args()
 

@@ -167,6 +167,13 @@ public class DashboardFragment extends Fragment implements DashboardRackControll
         }
     }
 
+    // The rack's most serious problem ("Leak detected", "Rack offline, no recent readings", ...)
+    // @author Anvesh Rachakonda @date 2026-12-07
+    private String mainIssueText(RackStatus rack) {
+        List<RackStatus.Issue> issues = rack.getIssues(RackStatus.STALE_AFTER_MS);
+        return issues.isEmpty() ? "" : getString(RackIssueText.messageRes(issues.get(0)));
+    }
+
     private void renderRacks() {
         if (!isAdded()) return;
         int healthy = 0;
@@ -178,10 +185,10 @@ public class DashboardFragment extends Fragment implements DashboardRackControll
             RackStatus.Condition condition = rack.getCondition(RackStatus.STALE_AFTER_MS);
             if (condition == RackStatus.Condition.CRITICAL) {
                 critical++;
-                dashboardModels.add(new DashboardModel(rack.name, getString(R.string.dashboard_alert_leak), rack.timestamp, true));
+                dashboardModels.add(new DashboardModel(rack.name, mainIssueText(rack), rack.timestamp, true));
             } else if (condition == RackStatus.Condition.WARNING) {
                 warning++;
-                dashboardModels.add(new DashboardModel(rack.name, getString(R.string.dashboard_alert_offline), rack.timestamp, false));
+                dashboardModels.add(new DashboardModel(rack.name, mainIssueText(rack), rack.timestamp, false));
             } else {
                 healthy++;
             }

@@ -22,7 +22,7 @@ public class RackStatus {
 
     // Names must match the issue names written by rackMonitor.py (OFFLINE is decided by the app)
     public enum Issue {
-        LEAK, COOLANT_OVERFLOW, COOLANT_LOW, OVER_CURRENT, HIGH_CURRENT,
+        LEAK, OVER_CURRENT, HIGH_CURRENT,
         POOR_AIR, ELEVATED_AIR, DOOR_OPEN, OFFLINE
     }
 
@@ -58,7 +58,7 @@ public class RackStatus {
     public final String roomName;
     public final long timestamp;
     public final boolean hasSensorData;
-    public final double coolantLevel;
+    public final boolean waterLeak;            // water sensor: true = leak, false = normal
     public final double currentA;
     public final double powerW;
     public final boolean doorOpen;
@@ -69,7 +69,7 @@ public class RackStatus {
 
     public RackStatus(String rackId, String name, String floorName, String roomName, long timestamp,
                       boolean hasSensorData,
-                      double coolantLevel, double currentA, double powerW, boolean doorOpen,
+                      boolean waterLeak, double currentA, double powerW, boolean doorOpen,
                       int aqi, int tvoc, int eco2, HealthReport report) {
         this.rackId = rackId;
         this.name = name;
@@ -77,7 +77,7 @@ public class RackStatus {
         this.roomName = roomName;
         this.timestamp = timestamp;
         this.hasSensorData = hasSensorData;
-        this.coolantLevel = coolantLevel;
+        this.waterLeak = waterLeak;
         this.currentA = currentA;
         this.powerW = powerW;
         this.doorOpen = doorOpen;
@@ -89,7 +89,7 @@ public class RackStatus {
 
     public static RackStatus placeholder(String rackId, String name) {
         return new RackStatus(rackId, name, "", "", 0, false,
-                0, 0, 0, false, 0, 0, 0, null);
+                false, 0, 0, false, 0, 0, 0, null);
     }
 
     public static RackStatus fromSnapshot(String rackId, String name, String floorName, String roomName, DataSnapshot s) {
@@ -99,9 +99,9 @@ public class RackStatus {
                 floorName,
                 roomName,
                 num(s.child("timestamp").getValue()).longValue(),
-                s.child("coolantLevel").exists() || s.child("current").exists()
+                s.child("waterLevel").exists() || s.child("current").exists()
                         || s.child("door").exists() || s.child("airQuality").exists(),
-                num(s.child("coolantLevel").child("value").getValue()).doubleValue(),
+                Boolean.TRUE.equals(s.child("waterLevel").child("leak").getValue(Boolean.class)),
                 num(s.child("current").child("value").getValue()).doubleValue(),
                 num(s.child("current").child("powerW").getValue()).doubleValue(),
                 Boolean.TRUE.equals(s.child("door").child("open").getValue(Boolean.class)),
@@ -144,7 +144,7 @@ public class RackStatus {
     // Same readings and report, other name, floor and room (they arrive after the first readings)
     public RackStatus withDetails(String newName, String newFloorName, String newRoomName) {
         return new RackStatus(rackId, newName, newFloorName, newRoomName, timestamp, hasSensorData,
-                coolantLevel, currentA, powerW, doorOpen, aqi, tvoc, eco2, report);
+                waterLeak, currentA, powerW, doorOpen, aqi, tvoc, eco2, report);
     }
 
     public boolean isStale(long maxAgeMs) {
@@ -190,7 +190,7 @@ public class RackStatus {
         RackStatus r = (RackStatus) o;
         return timestamp == r.timestamp
                 && hasSensorData == r.hasSensorData
-                && Double.compare(coolantLevel, r.coolantLevel) == 0
+                && waterLeak == r.waterLeak
                 && Double.compare(currentA, r.currentA) == 0
                 && Double.compare(powerW, r.powerW) == 0 && doorOpen == r.doorOpen
                 && aqi == r.aqi && tvoc == r.tvoc && eco2 == r.eco2
@@ -202,7 +202,7 @@ public class RackStatus {
 
     @Override
     public int hashCode() {
-        return Objects.hash(rackId, name, floorName, roomName, timestamp, hasSensorData, coolantLevel, currentA,
+        return Objects.hash(rackId, name, floorName, roomName, timestamp, hasSensorData, waterLeak, currentA,
                 powerW, doorOpen, aqi, tvoc, eco2, report);
     }
 }
