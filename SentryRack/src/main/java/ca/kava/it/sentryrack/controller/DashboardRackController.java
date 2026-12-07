@@ -1,5 +1,7 @@
 package ca.kava.it.sentryrack.controller;
 
+import ca.kava.it.sentryrack.R;
+import ca.kava.it.sentryrack.SentryRackApp;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -52,7 +54,7 @@ public class DashboardRackController {
     public void start(String uid) {
         stop();
         if (uid == null || uid.trim().isEmpty()) {
-            callback.onError("No signed-in user");
+            callback.onError(SentryRackApp.text(R.string.error_not_signed_in));
             return;
         }
 
@@ -69,7 +71,7 @@ public class DashboardRackController {
                     if (!task.isSuccessful()) {
                         Exception error = task.getException();
                         callback.onError(error != null ? error.getMessage()
-                                : "Could not load rack locations");
+                                : SentryRackApp.text(R.string.error_load_locations));
                         return;
                     }
                     updateRoomListeners(task.getResult());

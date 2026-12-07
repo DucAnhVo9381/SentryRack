@@ -502,4 +502,33 @@
     <!-- Compte hors ligne - Krushna Patel 2026-12-07 -->
     <string name="account_offline_action">Vous êtes hors ligne. Réessayez une fois connecté.</string>
     <string name="account_offline_photo">Photo enregistrée sur ce téléphone. Elle sera synchronisée dès votre retour en ligne.</string>
+
+    <!-- Moved from hard-coded text in Java - Anvesh Rachakonda 2026-12-07 -->
+    <string name="error_email_required">L\'adresse courriel est obligatoire.</string>
+    <string name="error_email_invalid">Veuillez entrer une adresse courriel valide.</string>
+    <string name="error_password_required">Le mot de passe est obligatoire.</string>
+    <string name="error_password_rules">Le mot de passe doit contenir au moins 9 caractères, une majuscule, un chiffre et un caractère spécial</string>
+    <string name="error_name_required">Le nom est obligatoire</string>
+    <string name="error_name_invalid">Veuillez entrer un nom valide</string>
+    <string name="error_phone_required">Le numéro de téléphone est obligatoire</string>
+    <string name="error_phone_invalid">Veuillez entrer un numéro de téléphone valide</string>
+    <string name="error_privacy_required">Veuillez accepter la politique de confidentialité</string>
+    <string name="error_not_signed_in">Non connecté</string>
+    <string name="error_unknown">Erreur inconnue</string>
+    <string name="error_rack_not_found">Rack introuvable</string>
+    <string name="error_load_locations">Impossible de charger les emplacements des racks</string>
+    <string name="error_sensor_template">Impossible de lire le modèle de capteurs</string>
+    <string name="auth_sign_in_failed">Connexion impossible. Veuillez réessayer</string>
+    <string name="auth_email_in_use">Un compte existe déjà avec cette adresse courriel</string>
+    <string name="auth_create_failed">Impossible de créer le compte</string>
+    <string name="auth_google_failed">La connexion avec Google a échoué</string>
+    <string name="auth_reset_sent">Si un compte existe pour cette adresse, un lien de réinitialisation a été envoyé</string>
+    <string name="auth_reset_failed">Impossible d\'envoyer le courriel de réinitialisation</string>
+    <string name="feedback_incomplete">Le commentaire est incomplet</string>
+    <string name="feedback_id_failed">Impossible de créer l\'identifiant du commentaire</string>
+    <string name="default_user_name">Utilisateur</string>
+    <string name="time_now">Maintenant</string>
+    <string name="default_location_name">Emplacement par défaut</string>
+    <string name="default_building_name">Bâtiment par défaut</string>
+    <string name="location_notification_title">Kava : position déterminée</string>
 </resources>

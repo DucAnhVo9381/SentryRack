@@ -31,7 +31,7 @@ public class RackStatusUnitTest {
 
     private RackStatus rack(long timestamp, HealthReport report) {
         return new RackStatus("rack-1", "Rack 1", "Floor 1", "Room A", timestamp, true,
-                50, 4, 480, false, 1, 20, 450, report);
+                false, 4, 480, false, 1, 20, 450, report);
     }
 
     private RackStatus fresh(HealthReport report) {
@@ -80,7 +80,7 @@ public class RackStatusUnitTest {
     // 4. A warning report keeps its lower score and its issue
     @Test
     public void freshRack_warningReport_isWarning() {
-        RackStatus rack = fresh(report(Condition.WARNING, 80, Issue.COOLANT_LOW));
+        RackStatus rack = fresh(report(Condition.WARNING, 80, Issue.HIGH_CURRENT));
 
         assertEquals(Condition.WARNING, rack.getCondition(STALE));
         assertEquals(80, rack.getHealthScore(STALE));
@@ -110,7 +110,7 @@ public class RackStatusUnitTest {
     // 7. An offline rack hides the old issues, because they cannot be trusted any more
     @Test
     public void oldReadings_hideTheOtherIssues() {
-        RackStatus rack = old(report(Condition.WARNING, 80, Issue.COOLANT_LOW));
+        RackStatus rack = old(report(Condition.WARNING, 80, Issue.HIGH_CURRENT));
 
         assertEquals(Collections.singletonList(Issue.OFFLINE), rack.getIssues(STALE));
     }
@@ -118,7 +118,7 @@ public class RackStatusUnitTest {
     // 8. An offline rack still shows a leak as critical
     @Test
     public void oldReadings_leakStaysCritical() {
-        RackStatus rack = old(report(Condition.CRITICAL, 50, Issue.LEAK, Issue.COOLANT_LOW));
+        RackStatus rack = old(report(Condition.CRITICAL, 50, Issue.LEAK, Issue.HIGH_CURRENT));
 
         assertEquals(Condition.CRITICAL, rack.getCondition(STALE));
         assertEquals(Arrays.asList(Issue.LEAK, Issue.OFFLINE), rack.getIssues(STALE));
@@ -154,7 +154,7 @@ public class RackStatusUnitTest {
         assertEquals("Room C", renamed.roomName);
         assertEquals(original.rackId, renamed.rackId);
         assertEquals(original.timestamp, renamed.timestamp);
-        assertEquals(original.coolantLevel, renamed.coolantLevel, 0.0);
+        assertEquals(original.waterLeak, renamed.waterLeak);
         assertEquals(original.report, renamed.report);
     }
 
@@ -162,8 +162,8 @@ public class RackStatusUnitTest {
     @Test
     public void equalsAndHashCode_includeNameAndReport() {
         long timestamp = System.currentTimeMillis();
-        RackStatus first = rack(timestamp, report(Condition.WARNING, 80, Issue.COOLANT_LOW));
-        RackStatus same = rack(timestamp, report(Condition.WARNING, 80, Issue.COOLANT_LOW));
+        RackStatus first = rack(timestamp, report(Condition.WARNING, 80, Issue.HIGH_CURRENT));
+        RackStatus same = rack(timestamp, report(Condition.WARNING, 80, Issue.HIGH_CURRENT));
         RackStatus otherReport = rack(timestamp, report(Condition.CRITICAL, 50, Issue.LEAK));
 
         assertEquals(first, same);

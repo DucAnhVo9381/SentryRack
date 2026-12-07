@@ -4,6 +4,8 @@
 // Krushna Patel N01713093 ONC
 package ca.kava.it.sentryrack.model;
 
+import ca.kava.it.sentryrack.R;
+import ca.kava.it.sentryrack.SentryRackApp;
 import androidx.annotation.NonNull;
 
 import com.google.android.gms.tasks.Task;
@@ -67,7 +69,7 @@ public class RackRepository {
             if (!task.isSuccessful()) {
                 Exception error = task.getException();
                 onError.accept(error != null ? error.getMessage()
-                        : "Could not read the sensor template");
+                        : SentryRackApp.text(R.string.error_sensor_template));
                 return;
             }
 
@@ -137,7 +139,7 @@ public class RackRepository {
                 .addOnCompleteListener(task -> {
                     if (!task.isSuccessful()) {
                         Exception e = task.getException();
-                        callback.onError(e != null ? e.getMessage() : "Unknown error");
+                        callback.onError(e != null ? e.getMessage() : SentryRackApp.text(R.string.error_unknown));
                         return;
                     }
                     if (task.getResult() != null) {
@@ -205,7 +207,7 @@ public class RackRepository {
             if (!templateTask.isSuccessful()) {
                 Exception error = templateTask.getException();
                 callback.onError(error != null ? error.getMessage()
-                        : "Could not read the sensor template");
+                        : SentryRackApp.text(R.string.error_sensor_template));
                 return;
             }
             DataSnapshot template = templateTask.getResult();
@@ -356,7 +358,7 @@ public class RackRepository {
     public void loadRackDetails(String rackId, RackDetailsCallback callback) {
         rootRef.child("racks").child(rackId).get().addOnSuccessListener(rack -> {
             if (!rack.exists()) {
-                callback.onError("Rack not found");
+                callback.onError(SentryRackApp.text(R.string.error_rack_not_found));
                 return;
             }
             String floorId = rack.child("floorId").getValue(String.class);
@@ -387,7 +389,7 @@ public class RackRepository {
             String buildingId = rack.child("buildingId").getValue(String.class);
             String locationId = rack.child("locationId").getValue(String.class);
             if (!rack.exists() || buildingId == null) {
-                callback.onError("Rack not found");
+                callback.onError(SentryRackApp.text(R.string.error_rack_not_found));
                 return;
             }
 
@@ -408,7 +410,7 @@ public class RackRepository {
                     .addOnCompleteListener(task -> {
                         if (!task.isSuccessful()) {
                             Exception e = task.getException();
-                            callback.onError(e != null ? e.getMessage() : "Unknown error");
+                            callback.onError(e != null ? e.getMessage() : SentryRackApp.text(R.string.error_unknown));
                             return;
                         }
                         String sameName = task.getResult();

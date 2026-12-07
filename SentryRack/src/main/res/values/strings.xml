@@ -519,4 +519,33 @@
     <!-- Account offline - Krushna Patel 2026-12-07 -->
     <string name="account_offline_action">You\'re offline. Try again when connected.</string>
     <string name="account_offline_photo">Photo saved on this phone. It will sync when you\'re back online.</string>
+
+    <!-- Moved from hard-coded text in Java - Anvesh Rachakonda 2026-12-07 -->
+    <string name="error_email_required">Email is required.</string>
+    <string name="error_email_invalid">Please enter a valid email address.</string>
+    <string name="error_password_required">Password is required.</string>
+    <string name="error_password_rules">Password must be at least 9 characters, an uppercase letter, a number, and a special character</string>
+    <string name="error_name_required">Name is required</string>
+    <string name="error_name_invalid">Please enter a valid name</string>
+    <string name="error_phone_required">Phone number is required</string>
+    <string name="error_phone_invalid">Please enter a valid phone number</string>
+    <string name="error_privacy_required">Please accept the privacy policy</string>
+    <string name="error_not_signed_in">Not signed in</string>
+    <string name="error_unknown">Unknown error</string>
+    <string name="error_rack_not_found">Rack not found</string>
+    <string name="error_load_locations">Could not load rack locations</string>
+    <string name="error_sensor_template">Could not read the sensor template</string>
+    <string name="auth_sign_in_failed">Unable to sign in. Please try again</string>
+    <string name="auth_email_in_use">An account with this email already exists</string>
+    <string name="auth_create_failed">Unable to create account</string>
+    <string name="auth_google_failed">Google sign-in failed</string>
+    <string name="auth_reset_sent">If an account exists for this email, a password reset link has been sent</string>
+    <string name="auth_reset_failed">Failed to send reset email</string>
+    <string name="feedback_incomplete">Feedback is incomplete</string>
+    <string name="feedback_id_failed">Could not create the feedback ID</string>
+    <string name="default_user_name">User</string>
+    <string name="time_now">Now</string>
+    <string name="default_location_name">Default location</string>
+    <string name="default_building_name">Default building</string>
+    <string name="location_notification_title">Kava: Location Determined</string>
 </resources>

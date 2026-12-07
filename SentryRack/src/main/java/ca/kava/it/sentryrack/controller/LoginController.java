@@ -4,6 +4,8 @@
 // Krushna Patel N01713093 ONC
 package ca.kava.it.sentryrack.controller;
 
+import ca.kava.it.sentryrack.R;
+import androidx.annotation.StringRes;
 import ca.kava.it.sentryrack.model.InputValidator;
 import ca.kava.it.sentryrack.model.UserData;
 
@@ -16,7 +18,7 @@ public class LoginController implements AuthController.Callback {
 
     // Callbacks sent back to LoginActivity
     public interface Callback {
-        void onValidationError(Field field, String errorMessage);
+        void onValidationError(Field field, @StringRes int errorResId);   // text in strings.xml
         void onLoading();
         void onSuccess(UserData userData);
         void onError(String errorMessage);
@@ -43,15 +45,15 @@ public class LoginController implements AuthController.Callback {
         boolean hasError = false;
 
         if (InputValidator.isBlank(emailInput)) {
-            sendValidationError(Field.EMAIL, "Email is required.");
+            sendValidationError(Field.EMAIL, R.string.error_email_required);
             hasError = true;
         } else if (!InputValidator.isValidEmail(emailInput)) {
-            sendValidationError(Field.EMAIL, "Please enter a valid email address.");
+            sendValidationError(Field.EMAIL, R.string.error_email_invalid);
             hasError = true;
         }
 
         if (InputValidator.isBlank(passwordInput)) {
-            sendValidationError(Field.PASSWORD, "Password is required.");
+            sendValidationError(Field.PASSWORD, R.string.error_password_required);
             hasError = true;
         }
 
@@ -70,11 +72,11 @@ public class LoginController implements AuthController.Callback {
         String cleanEmail = email != null ? email.trim() : "";
 
         if (InputValidator.isBlank(cleanEmail)) {
-            sendValidationError(Field.EMAIL, "Email is required.");
+            sendValidationError(Field.EMAIL, R.string.error_email_required);
             return;
         }
         if (!InputValidator.isValidEmail(cleanEmail)) {
-            sendValidationError(Field.EMAIL, "Please enter a valid email address.");
+            sendValidationError(Field.EMAIL, R.string.error_email_invalid);
             return;
         }
 
@@ -82,9 +84,9 @@ public class LoginController implements AuthController.Callback {
     }
 
     // Helper method to report validation errors back to the View
-    private void sendValidationError(Field field, String message) {
+    private void sendValidationError(Field field, @StringRes int messageResId) {
         if (callback != null) {
-            callback.onValidationError(field, message);
+            callback.onValidationError(field, messageResId);
         }
     }
 

@@ -81,7 +81,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     private static final String CHANNEL_ID = "location_channel";
     private static final int NOTIFICATION_ID = 1001;
-    private static final String FULL_NAME = "Kava";
 
     private final ActivityResultLauncher<String[]> locationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -610,7 +609,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_menu_compass)
-                .setContentTitle(FULL_NAME + getString(R.string.location_determined))
+                .setContentTitle(getString(R.string.location_notification_title))
                 .setContentText(getString(R.string.lat) + lat + ", " + getString(R.string.lon) + lng)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setDefaults(NotificationCompat.DEFAULT_ALL)

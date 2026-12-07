@@ -30,16 +30,16 @@ public class SensorUnitConverterUnitTest {
 
     private static final double DELTA = 0.0001;   // allowed difference for decimals
 
-    // 1. Coolant: 124.5 mm -> 12.45 cm
+    // 1. TVOC: 450 ppb -> 0.45 ppm (coolant sensor removed, replaced by the water leak sensor)
     @Test
-    public void convert_millimetresToCentimetres() {
-        assertEquals(12.45, SensorUnitConverter.convert(124.5, Unit.CENTIMETRE), DELTA);
+    public void convert_ppbToPpm() {
+        assertEquals(0.45, SensorUnitConverter.convert(450, Unit.PPM_TVOC), DELTA);
     }
 
-    // 2. Coolant: 25.4 mm -> exactly 1 inch
+    // 2. eCO2: 612 ppm -> 0.0612 %
     @Test
-    public void convert_millimetresToInches() {
-        assertEquals(1.0, SensorUnitConverter.convert(25.4, Unit.INCH), DELTA);
+    public void convert_ppmToPercent() {
+        assertEquals(0.0612, SensorUnitConverter.convert(612, Unit.PERCENT), DELTA);
     }
 
     // 3. Current 3.2 A -> 3200 mA and power 1500 W -> 1.5 kW
@@ -78,7 +78,7 @@ public class SensorUnitConverterUnitTest {
     // 8. format() converts, rounds and adds the unit symbol
     @Test
     public void format_showsValueAndSymbol() {
-        assertEquals("12.45 cm", SensorUnitConverter.format(124.5, Unit.CENTIMETRE, 2, Locale.US));
+        assertEquals("0.45 ppm", SensorUnitConverter.format(450, Unit.PPM_TVOC, 2, Locale.US));
         assertEquals("3200 mA", SensorUnitConverter.format(3.2, Unit.MILLIAMPERE, 0, Locale.US));
     }
 
@@ -93,7 +93,7 @@ public class SensorUnitConverterUnitTest {
     // 10. Too many decimal places are limited to 3
     @Test
     public void format_limitsDecimalsToThree() {
-        assertEquals("1.000 in", SensorUnitConverter.format(25.4, Unit.INCH, 9, Locale.US));
+        assertEquals("2.500 kW", SensorUnitConverter.format(2500, Unit.KILOWATT, 9, Locale.US));
     }
 
     // 11. A saved unit name is read back; a wrong or missing one gives the default
@@ -118,8 +118,8 @@ public class SensorUnitConverterUnitTest {
     // 13. Units of one sensor never appear in another sensor's list
     @Test
     public void unitsFor_onlyMatchingSensor() {
-        List<Unit> coolant = SensorUnitConverter.unitsFor(Sensor.COOLANT);
-        assertTrue(coolant.contains(Unit.INCH));
-        assertFalse(coolant.contains(Unit.AMPERE));
+        List<Unit> tvoc = SensorUnitConverter.unitsFor(Sensor.TVOC);
+        assertTrue(tvoc.contains(Unit.PPM_TVOC));
+        assertFalse(tvoc.contains(Unit.AMPERE));
     }
 }

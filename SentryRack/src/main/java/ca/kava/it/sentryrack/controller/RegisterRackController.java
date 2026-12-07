@@ -5,6 +5,7 @@
 
 package ca.kava.it.sentryrack.controller;
 
+import ca.kava.it.sentryrack.SentryRackApp;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -27,8 +28,6 @@ public class RegisterRackController {
         void onRackLoaded(String rackName, String floorName, String roomName);
     }
 
-    private static final String DEFAULT_LOCATION_NAME = "Default LocationData";
-    private static final String DEFAULT_BUILDING_NAME = "Default BuildingData";
     private static final String ROLE_ADMIN = "admin";
     private static final Pattern DIGITS = Pattern.compile("\\d+");
 
@@ -55,7 +54,7 @@ public class RegisterRackController {
         }
 
         RackRegistration request = new RackRegistration(userData.getUid(), ROLE_ADMIN,
-                DEFAULT_LOCATION_NAME, DEFAULT_BUILDING_NAME,
+                SentryRackApp.text(R.string.default_location_name), SentryRackApp.text(R.string.default_building_name),
                 floor, parseFloorLevel(floor), room, rack);
 
         repository.registerRack(request, new RackRepository.Callback() {

@@ -4,6 +4,8 @@
 // Krushna Patel N01713093 ONC
 package ca.kava.it.sentryrack.model;
 
+import ca.kava.it.sentryrack.R;
+import ca.kava.it.sentryrack.SentryRackApp;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
@@ -28,17 +30,17 @@ public class FeedbackRepository {
      */
     public void submitFeedback(String uid, FeedbackData feedbackData, Callback callback) {
         if (uid == null || uid.isEmpty()) {
-            callback.onError("UserData must be logged in to send feedbackData");
+            callback.onError(SentryRackApp.text(R.string.feedback_login_required));
             return;
         }
         if (feedbackData == null || feedbackData.getDeviceInfo() == null) {
-            callback.onError("FeedbackData is incomplete");
+            callback.onError(SentryRackApp.text(R.string.feedback_incomplete));
             return;
         }
 
         String id = rootRef.child("feedbackData").push().getKey();
         if (id == null) {
-            callback.onError("Could not generate feedbackData ID");
+            callback.onError(SentryRackApp.text(R.string.feedback_id_failed));
             return;
         }
 

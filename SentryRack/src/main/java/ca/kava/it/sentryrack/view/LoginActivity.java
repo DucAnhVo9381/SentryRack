@@ -187,7 +187,8 @@ public class LoginActivity extends AppCompatActivity implements LoginController.
     // CALLBACKS FROM LoginController (LoginController.Callback)
     // Handles local validation errors
     @Override
-    public void onValidationError(LoginController.Field field, String errorMessage) {
+    public void onValidationError(LoginController.Field field, int errorResId) {
+        String errorMessage = getString(errorResId);
         if (field == LoginController.Field.EMAIL) {
             emailLayout.setError(errorMessage);
         } else if (field == LoginController.Field.PASSWORD) {

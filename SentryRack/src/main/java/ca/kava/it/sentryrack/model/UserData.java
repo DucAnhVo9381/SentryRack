@@ -4,6 +4,8 @@
 // Krushna Patel N01713093 ONC
 package ca.kava.it.sentryrack.model;
 
+import ca.kava.it.sentryrack.R;
+import ca.kava.it.sentryrack.SentryRackApp;
 import com.google.firebase.auth.FirebaseUser;
 import java.util.HashMap;
 import java.util.Map;
@@ -38,7 +40,7 @@ public class UserData {
             if (firebaseUser.getEmail() != null && firebaseUser.getEmail().contains("@")) {
                 name = firebaseUser.getEmail().split("@")[0];
             } else {
-                name = "UserData";
+                name = SentryRackApp.text(R.string.default_user_name);
             }
         }
         return new UserData(firebaseUser.getUid(), name, firebaseUser.getEmail(), 0, 0);
