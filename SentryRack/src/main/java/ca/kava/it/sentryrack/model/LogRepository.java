@@ -89,6 +89,16 @@ public final class LogRepository {
                 locationId, userId, now));
     }
 
+    // Adds a RACK_EDITED log to a multi-path update, in both places (the rack still exists)
+    // @author Anvesh Rachakonda @date 2026-12-07
+    public static void addRackEdited(Map<String, Object> updates, String logId, String rackId,
+                                     String rackName, String locationId, String userId, long now) {
+        Map<String, Object> entry = rackLogValues(LogEntry.Type.RACK_EDITED, rackId, rackName,
+                locationId, userId, now);
+        updates.put(topLevelPath(logId), entry);
+        updates.put(rackPath(rackId, logId), entry);
+    }
+
     static Map<String, Object> rackLogValues(LogEntry.Type type, String rackId, String rackName,
                                              String locationId, String userId, long now) {
         Map<String, Object> values = new HashMap<>();

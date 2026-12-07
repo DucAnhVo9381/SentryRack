@@ -24,8 +24,9 @@
 
             <TextView
                 android:id="@+id/detailName"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textSize="26sp"
@@ -42,6 +43,17 @@
                 android:textColor="@android:color/white"
                 android:textSize="12sp"
                 android:textStyle="bold" />
+
+            <!-- Edit rack - Anvesh Rachakonda 2026-12-07 -->
+            <ImageButton
+                android:id="@+id/detailEditButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/rack_detail_edit"
+                android:src="@drawable/rack_detail_ic_edit"
+                app:tint="?attr/colorPrimary" />
         </LinearLayout>
 
         <TextView

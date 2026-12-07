@@ -36,6 +36,18 @@ public class RackRepository {
         void onError(String message);
     }
 
+    // Edit rack - @author Anvesh Rachakonda @date 2026-12-07
+    public interface UpdateRackCallback {
+        void onSuccess();
+        void onDuplicateRack();
+        void onError(String message);
+    }
+
+    public interface RackDetailsCallback {
+        void onLoaded(String rackName, String floorName, String roomName);
+        void onError(String message);
+    }
+
     private static class Existing {
         String locationId;
         String buildingId;
@@ -329,6 +341,145 @@ public class RackRepository {
 
     // Runs all deletions as one atomic Firebase update
     private void commitDelete(Map<String, Object> updates, DeleteRackCallback callback) {
+        rootRef.updateChildren(updates, (error, ref) -> {
+            if (error != null) {
+                callback.onError(error.getMessage());
+            } else {
+                callback.onSuccess();
+            }
+        });
+    }
+
+    //--- EDIT RACK (name, floor, room) - @author Anvesh Rachakonda @date 2026-12-07 ---
+
+    /** Current name, floor name and room name of a rack (to fill the Edit Rack form). */
+    public void loadRackDetails(String rackId, RackDetailsCallback callback) {
+        rootRef.child("racks").child(rackId).get().addOnSuccessListener(rack -> {
+            if (!rack.exists()) {
+                callback.onError("Rack not found");
+                return;
+            }
+            String floorId = rack.child("floorId").getValue(String.class);
+            String roomId = rack.child("roomId").getValue(String.class);
+            Task<DataSnapshot> floor = rootRef.child("floors").child(String.valueOf(floorId))
+                    .child("name").get();
+            Task<DataSnapshot> room = rootRef.child("rooms").child(String.valueOf(roomId))
+                    .child("name").get();
+            Tasks.whenAllSuccess(floor, room).addOnSuccessListener(results -> callback.onLoaded(
+                    rack.child("name").getValue(String.class),
+                    ((DataSnapshot) results.get(0)).getValue(String.class),
+                    ((DataSnapshot) results.get(1)).getValue(String.class)))
+                    .addOnFailureListener(e -> callback.onError(e.getMessage()));
+        }).addOnFailureListener(e -> callback.onError(e.getMessage()));
+    }
+
+    /**
+     * Renames a rack and/or moves it to another floor and room of the same building, in one
+     * atomic update. A floor or room that does not exist yet is created (same as registering).
+     * The old room, and its floor, are removed when the rack was the last thing in them
+     * (same rule as delete). A RACK_EDITED entry is added to the Activity log.
+     */
+    public void updateRack(String rackId, String rackName, String floorName, Integer floorLevel,
+                           String roomName, String userId, UpdateRackCallback callback) {
+        rootRef.child("racks").child(rackId).get().addOnSuccessListener(rack -> {
+            String oldRoomId = rack.child("roomId").getValue(String.class);
+            String oldFloorId = rack.child("floorId").getValue(String.class);
+            String buildingId = rack.child("buildingId").getValue(String.class);
+            String locationId = rack.child("locationId").getValue(String.class);
+            if (!rack.exists() || buildingId == null) {
+                callback.onError("Rack not found");
+                return;
+            }
+
+            Existing target = new Existing();
+            findChildByName("buildings/" + buildingId + "/floors", "floors", floorName)
+                    .continueWithTask(task -> {
+                        target.floorId = task.getResult();
+                        return target.floorId == null ? Tasks.<String>forResult(null)
+                                : findChildByName("floors/" + target.floorId + "/rooms",
+                                "rooms", roomName);
+                    })
+                    .continueWithTask(task -> {
+                        target.roomId = task.getResult();
+                        return target.roomId == null ? Tasks.<String>forResult(null)
+                                : findChildByName("rooms/" + target.roomId + "/racks",
+                                "racks", rackName);
+                    })
+                    .addOnCompleteListener(task -> {
+                        if (!task.isSuccessful()) {
+                            Exception e = task.getException();
+                            callback.onError(e != null ? e.getMessage() : "Unknown error");
+                            return;
+                        }
+                        String sameName = task.getResult();
+                        if (sameName != null && !sameName.equals(rackId)) {
+                            callback.onDuplicateRack();   // another rack in that room has this name
+                            return;
+                        }
+                        Map<String, Object> updates = new HashMap<>();
+                        String floorId = target.floorId != null ? target.floorId : newKey("floors");
+                        String roomId = target.roomId != null ? target.roomId : newKey("rooms");
+                        if (target.floorId == null) {
+                            String base = "/floors/" + floorId + "/";
+                            updates.put(base + "buildingId", buildingId);
+                            updates.put(base + "locationId", locationId);
+                            updates.put(base + "name", floorName);
+                            if (floorLevel != null) updates.put(base + "level", floorLevel);
+                            updates.put("/buildings/" + buildingId + "/floors/" + floorId, true);
+                        }
+                        if (target.roomId == null) {
+                            String base = "/rooms/" + roomId + "/";
+                            updates.put(base + "floorId", floorId);
+                            updates.put(base + "buildingId", buildingId);
+                            updates.put(base + "locationId", locationId);
+                            updates.put(base + "name", roomName);
+                            updates.put("/floors/" + floorId + "/rooms/" + roomId, true);
+                        }
+                        String rackBase = "/racks/" + rackId + "/";
+                        updates.put(rackBase + "name", rackName);
+                        updates.put(rackBase + "floorId", floorId);
+                        updates.put(rackBase + "roomId", roomId);
+                        updates.put("/rooms/" + roomId + "/racks/" + rackId, true);
+                        LogRepository.addRackEdited(updates, LogRepository.newLogId(), rackId,
+                                rackName, locationId, userId, System.currentTimeMillis());
+
+                        if (oldRoomId == null || oldRoomId.equals(roomId) || oldFloorId == null) {
+                            commitUpdate(updates, callback);
+                        } else {
+                            leaveOldRoom(updates, rackId, oldRoomId, oldFloorId, floorId,
+                                    buildingId, callback);
+                        }
+                    });
+        }).addOnFailureListener(e -> callback.onError(e.getMessage()));
+    }
+
+    // The rack moves out of its old room: remove the room (and its floor) when they become empty
+    private void leaveOldRoom(Map<String, Object> updates, String rackId, String oldRoomId,
+                              String oldFloorId, String newFloorId, String buildingId,
+                              UpdateRackCallback callback) {
+        Task<DataSnapshot> roomRacks = rootRef.child("rooms").child(oldRoomId).child("racks").get();
+        Task<DataSnapshot> floorRooms = rootRef.child("floors").child(oldFloorId).child("rooms").get();
+        Tasks.whenAllSuccess(roomRacks, floorRooms).addOnSuccessListener(results -> {
+            boolean roomEmpty = isOnlyChild((DataSnapshot) results.get(0), rackId);
+            boolean floorEmpty = roomEmpty && !oldFloorId.equals(newFloorId)
+                    && isOnlyChild((DataSnapshot) results.get(1), oldRoomId);
+            if (!roomEmpty) {
+                updates.put("/rooms/" + oldRoomId + "/racks/" + rackId, null);
+            } else {
+                updates.put("/rooms/" + oldRoomId, null);
+                if (!floorEmpty) {
+                    updates.put("/floors/" + oldFloorId + "/rooms/" + oldRoomId, null);
+                }
+            }
+            if (floorEmpty) {
+                updates.put("/floors/" + oldFloorId, null);
+                updates.put("/buildings/" + buildingId + "/floors/" + oldFloorId, null);
+            }
+            commitUpdate(updates, callback);
+        }).addOnFailureListener(e -> callback.onError(e.getMessage()));
+    }
+
+    private void commitUpdate(Map<String, Object> updates, UpdateRackCallback callback) {
         rootRef.updateChildren(updates, (error, ref) -> {
             if (error != null) {
                 callback.onError(error.getMessage());

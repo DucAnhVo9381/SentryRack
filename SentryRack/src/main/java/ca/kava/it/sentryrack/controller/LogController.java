@@ -172,7 +172,7 @@ public class LogController {
     }
 
     /** Activity screen filter (same order as R.array.activity_filters). */
-    public enum ActivityFilter { ALL, RACK_CREATED, RACK_DELETED, ALERT_RESOLVED }
+    public enum ActivityFilter { ALL, RACK_CREATED, RACK_DELETED, RACK_EDITED, ALERT_RESOLVED }
 
     /** Activity screen with the spinner filter applied. */
     public static List<LogEntry> activity(List<LogEntry> all, ActivityFilter filter) {
@@ -181,6 +181,7 @@ public class LogController {
             if (filter == ActivityFilter.ALL
                     || (filter == ActivityFilter.RACK_CREATED && entry.type == LogEntry.Type.RACK_CREATED)
                     || (filter == ActivityFilter.RACK_DELETED && entry.type == LogEntry.Type.RACK_DELETED)
+                    || (filter == ActivityFilter.RACK_EDITED && entry.type == LogEntry.Type.RACK_EDITED)
                     || (filter == ActivityFilter.ALERT_RESOLVED && entry.type == LogEntry.Type.ALERT)) {
                 result.add(entry);
             }
@@ -188,7 +189,7 @@ public class LogController {
         return result;
     }
 
-    /** Activity screen: rack created, rack deleted and resolved alerts, newest first. */
+    /** Activity screen: rack created, deleted, edited and resolved alerts, newest first. */
     public static List<LogEntry> activity(List<LogEntry> all) {
         List<LogEntry> result = new ArrayList<>();
         for (LogEntry entry : all) {

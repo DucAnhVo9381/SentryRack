@@ -12,9 +12,10 @@ import com.google.firebase.database.DataSnapshot;
 //   ALERT         raised by rackMonitor.py, ACTIVE until a user acknowledges it, then RESOLVED
 //   RACK_CREATED  a user registered a rack
 //   RACK_DELETED  a user deleted a rack
+//   RACK_EDITED   a user changed the rack's name, floor or room (Anvesh Rachakonda 2026-12-07)
 public class LogEntry {
 
-    public enum Type { ALERT, RACK_CREATED, RACK_DELETED }
+    public enum Type { ALERT, RACK_CREATED, RACK_DELETED, RACK_EDITED }
 
     public enum Status { ACTIVE, RESOLVED }
 

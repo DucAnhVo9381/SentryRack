@@ -96,6 +96,7 @@ public class RackDetailFragment extends Fragment implements RackDetailController
         healthValue = view.findViewById(R.id.detailHealthValue);
         createdOnText = view.findViewById(R.id.detailCreatedOn);
         lastUpdateText = view.findViewById(R.id.detailLastUpdate);
+        view.findViewById(R.id.detailEditButton).setOnClickListener(v -> openEditRack());
 
         currentRow = new SensorRow(view, R.id.rowCurrent, R.string.rack_detail_current,
                 R.drawable.rack_detail_ic_current, R.color.sensor_icon_current);
@@ -117,6 +118,17 @@ public class RackDetailFragment extends Fragment implements RackDetailController
 
         controller = new RackDetailController(this);
         return view;
+    }
+
+    // Edit name, floor and room on the Register Rack screen in edit mode - Anvesh Rachakonda 2026-12-07
+    private void openEditRack() {
+        Bundle args = getArguments();
+        if (args == null || args.getString(ARG_RACK_ID) == null) return;
+        requireActivity().getSupportFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container,
+                        RegisterRackFragment.newEditInstance(args.getString(ARG_RACK_ID)))
+                .addToBackStack(null)
+                .commit();
     }
 
     @Override

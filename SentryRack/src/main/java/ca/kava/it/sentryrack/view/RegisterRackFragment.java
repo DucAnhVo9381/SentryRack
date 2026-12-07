@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -35,6 +36,22 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
     private RegisterRackController controller;
     private String registeredRackName = "";
 
+    // Edit mode (opened from Rack details): same form, prefilled - Anvesh Rachakonda 2026-12-07
+    private static final String ARG_EDIT_RACK_ID = "editRackId";
+    private String editRackId;
+    private String loadedRack;
+    private String loadedFloor;
+    private String loadedRoom;
+
+    /** Opens this screen to edit an existing rack's name, floor and room. */
+    public static RegisterRackFragment newEditInstance(String rackId) {
+        RegisterRackFragment fragment = new RegisterRackFragment();
+        Bundle args = new Bundle();
+        args.putString(ARG_EDIT_RACK_ID, rackId);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -57,7 +74,34 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
         Utility.clearErrorOnInput(floorInput, floorLayout);
         Utility.clearErrorOnInput(roomInput, roomLayout);
 
+        editRackId = getArguments() != null ? getArguments().getString(ARG_EDIT_RACK_ID) : null;
+        if (editRackId != null) {
+            setUpEditMode(view);
+        }
         return view;
+    }
+
+    // Edit texts, no image or ID info card, and fill the form with the rack's current values
+    private void setUpEditMode(View view) {
+        ((TextView) view.findViewById(R.id.registerRackTitle)).setText(R.string.edit_rack_title);
+        ((TextView) view.findViewById(R.id.registerRackSubtitle)).setText(R.string.edit_rack_subtitle);
+        view.findViewById(R.id.registerRackImageContainer).setVisibility(View.GONE);
+        view.findViewById(R.id.registerRackInfoCard).setVisibility(View.GONE);
+        registerButton.setText(R.string.edit_rack_save);
+        registerButton.setEnabled(false);   // until the current values are loaded
+        controller.load(editRackId);
+    }
+
+    @Override
+    public void onRackLoaded(String rackName, String floorName, String roomName) {
+        if (!isAdded()) return;
+        loadedRack = rackName;
+        loadedFloor = floorName;
+        loadedRoom = roomName;
+        rackNameInput.setText(rackName);
+        floorInput.setText(floorName);
+        roomInput.setText(roomName);
+        registerButton.setEnabled(true);
     }
 
     private void registerRack() {
@@ -66,8 +110,19 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
         roomLayout.setError(null);
 
         registeredRackName = InputValidator.normalizeSpaces(Utility.getText(rackNameInput));
-        boolean started = controller.register(registeredRackName,
-                Utility.getText(floorInput), Utility.getText(roomInput));
+        String floor = InputValidator.normalizeSpaces(Utility.getText(floorInput));
+        String room = InputValidator.normalizeSpaces(Utility.getText(roomInput));
+        boolean started;
+        if (editRackId == null) {
+            started = controller.register(registeredRackName, floor, room);
+        } else if (registeredRackName.equals(loadedRack) && floor.equals(loadedFloor)
+                && room.equals(loadedRoom)) {
+            // Nothing changed: just go back to the details
+            requireActivity().getSupportFragmentManager().popBackStack();
+            return;
+        } else {
+            started = controller.update(editRackId, registeredRackName, floor, room);
+        }
         registerButton.setEnabled(!started);
     }
 
@@ -100,6 +155,13 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
     public void onSuccess(String rackId, String roomId) {
         if (!isAdded()) return;
         registerButton.setEnabled(true);
+        if (editRackId != null) {
+            // Edited: the details screen updates live from Firebase
+            Utility.showLongToast(requireContext(),
+                    getString(R.string.edit_rack_saved, registeredRackName));
+            requireActivity().getSupportFragmentManager().popBackStack();
+            return;
+        }
         // Success: copy the new Rack ID (the sensor application needs it), tell the user,
         // and go back to the screen the FAB was pressed on - Anvesh Rachakonda 2026-12-07
         copyToClipboard(rackId);

@@ -72,7 +72,7 @@ public class ActivityFragment extends Fragment implements LogController.Callback
         adapter = new ActivityListAdapter(uid);
         list.setAdapter(adapter);
 
-        // Filter: All / Rack created / Rack deleted / Alert resolved (same order as ActivityFilter)
+        // Filter: All / Rack created / Rack deleted / Rack edited / Alert resolved (same order as ActivityFilter)
         Spinner spinner = view.findViewById(R.id.activityFilterSpinner);
         ArrayAdapter<CharSequence> choices = ArrayAdapter.createFromResource(requireContext(),
                 R.array.activity_filters, android.R.layout.simple_spinner_item);

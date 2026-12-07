@@ -80,6 +80,12 @@ public class ActivityListAdapter extends ListAdapter<LogEntry, ActivityListAdapt
             iconRes = android.R.drawable.ic_menu_delete;
             colorRes = R.color.status_offline;
             who = entry.userId;
+        } else if (entry.type == LogEntry.Type.RACK_EDITED) {
+            // Rack renamed or moved - Anvesh Rachakonda 2026-12-07
+            holder.title.setText(R.string.activity_type_edited);
+            iconRes = android.R.drawable.ic_menu_edit;
+            colorRes = R.color.status_warning;
+            who = entry.userId;
         } else {   // resolved alert
             holder.title.setText(context.getString(R.string.activity_type_resolved,
                     context.getString(RackIssueText.messageRes(entry.issue))));

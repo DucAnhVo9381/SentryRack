@@ -23,6 +23,8 @@ public class RegisterRackController {
         void onNotLoggedIn();
         void onSuccess(String rackId, String roomId);
         void onError(String message);
+        // Edit mode: the rack's current values, to fill the form
+        void onRackLoaded(String rackName, String floorName, String roomName);
     }
 
     private static final String DEFAULT_LOCATION_NAME = "Default LocationData";
@@ -42,16 +44,7 @@ public class RegisterRackController {
         String rack = InputValidator.normalizeSpaces(rackName);
         String floor = InputValidator.normalizeSpaces(floorName);
         String room = InputValidator.normalizeSpaces(roomName);
-
-        // Check every field so the user sees all the problems at once
-        boolean valid = true;
-        valid &= checkField(Field.RACK_NAME, rack, InputValidator.isValidRackName(rack),
-                R.string.register_rack_name_error, R.string.register_rack_name_invalid);
-        valid &= checkField(Field.FLOOR, floor, InputValidator.isValidFloorName(floor),
-                R.string.register_rack_floor_error, R.string.register_rack_floor_invalid);
-        valid &= checkField(Field.ROOM, room, InputValidator.isValidRoomName(room),
-                R.string.register_rack_room_error, R.string.register_rack_room_invalid);
-        if (!valid) {
+        if (!validate(rack, floor, room)) {
             return false;
         }
 
@@ -82,6 +75,68 @@ public class RegisterRackController {
             }
         });
         return true;
+    }
+
+    //--- EDIT RACK - @author Anvesh Rachakonda @date 2026-12-07 ---
+
+    /** Edit mode: reads the rack's name, floor and room (answer in onRackLoaded). */
+    public void load(String rackId) {
+        repository.loadRackDetails(rackId, new RackRepository.RackDetailsCallback() {
+            @Override
+            public void onLoaded(String rackName, String floorName, String roomName) {
+                callback.onRackLoaded(rackName, floorName, roomName);
+            }
+
+            @Override
+            public void onError(String message) {
+                callback.onError(message);
+            }
+        });
+    }
+
+    /** Edit mode: same checks as registering, then renames / moves the rack. */
+    public boolean update(String rackId, String rackName, String floorName, String roomName) {
+        String rack = InputValidator.normalizeSpaces(rackName);
+        String floor = InputValidator.normalizeSpaces(floorName);
+        String room = InputValidator.normalizeSpaces(roomName);
+        if (!validate(rack, floor, room)) {
+            return false;
+        }
+        UserData userData = authController.getCurrentUser();
+        if (userData == null) {
+            callback.onNotLoggedIn();
+            return false;
+        }
+        repository.updateRack(rackId, rack, floor, parseFloorLevel(floor), room, userData.getUid(),
+                new RackRepository.UpdateRackCallback() {
+                    @Override
+                    public void onSuccess() {
+                        callback.onSuccess(rackId, null);
+                    }
+
+                    @Override
+                    public void onDuplicateRack() {
+                        callback.onFieldError(Field.RACK_NAME, R.string.register_rack_duplicate_error);
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        callback.onError(message);
+                    }
+                });
+        return true;
+    }
+
+    // Checks every field so the user sees all the problems at once (register and edit)
+    private boolean validate(String rack, String floor, String room) {
+        boolean valid = true;
+        valid &= checkField(Field.RACK_NAME, rack, InputValidator.isValidRackName(rack),
+                R.string.register_rack_name_error, R.string.register_rack_name_invalid);
+        valid &= checkField(Field.FLOOR, floor, InputValidator.isValidFloorName(floor),
+                R.string.register_rack_floor_error, R.string.register_rack_floor_invalid);
+        valid &= checkField(Field.ROOM, room, InputValidator.isValidRoomName(room),
+                R.string.register_rack_room_error, R.string.register_rack_room_invalid);
+        return valid;
     }
 
     // Sends the right error text to the screen. Returns true when the field is valid.
