@@ -372,8 +372,6 @@
 
     <!-- Activity -->
     <string name="activity_subtitle">Registres et historique du cycle de vie du système</string>
-    <string name="activity_tab_records">Registres</string>
-    <string name="activity_tab_management_log">Journal de gestion</string>
     <string name="activity_list_title">Activité récente</string>
     <string name="activity_count_placeholder">0 événements</string>
 
@@ -462,4 +460,22 @@
     <string name="alert_item_desc_warning">Avertissement. Vérifiez ce rack bientôt.</string>
     <string name="alert_acknowledged">Confirmée : %1$s</string>
     <string name="alert_acknowledge_failed">Impossible de confirmer l\'alerte : %1$s</string>
+    <!-- Écran Activité (en direct) - Anvesh Rachakonda 2026-12-06 -->
+    <string-array name="activity_filters">
+        <item>Tout</item>
+        <item>Rack créé</item>
+        <item>Rack supprimé</item>
+        <item>Alerte résolue</item>
+    </string-array>
+    <plurals name="activity_count">
+        <item quantity="one">%d événement</item>
+        <item quantity="other">%d événements</item>
+    </plurals>
+    <string name="activity_empty">Aucune activité pour le moment.</string>
+    <string name="activity_load_error">Impossible de charger l\'activité : %1$s</string>
+    <string name="activity_type_created">Rack créé</string>
+    <string name="activity_type_deleted">Rack supprimé</string>
+    <string name="activity_type_resolved">Alerte résolue : %1$s</string>
+    <string name="activity_by_you">%1$s • par vous</string>
+    <string name="activity_by_teammate">%1$s • par un coéquipier</string>
 </resources>

@@ -385,8 +385,6 @@
 
     <!-- Activity -->
     <string name="activity_subtitle">System-wide records and lifecycle history</string>
-    <string name="activity_tab_records">Records</string>
-    <string name="activity_tab_management_log">Management Log</string>
     <string name="activity_list_title">Recent Activity</string>
     <string name="activity_count_placeholder">0 Events</string>
 
@@ -479,4 +477,22 @@
     <string name="alert_item_desc_warning">Warning. Check this rack soon.</string>
     <string name="alert_acknowledged">Acknowledged: %1$s</string>
     <string name="alert_acknowledge_failed">Could not acknowledge the alert: %1$s</string>
+    <!-- Activity screen (live) - Anvesh Rachakonda 2026-12-06 -->
+    <string-array name="activity_filters">
+        <item>All</item>
+        <item>Rack created</item>
+        <item>Rack deleted</item>
+        <item>Alert resolved</item>
+    </string-array>
+    <plurals name="activity_count">
+        <item quantity="one">%d event</item>
+        <item quantity="other">%d events</item>
+    </plurals>
+    <string name="activity_empty">No activity yet.</string>
+    <string name="activity_load_error">Could not load activity: %1$s</string>
+    <string name="activity_type_created">Rack created</string>
+    <string name="activity_type_deleted">Rack deleted</string>
+    <string name="activity_type_resolved">Alert resolved: %1$s</string>
+    <string name="activity_by_you">%1$s • by you</string>
+    <string name="activity_by_teammate">%1$s • by a teammate</string>
 </resources>

@@ -32,24 +32,6 @@
             android:text="@string/activity_subtitle"
             android:textSize="16sp" />
 
-        <!-- TABS -->
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/activityTabLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            app:tabIndicatorFullWidth="true"
-            app:tabGravity="fill"
-            app:tabMode="fixed">
-
-            <com.google.android.material.tabs.TabItem
-                android:text="@string/activity_tab_records" />
-
-            <com.google.android.material.tabs.TabItem
-                android:text="@string/activity_tab_management_log" />
-
-        </com.google.android.material.tabs.TabLayout>
-
         <!-- FILTER -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="wrap_content"
@@ -60,7 +42,8 @@
 
             <Spinner
                 android:id="@+id/activityFilterSpinner"
-                android:layout_width="140dp"
+                android:layout_width="wrap_content"
+                android:minWidth="160dp"
                 android:layout_height="48dp"
                 android:paddingHorizontal="12dp" />
 
@@ -98,6 +81,18 @@
 
         </LinearLayout>
 
+        <!-- EMPTY MESSAGE (no entries for this filter) - Anvesh Rachakonda 2026-12-06 -->
+        <TextView
+            android:id="@+id/activityEmptyText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:gravity="center"
+            android:text="@string/activity_empty"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
         <!-- RECYCLER VIEW -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/activityRecyclerView"
@@ -107,4 +102,4 @@
             android:nestedScrollingEnabled="false" />
 
     </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+</androidx.core.widget.NestedScrollView>
