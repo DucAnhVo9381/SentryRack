@@ -67,6 +67,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private DrawerLayout drawerLayout;
     private NavigationView navigationView;
     private BottomNavigationView bottomNav;
+    private AlertBellBadge alertBell;
     private ActionBarDrawerToggle drawerToggle;   // menu icon, swapped for a back arrow on sub screens
     private ExtendedFloatingActionButton registerRackFab;
 
@@ -118,6 +119,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        alertBell = new AlertBellBadge(this, toolbar);   // alert count on the bell - Anvesh Rachakonda 2026-12-07
 
         drawerLayout = findViewById(R.id.drawerLayout);
         navigationView = findViewById(R.id.drawer_nav_view);
@@ -248,7 +250,22 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         getMenuInflater().inflate(R.menu.toolbar_menu, menu);
         MenuCompat.setGroupDividerEnabled(menu, true);
         setUpSearch(menu);
+        alertBell.attach();
         return true;
+    }
+
+    // Bell badge listens to the active alerts only while the app is on screen - Anvesh Rachakonda 2026-12-07
+    @Override
+    protected void onStart() {
+        super.onStart();
+        UserData user = new AuthController().getCurrentUser();
+        alertBell.start(user == null ? null : user.getUid());
+    }
+
+    @Override
+    protected void onStop() {
+        alertBell.stop();
+        super.onStop();
     }
 
     // Toolbar search: searches rack names. On any other screen it jumps to Racks first.
@@ -389,6 +406,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                                 || fragment instanceof RackDetailFragment);
 
                         updateFabVisibility(fragment);
+                        alertBell.setOnAlertsScreen(fragment instanceof AlertsFragment);
                     }
                 }, false);
     }
