@@ -8,8 +8,6 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -53,10 +51,11 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
         controller = new RegisterRackController(this);
         registerButton.setOnClickListener(v -> registerRack());
 
-        // An error disappears as soon as the user edits that field
-        rackNameInput.addTextChangedListener(new ClearErrorWatcher(rackNameLayout));
-        floorInput.addTextChangedListener(new ClearErrorWatcher(floorLayout));
-        roomInput.addTextChangedListener(new ClearErrorWatcher(roomLayout));
+        // Shared helper (also used by Login/Sign up): clears the error on focus or typing
+        // - Anvesh Rachakonda 2026-12-07
+        Utility.clearErrorOnInput(rackNameInput, rackNameLayout);
+        Utility.clearErrorOnInput(floorInput, floorLayout);
+        Utility.clearErrorOnInput(roomInput, roomLayout);
 
         return view;
     }
@@ -66,8 +65,9 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
         floorLayout.setError(null);
         roomLayout.setError(null);
 
-        registeredRackName = InputValidator.normalizeSpaces(textOf(rackNameInput));
-        boolean started = controller.register(registeredRackName, textOf(floorInput), textOf(roomInput));
+        registeredRackName = InputValidator.normalizeSpaces(Utility.getText(rackNameInput));
+        boolean started = controller.register(registeredRackName,
+                Utility.getText(floorInput), Utility.getText(roomInput));
         registerButton.setEnabled(!started);
     }
 
@@ -119,31 +119,5 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
         ClipboardManager clipboard =
                 (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
         clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.register_rack_clip_label), rackId));
-    }
-
-    private String textOf(TextInputEditText input) {
-        return input.getText() == null ? "" : input.getText().toString();
-    }
-
-    // Clears the error of one field when its text changes
-    private static class ClearErrorWatcher implements TextWatcher {
-        private final TextInputLayout layout;
-
-        ClearErrorWatcher(TextInputLayout layout) {
-            this.layout = layout;
-        }
-
-        @Override
-        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-        }
-
-        @Override
-        public void onTextChanged(CharSequence s, int start, int before, int count) {
-            layout.setError(null);
-        }
-
-        @Override
-        public void afterTextChanged(Editable s) {
-        }
     }
 }

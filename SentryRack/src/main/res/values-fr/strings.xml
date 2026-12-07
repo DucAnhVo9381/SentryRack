@@ -301,6 +301,8 @@
         <item quantity="other">%d baies</item>
     </plurals>
     <string name="racks_health_label">Indice de santé</string>
+    <string name="racks_floor_name">Étage %1$s</string>
+    <string name="racks_room_name">Salle %1$s</string>
     <string name="racks_status_offline">Hors Ligne</string>
     <string name="racks_status_healthy">Saine</string>
     <string name="racks_door_open">Ouverte</string>
@@ -428,9 +430,9 @@
     <string name="register_rack_name_label">Nom de la baie</string>
     <string name="register_rack_name_hint">p. ex. R-001</string>
     <string name="register_rack_floor_label">Étage</string>
-    <string name="register_rack_floor_hint">p. ex. Étage 1</string>
+    <string name="register_rack_floor_hint">Étage #</string>
     <string name="register_rack_room_label">Salle</string>
-    <string name="register_rack_room_hint">p. ex. Salle A</string>
+    <string name="register_rack_room_hint">Salle #</string>
     <string name="register_rack_info">Seules les informations de la baie sont requises. L\'état de santé et les relevés des capteurs seront surveillés automatiquement après l\'enregistrement.</string>
     <string name="register_rack_button">Enregistrer la baie</string>
     <string name="register_rack_name_error">Le nom de la baie est requis</string>

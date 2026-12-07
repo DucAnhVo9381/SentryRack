@@ -62,7 +62,7 @@ public class RackListAdapter extends ListAdapter<RackStatus, RackListAdapter.VH>
                 ContextCompat.getColor(context, RackIssueText.statusColorRes(condition, stale)));
 
         // Where the rack is. Sensor values and problems are on the rack detail screen.
-        h.racksLocation.setText(locationText(r));
+        h.racksLocation.setText(locationText(context, r));
 
         // Health score
         int healthScore = r.getHealthScore(STALE_MS);
@@ -82,17 +82,18 @@ public class RackListAdapter extends ListAdapter<RackStatus, RackListAdapter.VH>
         });
     }
 
-    // "Floor 1 • Room A", or only the part we have
-    private static String locationText(RackStatus r) {
+    // "Floor 1 • Room A", or only the part we have.
+    // The user types only "1" and "A" when registering; the words are added here (EN/FR).
+    // @author Anvesh Rachakonda @date 2026-12-07
+    private static String locationText(Context context, RackStatus r) {
         boolean hasFloor = r.floorName != null && !r.floorName.isEmpty();
         boolean hasRoom = r.roomName != null && !r.roomName.isEmpty();
+        String floor = hasFloor ? context.getString(R.string.racks_floor_name, r.floorName) : "";
+        String room = hasRoom ? context.getString(R.string.racks_room_name, r.roomName) : "";
         if (hasFloor && hasRoom) {
-            return r.floorName + " • " + r.roomName;
+            return floor + " • " + room;
         }
-        if (hasFloor) {
-            return r.floorName;
-        }
-        return hasRoom ? r.roomName : "";
+        return hasFloor ? floor : room;
     }
 
     public static class VH extends RecyclerView.ViewHolder {

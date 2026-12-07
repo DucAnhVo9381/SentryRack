@@ -312,6 +312,8 @@
         <item quantity="other">%d Racks</item>
     </plurals>
     <string name="racks_health_label">Health Score</string>
+    <string name="racks_floor_name">Floor %1$s</string>
+    <string name="racks_room_name">Room %1$s</string>
     <string name="racks_status_offline">Offline</string>
     <string name="racks_status_healthy">Healthy</string>
     <string name="racks_door_open">Open</string>
@@ -445,9 +447,9 @@
     <string name="register_rack_name_label">Rack Name</string>
     <string name="register_rack_name_hint">e.g. R-001</string>
     <string name="register_rack_floor_label">Floor</string>
-    <string name="register_rack_floor_hint">e.g. Floor 1</string>
+    <string name="register_rack_floor_hint">Floor #</string>
     <string name="register_rack_room_label">Room</string>
-    <string name="register_rack_room_hint">e.g. Room A</string>
+    <string name="register_rack_room_hint">Room #</string>
     <string name="register_rack_info">Only rack information is required. Health status and sensor readings will be monitored automatically after registration.</string>
     <string name="register_rack_button">Register Rack</string>
     <string name="register_rack_name_error">Rack name is required</string>
