@@ -6,6 +6,7 @@
 package ca.kava.it.sentryrack.model;
 
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.Query;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -26,6 +27,14 @@ public final class LogRepository {
     // racks/{rackId}/logs/{logId}: removed together with the rack
     public static String rackPath(String rackId, String logId) {
         return "/racks/" + rackId + "/logs/" + logId;
+    }
+
+    // Live query for the Alerts and Activity screens: every log entry of one location.
+    // Add ".indexOn": ["locationId"] under "logs" in the database rules so Firebase filters on the server.
+    // @author Anvesh Rachakonda @date 2026-12-06
+    public static Query logsForLocation(String locationId) {
+        return FirebaseDatabase.getInstance().getReference().child("logs")
+                .orderByChild("locationId").equalTo(locationId);
     }
 
     // A new id from Firebase. Nothing is written yet.
