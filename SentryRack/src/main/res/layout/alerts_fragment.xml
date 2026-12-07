@@ -44,9 +44,6 @@
             <com.google.android.material.tabs.TabItem
                 android:text="@string/alerts_tab_active_placeholder"/>
 
-            <com.google.android.material.tabs.TabItem
-                android:text="@string/alerts_tab_resolved" />
-
         </com.google.android.material.tabs.TabLayout>
 
         <!-- HEADER -->
@@ -79,6 +76,18 @@
                 android:text="@string/alerts_count_placeholder" />
 
         </LinearLayout>
+
+        <!-- EMPTY MESSAGE (shown when there are no active alerts) - Anvesh Rachakonda 2026-12-06 -->
+        <TextView
+            android:id="@+id/alertsEmptyText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:gravity="center"
+            android:text="@string/alerts_empty"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="16sp"
+            android:visibility="gone" />
 
         <!-- ALERTS LIST -->
         <androidx.recyclerview.widget.RecyclerView

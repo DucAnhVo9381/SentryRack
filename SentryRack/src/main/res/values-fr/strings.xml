@@ -367,7 +367,6 @@
     <!-- Alerts -->
     <string name="alerts_subtitle">Problèmes actifs nécessitant une attention immédiate</string>
     <string name="alerts_tab_active_placeholder">Actives (0)</string>
-    <string name="alerts_tab_resolved">Résolues</string>
     <string name="alerts_list_title">Alertes actives</string>
     <string name="alerts_count_placeholder">0 alertes</string>
 
@@ -450,4 +449,15 @@
     <string name="register_rack_id_copied">ID de la baie copié</string>
     <string name="register_rack_clip_label">ID de la baie</string>
 
+    <!-- Écran Alertes (en direct) - Anvesh Rachakonda 2026-12-06 -->
+    <string name="alerts_tab_active">Actives (%1$d)</string>
+    <plurals name="alerts_count">
+        <item quantity="one">%d alerte</item>
+        <item quantity="other">%d alertes</item>
+    </plurals>
+    <string name="alerts_empty">Aucune alerte active. Tous les racks vont bien.</string>
+    <string name="alerts_load_error">Impossible de charger les alertes : %1$s</string>
+    <string name="alert_item_rack_line">%1$s • %2$s</string>
+    <string name="alert_item_desc_critical">Problème critique. Vérifiez ce rack immédiatement.</string>
+    <string name="alert_item_desc_warning">Avertissement. Vérifiez ce rack bientôt.</string>
 </resources>

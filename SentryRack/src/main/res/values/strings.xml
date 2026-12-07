@@ -379,7 +379,6 @@
     <!-- Alerts -->
     <string name="alerts_subtitle">Active issues requiring immediate attention</string>
     <string name="alerts_tab_active_placeholder">Active (0)</string>
-    <string name="alerts_tab_resolved">Resolved</string>
     <string name="alerts_list_title">Active Alerts</string>
     <string name="bullet_separator" translatable="false">•</string>
     <string name="alerts_count_placeholder">0 Alerts</string>
@@ -467,4 +466,15 @@
     <string name="register_rack_id_copied">Rack ID copied</string>
     <string name="register_rack_clip_label">Rack ID</string>
 
+    <!-- Alerts screen (live) - Anvesh Rachakonda 2026-12-06 -->
+    <string name="alerts_tab_active">Active (%1$d)</string>
+    <plurals name="alerts_count">
+        <item quantity="one">%d alert</item>
+        <item quantity="other">%d alerts</item>
+    </plurals>
+    <string name="alerts_empty">No active alerts. All racks are fine.</string>
+    <string name="alerts_load_error">Could not load alerts: %1$s</string>
+    <string name="alert_item_rack_line">%1$s • %2$s</string>
+    <string name="alert_item_desc_critical">Critical problem. Check this rack right away.</string>
+    <string name="alert_item_desc_warning">Warning. Check this rack soon.</string>
 </resources>
