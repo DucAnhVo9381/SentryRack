@@ -39,4 +39,13 @@
     <color name="status_warning">#FFC107</color>
     <color name="status_critical">#F44336</color>
     <color name="status_offline">#757575</color>
+    <!-- Rack details chips in dark theme - Anvesh Rachakonda 2026-12-07 -->
+    <color name="level_normal_bg">#1E3A26</color>
+    <color name="level_normal_text">#86EFAC</color>
+    <color name="level_increased_bg">#3D2F0B</color>
+    <color name="level_increased_text">#FCD34D</color>
+    <color name="level_very_high_bg">#3F1616</color>
+    <color name="level_very_high_text">#FCA5A5</color>
+    <color name="level_decreased_bg">#172554</color>
+    <color name="level_decreased_text">#93C5FD</color>
 </resources>

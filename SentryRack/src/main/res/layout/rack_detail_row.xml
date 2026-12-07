@@ -1,22 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One sensor of the Rack details screen: icon, name, reading and status chip.
+     The same row is used for every sensor (door and water hide the reading line).
+     @author Anvesh Rachakonda  @date 2026-12-07 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingVertical="6dp">
+    android:paddingVertical="9dp">
 
-    <TextView
-        android:id="@+id/rowLabel"
+    <ImageView
+        android:id="@+id/rowIcon"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/rack_detail_icon_bg"
+        android:importantForAccessibility="no"
+        android:padding="8dp"
+        app:tint="@android:color/white" />
+
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
-        android:textSize="15sp" />
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/rowLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/rowValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="13sp" />
+    </LinearLayout>
 
     <TextView
-        android:id="@+id/rowValue"
+        android:id="@+id/rowChip"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="15sp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/rack_detail_chip_bg"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp"
+        android:textSize="12sp"
         android:textStyle="bold" />
 </LinearLayout>

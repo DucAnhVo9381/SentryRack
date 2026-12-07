@@ -316,7 +316,6 @@
 
     <!-- Problèmes de baie -->
     <string name="rack_detail_section_water">Capteur de fuite d\'eau</string>
-    <string name="rack_detail_water_state">État</string>
     <string name="rack_detail_water_normal">Normal</string>
     <string name="rack_detail_water_leak">Fuite</string>
     <string name="issue_leak">Fuite détectée</string>
@@ -328,18 +327,22 @@
     <string name="issue_offline">Baie hors ligne, aucune mesure récente</string>
 
     <!-- Écran de détail de la baie -->
-    <string name="rack_detail_issues">Problèmes</string>
-    <string name="rack_detail_no_issues">Aucun problème détecté</string>
-    <string name="rack_detail_last_update">Dernière mise à jour : %1$s</string>
+    <string name="rack_detail_last_update">Dernière mise à jour</string>
+    <!-- Détails de la baie (nouvelle version) - Anvesh Rachakonda 2026-12-07 -->
+    <string name="rack_detail_health">Santé</string>
+    <string name="rack_detail_created_on">Créée le</string>
+    <string name="sensor_level_normal">Normal</string>
+    <string name="sensor_level_increased">En hausse</string>
+    <string name="sensor_level_very_high">Très élevé</string>
+    <string name="sensor_level_decreased">En baisse</string>
     <string name="rack_detail_never">Aucune mesure pour le moment</string>
     <string name="rack_detail_no_value">--</string>
     <string name="rack_detail_section_power">Alimentation</string>
-    <string name="rack_detail_section_door">Accès</string>
     <string name="rack_detail_section_air">Qualité de l’air</string>
     <string name="rack_detail_current">Courant</string>
     <string name="rack_detail_power_draw">Puissance</string>
     <string name="rack_detail_door_state">Porte</string>
-    <string name="rack_detail_aqi">IQA</string>
+    <string name="rack_detail_aqi">Indice de qualité de l’air</string>
     <string name="rack_detail_tvoc">COVT</string>
     <string name="rack_detail_eco2">eCO₂</string>
 

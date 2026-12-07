@@ -327,7 +327,6 @@
 
     <!-- Rack problems -->
     <string name="rack_detail_section_water">Water leak sensor</string>
-    <string name="rack_detail_water_state">Status</string>
     <string name="rack_detail_water_normal">Normal</string>
     <string name="rack_detail_water_leak">Leak</string>
     <string name="issue_leak">Leak detected</string>
@@ -339,18 +338,22 @@
     <string name="issue_offline">Rack offline, no recent readings</string>
 
     <!-- Rack detail screen -->
-    <string name="rack_detail_issues">Issues</string>
-    <string name="rack_detail_no_issues">No issues detected</string>
-    <string name="rack_detail_last_update">Last update: %1$s</string>
+    <string name="rack_detail_last_update">Last update</string>
+    <!-- Rack details redesign - Anvesh Rachakonda 2026-12-07 -->
+    <string name="rack_detail_health">Health</string>
+    <string name="rack_detail_created_on">Created on</string>
+    <string name="sensor_level_normal">Normal</string>
+    <string name="sensor_level_increased">Increased</string>
+    <string name="sensor_level_very_high">Very high</string>
+    <string name="sensor_level_decreased">Decreased</string>
     <string name="rack_detail_never">No readings yet</string>
     <string name="rack_detail_no_value">--</string>
     <string name="rack_detail_section_power">Power</string>
-    <string name="rack_detail_section_door">Access</string>
     <string name="rack_detail_section_air">Air quality</string>
     <string name="rack_detail_current">Current</string>
     <string name="rack_detail_power_draw">Power draw</string>
     <string name="rack_detail_door_state">Door</string>
-    <string name="rack_detail_aqi">AQI</string>
+    <string name="rack_detail_aqi">Air quality index</string>
     <string name="rack_detail_tvoc">TVOC</string>
     <string name="rack_detail_eco2">eCO₂</string>
 
