@@ -499,4 +499,20 @@
     <string name="push_title_warning">Warning: %1$s</string>
     <string name="activity_by_you">%1$s • by you</string>
     <string name="activity_by_teammate">%1$s • by a teammate</string>
-</resources>
+
+    <!-- Activity: time range and "Clear my activity" - Krushna Patel 2026-12-07 -->
+    <string name="activity_range_7_days">7 days</string>
+    <string name="activity_range_30_days">30 days</string>
+    <string name="activity_range_all">All time</string>
+    <string name="activity_show_older">Show older activity</string>
+    <string name="activity_menu_clear">Clear my activity</string>
+    <string name="activity_clear_title">Clear your activity?</string>
+    <string name="activity_clear_message">Events up to now will be hidden from your Activity list.\n\nYour teammates will still see them. Nothing is deleted, and active alerts stay on the Alerts screen.</string>
+    <string name="activity_clear_confirm">Clear</string>
+    <string name="activity_cleared">Activity cleared</string>
+    <string name="activity_undo">Undo</string>
+    <string name="activity_clear_error">Could not clear activity: %1$s</string>
+    <string name="activity_cleared_title">You\'re all caught up</string>
+    <string name="activity_cleared_message">You cleared your activity on %1$s. New events will show up here.</string>
+    <string name="activity_show_cleared">Show cleared events</string>
+</resources>

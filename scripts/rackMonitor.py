@@ -44,6 +44,10 @@ SEVERITY_ORDER = {"CRITICAL": 0, "WARNING": 1, "HEALTHY": 2}
 PUSH_SEVERITIES = ("CRITICAL", "WARNING")   # these alerts also send a phone notification
 PUSH_TOPIC_PREFIX = "alerts_"               # + locationId, same as AlertPushController in the app
 
+# Log cleanup - Krushna Patel 2026-12-07
+LOG_RETENTION_DAYS = 30        # finished log entries older than this are deleted (ACTIVE alerts never)
+CLEANUP_EVERY_SEC = 6 * 60 * 60  # while running, clean up once at start and then every 6 hours
+
 # ======================= SETTINGS (environment variables or options) =======================
 SERVICE_ACCOUNT = os.environ.get("SERVICE_ACCOUNT", "serviceAccountKey.json")
 DATABASE_URL = os.environ.get("DATABASE_URL", "https://sentryrack-default-rtdb.firebaseio.com/")
@@ -253,6 +257,43 @@ def send_push(rack, entry, log_id):
         print(f"  push failed: {error}")
 
 
+def is_old_log(entry, cutoff_ms):
+    """True for a finished log entry older than the cutoff. ACTIVE alerts are never old:
+    acknowledging on the Alerts screen stays the only way to clear an alert."""
+    if not isinstance(entry, dict):
+        return False
+    if entry.get("type") == "ALERT":
+        return (entry.get("status") == "RESOLVED"
+                and 0 < (entry.get("resolvedAt") or 0) < cutoff_ms)
+    return 0 < (entry.get("timestamp") or 0) < cutoff_ms
+
+
+def cleanup_old_logs(now_ms):
+    """Deletes finished log entries older than LOG_RETENTION_DAYS, both copies
+    (logs/{id} and racks/{rackId}/logs/{id}) in one update. Keeps the database small,
+    so the app and this script download less. - Krushna Patel 2026-12-07"""
+    cutoff_ms = now_ms - LOG_RETENTION_DAYS * 24 * 60 * 60 * 1000
+    logs_ref = db.reference("logs")
+    try:
+        # Only entries created before the cutoff. Needs ".indexOn": ["locationId", "timestamp"] under "logs".
+        candidates = logs_ref.order_by_child("timestamp").end_at(cutoff_ms).get() or {}
+    except Exception as error:
+        print(f"Cleanup: add \"timestamp\" to .indexOn under logs in the database rules ({error}). "
+              "Reading every log once instead.")
+        candidates = logs_ref.get() or {}
+
+    updates = {}
+    for log_id, entry in candidates.items():
+        if is_old_log(entry, cutoff_ms):
+            updates[f"logs/{log_id}"] = None
+            if entry.get("rackId"):
+                updates[f"racks/{entry['rackId']}/logs/{log_id}"] = None   # no-op if the rack is gone
+    if updates:
+        db.reference("/").update(updates)
+    print(f"Cleanup: deleted {sum(1 for path in updates if path.startswith('logs/'))} log entries "
+          f"older than {LOG_RETENTION_DAYS} days")
+
+
 def monitor_rack(rack_id, states, now_ms, inject=None):
     """One cycle for one rack. Returns False when the rack no longer exists."""
     rack = db.reference(f"racks/{rack_id}").get()
@@ -301,9 +342,16 @@ def main():
     print(f"Monitoring {', '.join(args.racks) if args.racks else 'all racks'} "
           f"every {args.interval}s (Ctrl+C to stop)")
     states = {}
+    last_cleanup = 0   # log cleanup only in a continuous run, not with --once - Krushna Patel 2026-12-07
     try:
         while True:
             now_ms = int(time.time() * 1000)
+            if not args.once and time.time() - last_cleanup >= CLEANUP_EVERY_SEC:
+                try:
+                    cleanup_old_logs(now_ms)
+                except Exception as error:   # a failed cleanup never stops the monitor
+                    print(f"Cleanup failed: {error}")
+                last_cleanup = time.time()
             for rack_id in racks_to_monitor(args.racks):
                 monitor_rack(rack_id, states, now_ms, args.inject)
             if args.once:

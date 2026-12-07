@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Extra overflow item, only while the Activity screen is open (added by ActivityFragment)
+     - Krushna Patel 2026-12-07 -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <group android:id="@+id/group_activity">
+        <item
+            android:id="@+id/action_clear_activity"
+            android:title="@string/activity_menu_clear"
+            app:showAsAction="never" />
+    </group>
+</menu>

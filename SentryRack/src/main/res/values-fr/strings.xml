@@ -482,4 +482,20 @@
     <string name="push_title_warning">Avertissement : %1$s</string>
     <string name="activity_by_you">%1$s • par vous</string>
     <string name="activity_by_teammate">%1$s • par un coéquipier</string>
-</resources>
+
+    <!-- Activité : période et « Effacer mon activité » - Krushna Patel 2026-12-07 -->
+    <string name="activity_range_7_days">7 jours</string>
+    <string name="activity_range_30_days">30 jours</string>
+    <string name="activity_range_all">Tout</string>
+    <string name="activity_show_older">Afficher l\'activité plus ancienne</string>
+    <string name="activity_menu_clear">Effacer mon activité</string>
+    <string name="activity_clear_title">Effacer votre activité ?</string>
+    <string name="activity_clear_message">Les événements jusqu\'à maintenant seront masqués de votre liste d\'activité.\n\nVos coéquipiers les verront toujours. Rien n\'est supprimé et les alertes actives restent sur l\'écran Alertes.</string>
+    <string name="activity_clear_confirm">Effacer</string>
+    <string name="activity_cleared">Activité effacée</string>
+    <string name="activity_undo">Annuler</string>
+    <string name="activity_clear_error">Impossible d\'effacer l\'activité : %1$s</string>
+    <string name="activity_cleared_title">Vous êtes à jour</string>
+    <string name="activity_cleared_message">Vous avez effacé votre activité le %1$s. Les nouveaux événements apparaîtront ici.</string>
+    <string name="activity_show_cleared">Afficher les événements effacés</string>
+</resources>

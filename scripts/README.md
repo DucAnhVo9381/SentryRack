@@ -48,5 +48,11 @@ A new rack starts receiving data on the next cycle, without restarting the scrip
 All numbers are at the top of `rackMonitor.py`. That is the only place they exist.
 The app shows OFFLINE itself when `latest/{rackId}/timestamp` is older than 60 seconds, because a stopped script cannot report that.
 
+## Log cleanup
+While running continuously (not with `--once`), the script deletes finished log entries older than `LOG_RETENTION_DAYS` (30 days): once when it starts, then every 6 hours. Both copies (`logs/{id}` and `racks/{rackId}/logs/{id}`) go in one update.
+- ACTIVE alerts are never deleted. A RESOLVED alert counts from its `resolvedAt`.
+- Needs `"timestamp"` in the index under `logs` in the database rules: `".indexOn": ["locationId", "timestamp"]`. Without it the script prints a hint and reads every log once instead.
+- In the app, "Clear my activity" deletes nothing: it only saves `users/{uid}/activityClearedAt` and hides older entries for that user.
+
 ## Real sensors
 `read_sensors()` returns the readings. Replace the `sim_hall`, `sim_water`, `sim_current` and `sim_air` functions with real sensor reads and keep the same output fields.
