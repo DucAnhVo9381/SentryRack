@@ -35,7 +35,7 @@
                 android:id="@+id/dashboardAttentionRackName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="R-001"
+                android:text="@string/dashboard_item_rack_placeholder"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -44,7 +44,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="High VOC Levels Detected"
+                android:text="@string/dashboard_item_message_placeholder"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -53,7 +53,7 @@
             android:id="@+id/dashboardAttentionTimestamp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="0m ago"
+            android:text="@string/dashboard_item_time_placeholder"
             android:textSize="12sp" />
 
     </LinearLayout>

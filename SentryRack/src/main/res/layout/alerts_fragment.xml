@@ -19,7 +19,7 @@
             android:id="@+id/alertsTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Alerts"
+            android:text="@string/menu_alerts"
             android:textSize="28sp"
             android:textStyle="bold" />
 
@@ -27,7 +27,7 @@
             android:id="@+id/alertsSubtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Active issues requiring immediate attention"
+            android:text="@string/alerts_subtitle"
             android:textSize="16sp" />
 
         <!-- TABS -->
@@ -42,10 +42,10 @@
             app:tabMode="fixed">
 
             <com.google.android.material.tabs.TabItem
-                android:text="Active (0)" />
+                android:text="@string/alerts_tab_active_placeholder"/>
 
             <com.google.android.material.tabs.TabItem
-                android:text="Resolved" />
+                android:text="@string/alerts_tab_resolved" />
 
         </com.google.android.material.tabs.TabLayout>
 
@@ -62,7 +62,7 @@
                 android:id="@+id/alertsHeaderTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Active Alerts"
+                android:text="@string/alerts_list_title"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -70,13 +70,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="8dp"
-                android:text="•" />
+                android:text="@string/bullet_separator" />
 
             <TextView
                 android:id="@+id/alertsTotalCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="0 Alerts" />
+                android:text="@string/alerts_count_placeholder" />
 
         </LinearLayout>
 

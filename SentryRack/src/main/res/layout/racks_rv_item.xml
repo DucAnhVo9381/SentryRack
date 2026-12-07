@@ -21,7 +21,7 @@
             android:id="@+id/racksImage"
             android:layout_width="60dp"
             android:layout_height="60dp"
-            android:contentDescription="Rack Image"
+            android:contentDescription="@string/rack_item_image_description"
             android:src="@drawable/racks_icon"
             android:layout_gravity="center_vertical"/>
 
@@ -70,6 +70,40 @@
                 android:layout_marginTop="4dp"
                 tools:text="Floor 1 • Room A"
                 android:textSize="13sp" />
+
+            <!-- Health Score Row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/racksHealthLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/racks_health_label"
+                    android:textSize="13sp" />
+
+                <ProgressBar
+                    android:id="@+id/racksHealthProgress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="0dp"
+                    android:layout_height="6dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:max="100"
+                    android:progress="100" />
+
+                <TextView
+                    android:id="@+id/racksHealthValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/rack_item_score_placeholder"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
 
     </LinearLayout>

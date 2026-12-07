@@ -168,6 +168,7 @@ public class DashboardFragment extends Fragment implements DashboardRackControll
     }
 
     private void renderRacks() {
+        if (!isAdded()) return;
         int healthy = 0;
         int warning = 0;
         int critical = 0;
@@ -177,10 +178,10 @@ public class DashboardFragment extends Fragment implements DashboardRackControll
             RackStatus.Condition condition = rack.getCondition(RackStatus.STALE_AFTER_MS);
             if (condition == RackStatus.Condition.CRITICAL) {
                 critical++;
-                dashboardModels.add(new DashboardModel(rack.name, "Coolant leak detected", rack.timestamp, true));
+                dashboardModels.add(new DashboardModel(rack.name, getString(R.string.dashboard_alert_leak), rack.timestamp, true));
             } else if (condition == RackStatus.Condition.WARNING) {
                 warning++;
-                dashboardModels.add(new DashboardModel(rack.name, "Rack offline", rack.timestamp, false));
+                dashboardModels.add(new DashboardModel(rack.name, getString(R.string.dashboard_alert_offline), rack.timestamp, false));
             } else {
                 healthy++;
             }

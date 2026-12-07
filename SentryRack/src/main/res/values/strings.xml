@@ -66,51 +66,6 @@
 
     <!-- Dashboard screen -->
 
-    <!-- Racks screen -->
-    <string name="racks_title">Racks</string>
-    <string name="racks_subtitle">Manage and investigate server racks</string>
-    <string name="racks_search_hint">Search racks...</string>
-    <string name="racks_chip_all">All</string>
-    <string name="racks_chip_healthy">Healthy</string>
-    <string name="racks_chip_warning">Warning</string>
-    <string name="racks_chip_critical">Critical</string>
-    <string name="racks_register_button">Register Rack</string>
-    <plurals name="racks_total_count">
-        <item quantity="one">%d Rack</item>
-        <item quantity="other">%d Racks</item>
-    </plurals>
-    <string name="racks_health_label">Health Score</string>
-    <string name="racks_status_offline">OFFLINE</string>
-    <string name="racks_status_leak">LEAK</string>
-    <string name="racks_status_healthy">Healthy</string>
-    <string name="racks_no_sensor_data">No sensor readings available</string>
-    <string name="racks_door_open">OPEN</string>
-    <string name="racks_door_closed">Closed</string>
-
-    <!-- Register rack screen -->
-    <string name="required_marker" translatable="false">" *"</string>
-    <string name="register_rack_title">Register Rack</string>
-    <string name="register_rack_subtitle">Add a new rack to your system</string>
-    <string name="register_rack_name_label">Rack Name</string>
-    <string name="register_rack_name_hint">e.g. R-001</string>
-    <string name="register_rack_floor_label">Floor</string>
-    <string name="register_rack_floor_hint">e.g. Floor 1</string>
-    <string name="register_rack_room_label">Room</string>
-    <string name="register_rack_room_hint">e.g. Room A</string>
-    <string name="register_rack_info">Only rack information is required. Health status and sensor readings will be monitored automatically after registration.</string>
-    <string name="register_rack_button">Register Rack</string>
-    <string name="register_rack_name_error">Rack name is required</string>
-    <string name="register_rack_floor_error">Floor is required</string>
-    <string name="register_rack_room_error">Room is required</string>
-    <string name="register_rack_duplicate_error">A rack with this name already exists in this room</string>
-    <string name="register_rack_login_required">Please sign in before registering a rack.</string>
-    <string name="register_rack_failed">Could not register the rack: %1$s</string>
-    <string name="register_rack_success_title">Rack registered</string>
-    <string name="register_rack_success_message">%1$s was added.\n\nRack ID:\n%2$s\n\nIf Firebase /sensorTemplate is configured, its readings were copied into /latest/%2$s as simulated starting values. Your sensor application should update that rack’s readings and set simulated to false.</string>
-    <string name="register_rack_copy_id">Copy ID</string>
-    <string name="register_rack_done">Done</string>
-    <string name="register_rack_id_copied">Rack ID copied</string>
-    <string name="register_rack_clip_label">Rack ID</string>
 
 
     <!-- UserData (profile) screen - bottom navigation tab -->
@@ -407,6 +362,85 @@
     <string name="register_rack_name_invalid">Use 1 to 30 letters, numbers, spaces or - _ . #</string>
     <string name="register_rack_floor_invalid">Use up to 20 letters, numbers, spaces, - or .</string>
     <string name="register_rack_room_invalid">Use up to 30 letters, numbers, spaces, - or .</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Dashboard</string>
+    <string name="dashboard_greeting_placeholder">Good Morning, User</string>
+    <string name="dashboard_summary_title">Overview of Monitored Racks</string>
+    <string name="dashboard_total_racks_placeholder">0 Racks</string>
+    <string name="dashboard_count_placeholder" translatable="false">0</string>
+    <string name="dashboard_attention_title">Racks Requiring Attention</string>
+    <string name="dashboard_view_all">View All</string>
+    <string name="dashboard_location_title">Rack Locations</string>
+    <string name="dashboard_floor_placeholder">Floor 1</string>
+    <string name="dashboard_floor_racks_placeholder">18 Racks</string>
+    <string name="dashboard_location_map">Rack locations map</string>
+
+    <!-- Alerts -->
+    <string name="alerts_subtitle">Active issues requiring immediate attention</string>
+    <string name="alerts_tab_active_placeholder">Active (0)</string>
+    <string name="alerts_tab_resolved">Resolved</string>
+    <string name="alerts_list_title">Active Alerts</string>
+    <string name="bullet_separator" translatable="false">•</string>
+    <string name="alerts_count_placeholder">0 Alerts</string>
+
+    <!-- Activity -->
+    <string name="activity_subtitle">System-wide records and lifecycle history</string>
+    <string name="activity_tab_records">Records</string>
+    <string name="activity_tab_management_log">Management Log</string>
+    <string name="activity_list_title">Recent Activity</string>
+    <string name="activity_count_placeholder">0 Events</string>
+
+    <!-- Alert item -->
+    <string name="alert_item_title_placeholder">High VOC Levels</string>
+    <string name="alert_item_location_placeholder">R-001 • Floor 1 • Room A</string>
+    <string name="alert_item_time_placeholder">2m ago</string>
+    <string name="alert_item_message_placeholder">VOC levels are higher than normal.</string>
+    <string name="alert_item_view_rack">View Rack</string>
+    <string name="alert_item_acknowledge">Acknowledge</string>
+
+    <!-- Dashboard item -->
+    <string name="dashboard_item_rack_placeholder" translatable="false">R-001</string>
+    <string name="dashboard_item_message_placeholder">High VOC Levels Detected</string>
+    <string name="dashboard_item_time_placeholder">0m ago</string>
+
+    <!-- Activity item -->
+    <string name="activity_item_title_placeholder">Racks created</string>
+    <string name="activity_item_detail_placeholder">R-001 • High VOC Levels</string>
+
+    <!-- Login branding -->
+    <string name="login_logo_description">SentryRack logo</string>
+    <string name="login_tagline">Rack-level monitoring platform</string>
+
+    <!-- Rack item -->
+    <string name="rack_item_image_description">Rack image</string>
+    <string name="rack_item_score_placeholder" translatable="false">100</string>
+
+    <!-- Confirm dialog -->
+    <string name="confirm_dialog_background_description">Dialog background</string>
+    <string name="confirm_dialog_icon_description">Confirm dialog icon</string>
+
+    <string name="register_rack_image_description">Rack</string>
+
+    <!-- About message -->
+    <string name="about_message_header">Message for the soul</string>
+    <string name="about_message_title">The problem with AI in art</string>
+    <string name="about_message_author" translatable="false">- Cole Tratchel -</string>
+
+    <!-- Dashboard alerts -->
+    <string name="dashboard_alert_leak">Coolant leak detected</string>
+    <string name="dashboard_alert_offline">Rack offline</string>
+
+    <string name="alert_item_icon_description">Alert icon</string>
+
+    <string name="activity_item_icon_description">Activity icon</string>
+
+    <string name="contact_email_icon_description">Email icon</string>
+    <string name="contact_call_icon_description">Phone icon</string>
+    <string name="contact_web_icon_description">Website icon</string>
+
+    <string name="register_rack_add_icon_description">Add rack</string>
+    <string name="register_rack_info_icon_description">Information</string>
 
     <!-- Register rack screen -->
     <string name="required_marker" translatable="false">" *"</string>

@@ -17,7 +17,7 @@
 
         <!-- ICON -->
         <ImageView
-            android:id="@+id/activityIcon"
+            android:contentDescription="@string/activity_item_icon_description"
             android:layout_width="52dp"
             android:layout_height="52dp"
             android:background="@color/colorPrimary"
@@ -39,14 +39,14 @@
                 android:layout_height="wrap_content"
                 android:textStyle="bold"
                 android:textSize="16sp"
-                android:text="Racks created" />
+                android:text="@string/activity_item_title_placeholder" />
 
             <TextView
                 android:id="@+id/activityDescription"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="R-001 • High VOC Levels"
+                android:text="@string/activity_item_detail_placeholder"
                 android:textSize="14sp" />
 
             <TextView
@@ -54,7 +54,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="2m ago"
+                android:text="@string/alert_item_time_placeholder"
                 android:textSize="12sp"
                 android:textColor="?android:textColorSecondary" />
 

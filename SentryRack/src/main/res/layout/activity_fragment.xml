@@ -21,7 +21,7 @@
             android:id="@+id/activityTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Activity"
+            android:text="@string/bottom_activity"
             android:textSize="28sp"
             android:textStyle="bold" />
 
@@ -29,7 +29,7 @@
             android:id="@+id/activitySubtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="System-wide records and lifecycle history"
+            android:text="@string/activity_subtitle"
             android:textSize="16sp" />
 
         <!-- TABS -->
@@ -43,10 +43,10 @@
             app:tabMode="fixed">
 
             <com.google.android.material.tabs.TabItem
-                android:text="Records" />
+                android:text="@string/activity_tab_records" />
 
             <com.google.android.material.tabs.TabItem
-                android:text="Management Log" />
+                android:text="@string/activity_tab_management_log" />
 
         </com.google.android.material.tabs.TabLayout>
 
@@ -79,7 +79,7 @@
                 android:id="@+id/activityHeaderTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Recent Activity"
+                android:text="@string/activity_list_title"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -88,13 +88,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="8dp"
-                android:text="•" />
+                android:text="@string/bullet_separator" />
 
             <TextView
                 android:id="@+id/activityTotalCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="0 Events" />
+                android:text="@string/activity_count_placeholder" />
 
         </LinearLayout>
 

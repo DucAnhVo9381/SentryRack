@@ -72,7 +72,7 @@
                 android:id="@+id/loginLogo"
                 android:layout_width="170dp"
                 android:layout_height="170dp"
-                android:contentDescription="SentryRack logo"
+                android:contentDescription="@string/login_logo_description"
                 android:scaleType="centerCrop"
                 android:src="@drawable/login_logo" />
 
@@ -81,13 +81,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="-40dp"
-                android:text="Sentry Rack" />
+                android:text="@string/app_name" />
 
             <TextView
                 style="@style/Widget.SentryRack.Login.Subtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Rack-level monitoring platform" />
+                android:text="@string/login_tagline" />
         </LinearLayout>
 
     </LinearLayout>
