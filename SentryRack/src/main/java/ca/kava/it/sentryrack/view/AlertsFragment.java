@@ -18,7 +18,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.google.android.material.tabs.TabLayout;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +39,6 @@ public class AlertsFragment extends Fragment
     // Live active alerts - @author Anvesh Rachakonda @date 2026-12-06
     private LogController logController;
     private AlertListAdapter adapter;
-    private TabLayout tabs;
     private TextView totalCount;
     private TextView emptyText;
     private String uid;
@@ -60,7 +58,6 @@ public class AlertsFragment extends Fragment
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        tabs = view.findViewById(R.id.alertsTabLayout);
         totalCount = view.findViewById(R.id.alertsTotalCount);
         emptyText = view.findViewById(R.id.alertsEmptyText);
 
@@ -97,27 +94,20 @@ public class AlertsFragment extends Fragment
                 Toast.LENGTH_LONG).show();
     }
 
-    // List + "Active (N)" tab + "N alerts" next to the title + empty message
+    // List + "N alerts" next to "Active Alerts" + empty message
     private void showAlerts(List<LogEntry> alerts) {
         int count = alerts.size();
         adapter.submitList(alerts);
-        TabLayout.Tab tab = tabs.getTabAt(0);
-        if (tab != null) tab.setText(getString(R.string.alerts_tab_active, count));
         totalCount.setText(getResources().getQuantityString(R.plurals.alerts_count, count, count));
         emptyText.setVisibility(count == 0 ? View.VISIBLE : View.GONE);
     }
 
     //--- CARD BUTTONS ---
 
-    // View rack: opens the rack's sensor screen; back returns here
+    // View rack: opens the Racks screen with this rack's name in the toolbar search
     @Override
     public void onViewRack(LogEntry alert) {
-        requireActivity().getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container,
-                        RackDetailFragment.newInstance(alert.rackId, alert.rackName))
-                .addToBackStack(null)
-                .commit();
+        ((MainActivity) requireActivity()).showRackInSearch(alert.rackName);
     }
 
     // Acknowledge: the alert is resolved in Firebase; the live list removes the card by itself

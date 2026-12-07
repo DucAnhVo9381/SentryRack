@@ -366,7 +366,6 @@
 
     <!-- Alerts -->
     <string name="alerts_subtitle">Problèmes actifs nécessitant une attention immédiate</string>
-    <string name="alerts_tab_active_placeholder">Actives (0)</string>
     <string name="alerts_list_title">Alertes actives</string>
     <string name="alerts_count_placeholder">0 alertes</string>
 
@@ -448,7 +447,6 @@
     <string name="register_rack_clip_label">ID de la baie</string>
 
     <!-- Écran Alertes (en direct) - Anvesh Rachakonda 2026-12-06 -->
-    <string name="alerts_tab_active">Actives (%1$d)</string>
     <plurals name="alerts_count">
         <item quantity="one">%d alerte</item>
         <item quantity="other">%d alertes</item>
@@ -478,4 +476,4 @@
     <string name="activity_type_resolved">Alerte résolue : %1$s</string>
     <string name="activity_by_you">%1$s • par vous</string>
     <string name="activity_by_teammate">%1$s • par un coéquipier</string>
-</resources>
+</resources>

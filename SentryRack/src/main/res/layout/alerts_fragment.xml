@@ -30,28 +30,12 @@
             android:text="@string/alerts_subtitle"
             android:textSize="16sp" />
 
-        <!-- TABS -->
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/alertsTabLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-
-            app:tabGravity="fill"
-            app:tabIndicatorFullWidth="true"
-            app:tabMode="fixed">
-
-            <com.google.android.material.tabs.TabItem
-                android:text="@string/alerts_tab_active_placeholder"/>
-
-        </com.google.android.material.tabs.TabLayout>
-
         <!-- HEADER -->
         <LinearLayout
             android:id="@+id/alertsHeaderRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="20dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 

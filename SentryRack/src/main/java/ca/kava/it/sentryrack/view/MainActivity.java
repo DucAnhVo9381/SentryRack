@@ -297,6 +297,28 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         });
     }
 
+    /** Alerts "View rack": opens Racks with that rack's name in the toolbar search.
+     * The status chip is reset to All, so the rack is never hidden by a filter.
+     * @author Anvesh Rachakonda
+     * @date 2026-12-06
+     */
+    public void showRackInSearch(String rackName) {
+        if (rackName == null || rackName.trim().isEmpty()) return;
+        filterController.setStatusFilter(RackFilterController.StatusFilter.ALL);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        MenuItem searchItem = toolbar.getMenu().findItem(R.id.toolbar_search);
+        SearchView searchView = searchItem == null ? null : (SearchView) searchItem.getActionView();
+        if (searchView != null) {
+            searchItem.expandActionView();
+            searchView.setQuery(rackName, false);   // runs the search listener: filters and opens Racks
+            searchView.clearFocus();                 // no keyboard
+        } else {
+            filterController.setQuery(rackName);
+            bottomNav.setSelectedItemId(R.id.racks);
+        }
+    }
+
     // Typing in the search while on another screen opens the Racks screen
     private void showRacksForSearch(String text) {
         if (text == null || text.trim().isEmpty()) return;

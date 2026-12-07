@@ -378,7 +378,6 @@
 
     <!-- Alerts -->
     <string name="alerts_subtitle">Active issues requiring immediate attention</string>
-    <string name="alerts_tab_active_placeholder">Active (0)</string>
     <string name="alerts_list_title">Active Alerts</string>
     <string name="bullet_separator" translatable="false">•</string>
     <string name="alerts_count_placeholder">0 Alerts</string>
@@ -465,7 +464,6 @@
     <string name="register_rack_clip_label">Rack ID</string>
 
     <!-- Alerts screen (live) - Anvesh Rachakonda 2026-12-06 -->
-    <string name="alerts_tab_active">Active (%1$d)</string>
     <plurals name="alerts_count">
         <item quantity="one">%d alert</item>
         <item quantity="other">%d alerts</item>
@@ -495,4 +493,4 @@
     <string name="activity_type_resolved">Alert resolved: %1$s</string>
     <string name="activity_by_you">%1$s • by you</string>
     <string name="activity_by_teammate">%1$s • by a teammate</string>
-</resources>
+</resources>
