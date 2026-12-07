@@ -515,4 +515,8 @@
     <string name="activity_cleared_title">You\'re all caught up</string>
     <string name="activity_cleared_message">You cleared your activity on %1$s. New events will show up here.</string>
     <string name="activity_show_cleared">Show cleared events</string>
+
+    <!-- Account offline - Krushna Patel 2026-12-07 -->
+    <string name="account_offline_action">You\'re offline. Try again when connected.</string>
+    <string name="account_offline_photo">Photo saved on this phone. It will sync when you\'re back online.</string>
 </resources>

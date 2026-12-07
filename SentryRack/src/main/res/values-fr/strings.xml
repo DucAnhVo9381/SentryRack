@@ -498,4 +498,8 @@
     <string name="activity_cleared_title">Vous êtes à jour</string>
     <string name="activity_cleared_message">Vous avez effacé votre activité le %1$s. Les nouveaux événements apparaîtront ici.</string>
     <string name="activity_show_cleared">Afficher les événements effacés</string>
+
+    <!-- Compte hors ligne - Krushna Patel 2026-12-07 -->
+    <string name="account_offline_action">Vous êtes hors ligne. Réessayez une fois connecté.</string>
+    <string name="account_offline_photo">Photo enregistrée sur ce téléphone. Elle sera synchronisée dès votre retour en ligne.</string>
 </resources>

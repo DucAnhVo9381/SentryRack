@@ -160,6 +160,7 @@ public class AccountFragment extends Fragment implements ProfileController.Callb
     //--- NAME ---
 
     private void showNameDialog() {
+        if (blockedOffline()) return;   // the name is saved in Firebase Auth, online only - Krushna Patel 2026-12-07
         View view = LayoutInflater.from(requireContext()).inflate(R.layout.account_dialog_name, null);
         TextInputEditText input = view.findViewById(R.id.accountNameInput);
         input.setText(currentName);
@@ -200,6 +201,7 @@ public class AccountFragment extends Fragment implements ProfileController.Callb
             customPhoto = null;
             render();                 // show now
             controller.removePhoto();
+            tellPhotoSyncsLater();    // Krushna Patel 2026-12-07
         };
         view.findViewById(R.id.photoOptionGoogle).setOnClickListener(remove);
         view.findViewById(R.id.photoOptionRemove).setOnClickListener(remove);
@@ -221,6 +223,7 @@ public class AccountFragment extends Fragment implements ProfileController.Callb
             customPhoto = bitmap;
             render();                           // show it straight away
             controller.changePhoto(bitmap);
+            tellPhotoSyncsLater();              // Krushna Patel 2026-12-07
         } catch (IOException e) {
             showMessage(getString(R.string.account_error, e.getMessage()));
         }
@@ -230,6 +233,7 @@ public class AccountFragment extends Fragment implements ProfileController.Callb
 
     private void showPasswordDialog() {
         if (!hasPassword) return;
+        if (blockedOffline()) return;   // password check needs Firebase Auth online - Krushna Patel 2026-12-07
         View view = LayoutInflater.from(requireContext())
                 .inflate(R.layout.account_dialog_change_password, null);
 
@@ -246,6 +250,7 @@ public class AccountFragment extends Fragment implements ProfileController.Callb
     //--- DELETE ACCOUNT ---
 
     private void showDeleteDialog() {
+        if (blockedOffline()) return;   // deleting needs Firebase Auth online - Krushna Patel 2026-12-07
         View view = LayoutInflater.from(requireContext()).inflate(R.layout.account_dialog_delete, null);
         boolean needsPassword = controller.needsPasswordToDelete();
         view.findViewById(R.id.accountDeletePasswordLayout)
@@ -344,5 +349,28 @@ public class AccountFragment extends Fragment implements ProfileController.Callb
 
     private static String textOf(TextInputEditText input) {
         return input.getText() == null ? "" : input.getText().toString();
+    }
+
+    //--- OFFLINE ---
+
+    /** Offline: says so and returns true, so the action does not start.
+     * Name, password and delete go through Firebase Authentication, which has no offline mode.
+     * @author Krushna Patel
+     * @date 2026-12-07
+     */
+    private boolean blockedOffline() {
+        if (NetworkStatus.isOnline(requireContext())) return false;
+        showMessage(getString(R.string.account_offline_action));
+        return true;
+    }
+
+    /** Offline: a photo change is a database write, which Firebase keeps and sends when back online.
+     * @author Krushna Patel
+     * @date 2026-12-07
+     */
+    private void tellPhotoSyncsLater() {
+        if (!NetworkStatus.isOnline(requireContext())) {
+            showMessage(getString(R.string.account_offline_photo));
+        }
     }
 }
