@@ -13,7 +13,7 @@
 		<img src="https://img.shields.io/badge/description-orange?style=for-the-badge&logo=readme&logoColor=white"/></a>
 	<a href="#key-features-">
 		<img src="https://img.shields.io/badge/key-features-lightgray?style=for-the-badge&logo=gitbook"/></a>
-	<a href="#tools-and-resources-">
+	<a href="#tools-and-resources-%EF%B8%8F">
         <img src="https://img.shields.io/badge/tools-resources-007fff?style=for-the-badge&logo=bookstack&logoColor=white"></a>
 </p>
 
@@ -30,12 +30,12 @@
     <tr>
         <td><img src="docs/deliverable2/splash_screen.gif" alt="splash screen"></td>
         <td><img src="docs/deliverable3/signin.png" alt="login screen"></td>
-        <td><img src="docs/deliverable3/signup.png" alt="signup screen"></td>
+        <td><img src="docs/deliverable5/dashboard.png" alt="dashboard screen"></td>
     </tr>
     <tr>
-        <td><img src="docs/deliverable3/dashboard.png" alt="main screen"></td>
-        <td><img src="docs/deliverable3/racks.png" alt="racks screen"></td>
-        <td><img src="docs/deliverable3/drawer.png" alt="navigation drawer"></td>
+        <td><img src="docs/deliverable5/racks.png" alt="racks screen"></td>
+        <td><img src="docs/deliverable5/activity.png" alt="activity screen"></td>
+        <td><img src="docs/deliverable5/alerts.png" alt="alerts screen"></td>
     </tr>
 </table>
 
