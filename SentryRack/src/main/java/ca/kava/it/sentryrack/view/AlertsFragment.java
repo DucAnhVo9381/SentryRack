@@ -17,6 +17,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
 
 import java.util.ArrayList;
@@ -42,6 +43,7 @@ public class AlertsFragment extends Fragment
     private TabLayout tabs;
     private TextView totalCount;
     private TextView emptyText;
+    private String uid;
 
     // Loads the layout for the Alerts screen
     @Nullable
@@ -70,8 +72,9 @@ public class AlertsFragment extends Fragment
         showAlerts(new ArrayList<>());   // shows 0 until Firebase answers
 
         UserData user = new AuthController().getCurrentUser();
+        uid = user == null ? null : user.getUid();
         logController = new LogController(this);
-        logController.start(user == null ? null : user.getUid());
+        logController.start(uid);
     }
 
     @Override
@@ -104,13 +107,31 @@ public class AlertsFragment extends Fragment
         emptyText.setVisibility(count == 0 ? View.VISIBLE : View.GONE);
     }
 
-    //--- CARD BUTTONS (connected in the next step) ---
+    //--- CARD BUTTONS ---
 
+    // View rack: opens the rack's sensor screen; back returns here
     @Override
     public void onViewRack(LogEntry alert) {
+        requireActivity().getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_container,
+                        RackDetailFragment.newInstance(alert.rackId, alert.rackName))
+                .addToBackStack(null)
+                .commit();
     }
 
+    // Acknowledge: the alert is resolved in Firebase; the live list removes the card by itself
     @Override
     public void onAcknowledge(LogEntry alert) {
+        logController.acknowledge(alert, uid, (success, error) -> {
+            if (!isAdded()) return;
+            if (success) {
+                Snackbar.make(requireView(), getString(R.string.alert_acknowledged,
+                        getString(RackIssueText.messageRes(alert.issue))), Snackbar.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(requireContext(), getString(R.string.alert_acknowledge_failed, error),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
     }
 }

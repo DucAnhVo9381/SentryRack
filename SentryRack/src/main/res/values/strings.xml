@@ -477,4 +477,6 @@
     <string name="alert_item_rack_line">%1$s • %2$s</string>
     <string name="alert_item_desc_critical">Critical problem. Check this rack right away.</string>
     <string name="alert_item_desc_warning">Warning. Check this rack soon.</string>
-</resources>
+    <string name="alert_acknowledged">Acknowledged: %1$s</string>
+    <string name="alert_acknowledge_failed">Could not acknowledge the alert: %1$s</string>
+</resources>

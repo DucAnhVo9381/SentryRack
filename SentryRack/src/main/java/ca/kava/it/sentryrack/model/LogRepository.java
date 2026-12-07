@@ -5,8 +5,10 @@
 
 package ca.kava.it.sentryrack.model;
 
+import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.Query;
+import com.google.firebase.database.ServerValue;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -35,6 +37,34 @@ public final class LogRepository {
     public static Query logsForLocation(String locationId) {
         return FirebaseDatabase.getInstance().getReference().child("logs")
                 .orderByChild("locationId").equalTo(locationId);
+    }
+
+    public interface ResultCallback {
+        void onResult(boolean success, String error);
+    }
+
+    // Acknowledge: marks an alert RESOLVED in logs/{id} AND racks/{rackId}/logs/{id} in one update.
+    // rackMonitor.py reads the rack copy to start the 5-minute cooldown for that issue.
+    // The rack copy is only written while the rack still exists (a deleted rack must not come back).
+    // @author Anvesh Rachakonda @date 2026-12-06
+    public static void resolveAlert(String logId, String rackId, String userId, ResultCallback callback) {
+        DatabaseReference root = FirebaseDatabase.getInstance().getReference();
+        root.child("racks").child(rackId).child("name").get().addOnCompleteListener(rack -> {
+            Map<String, Object> updates = new HashMap<>();
+            addResolved(updates, topLevelPath(logId), userId);
+            if (rack.isSuccessful() && rack.getResult() != null && rack.getResult().exists()) {
+                addResolved(updates, rackPath(rackId, logId), userId);
+            }
+            root.updateChildren(updates).addOnCompleteListener(done ->
+                    callback.onResult(done.isSuccessful(),
+                            done.getException() == null ? null : done.getException().getMessage()));
+        });
+    }
+
+    private static void addResolved(Map<String, Object> updates, String entryPath, String userId) {
+        updates.put(entryPath + "/status", LogEntry.Status.RESOLVED.name());
+        updates.put(entryPath + "/resolvedAt", ServerValue.TIMESTAMP);   // server time, same clock as the script
+        updates.put(entryPath + "/resolvedBy", userId);
     }
 
     // A new id from Firebase. Nothing is written yet.

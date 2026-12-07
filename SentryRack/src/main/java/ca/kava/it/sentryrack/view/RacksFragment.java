@@ -204,6 +204,7 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
         requireActivity().getSupportFragmentManager()
                 .beginTransaction()
                 .replace(R.id.fragment_container, RackDetailFragment.newInstance(rack.rackId, rack.name))
+                .addToBackStack(null)   // toolbar/system back returns to Racks - Anvesh Rachakonda 2026-12-06
                 .commit();
     }
 

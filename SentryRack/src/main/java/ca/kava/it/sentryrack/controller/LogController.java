@@ -147,6 +147,15 @@ public class LogController {
         callback.onLogsChanged(all);
     }
 
+    /** Acknowledge button: the alert becomes RESOLVED (both copies) and moves to Activity. */
+    public void acknowledge(LogEntry alert, String uid, LogRepository.ResultCallback result) {
+        if (uid == null || alert == null || !alert.isActiveAlert()) {
+            result.onResult(false, "Not signed in");
+            return;
+        }
+        LogRepository.resolveAlert(alert.id, alert.rackId, uid, result);
+    }
+
     //--- FILTERS (plain Java, easy to unit test) ---
 
     /** Alerts screen: active alerts only, critical first, then newest first. */
