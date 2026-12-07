@@ -456,11 +456,7 @@
     <string name="register_rack_duplicate_error">A rack with this name already exists in this room</string>
     <string name="register_rack_login_required">Please sign in before registering a rack.</string>
     <string name="register_rack_failed">Could not register the rack: %1$s</string>
-    <string name="register_rack_success_title">Rack registered</string>
-    <string name="register_rack_success_message">%1$s was added.\n\nRack ID:\n%2$s\n\nIf Firebase /sensorTemplate is configured, its readings were copied into /latest/%2$s as simulated starting values. Your sensor application should update that rack’s readings and set simulated to false.</string>
-    <string name="register_rack_copy_id">Copy ID</string>
-    <string name="register_rack_done">Done</string>
-    <string name="register_rack_id_copied">Rack ID copied</string>
+    <string name="register_rack_registered">%1$s registered. Rack ID copied to the clipboard.</string>
     <string name="register_rack_clip_label">Rack ID</string>
 
     <!-- Alerts screen (live) - Anvesh Rachakonda 2026-12-06 -->

@@ -13,13 +13,11 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -95,48 +93,32 @@ public class RegisterRackFragment extends Fragment implements RegisterRackContro
     public void onNotLoggedIn() {
         if (!isAdded()) return;
         registerButton.setEnabled(true);
-        Toast.makeText(requireContext(), R.string.register_rack_login_required, Toast.LENGTH_SHORT).show();
+        Utility.showLongToast(requireContext(), getString(R.string.register_rack_login_required));
     }
 
     @Override
     public void onSuccess(String rackId, String roomId) {
         if (!isAdded()) return;
         registerButton.setEnabled(true);
-        showRegisteredDialog(rackId);
+        // Success: copy the new Rack ID (the sensor application needs it), tell the user,
+        // and go back to the screen the FAB was pressed on - Anvesh Rachakonda 2026-12-07
+        copyToClipboard(rackId);
+        Utility.showLongToast(requireContext(),
+                getString(R.string.register_rack_registered, registeredRackName));
+        requireActivity().getSupportFragmentManager().popBackStack();
     }
 
     @Override
     public void onError(String message) {
         if (!isAdded()) return;
         registerButton.setEnabled(true);
-        Toast.makeText(requireContext(),
-                getString(R.string.register_rack_failed, message), Toast.LENGTH_SHORT).show();
-    }
-
-    // Shows the new rack's ID (the other application needs it), then opens the Racks screen
-    private void showRegisteredDialog(String rackId) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.register_rack_success_title)
-                .setMessage(getString(R.string.register_rack_success_message, registeredRackName, rackId))
-                .setPositiveButton(R.string.register_rack_copy_id, (dialog, which) -> copyToClipboard(rackId))
-                .setNegativeButton(R.string.register_rack_done, null)
-                .setOnDismissListener(dialog -> openRacks())
-                .show();
+        Utility.showLongToast(requireContext(), getString(R.string.register_rack_failed, message));
     }
 
     private void copyToClipboard(String rackId) {
         ClipboardManager clipboard =
                 (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
         clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.register_rack_clip_label), rackId));
-        Toast.makeText(requireContext(), R.string.register_rack_id_copied, Toast.LENGTH_SHORT).show();
-    }
-
-    private void openRacks() {
-        if (!isAdded()) return;
-        requireActivity().getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container, new RacksFragment())
-                .commit();
     }
 
     private String textOf(TextInputEditText input) {
