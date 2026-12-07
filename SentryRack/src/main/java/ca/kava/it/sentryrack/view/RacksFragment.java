@@ -92,6 +92,7 @@ public class RacksFragment extends Fragment implements DashboardRackController.C
                 requireActivity().getSupportFragmentManager()
                         .beginTransaction()
                         .replace(R.id.fragment_container, new RegisterRackFragment())
+                        .addToBackStack(null)
                         .commit());
 
         // Show the saved filter first, then listen for chip taps
