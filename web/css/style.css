@@ -1,5 +1,4 @@
-/* SentryRack analytics page - same blues as the app logo
-   @author Anvesh Rachakonda  @date 2026-12-02 */
+/* SentryRack analytics page - same blues as the app logo */
 :root {
     --navy: #0b1b3f;
     --blue: #2454d6;
@@ -84,3 +83,17 @@ code { background: #e3e9f5; padding: 1px 6px; border-radius: 6px; }
     .logo { width: 60px; height: 60px; }
     .card .big { font-size: 34px; }
 }
+
+/* Top navigation bar shared by all pages (index, privacy, delete-account) - Krushna Patel 2026-12-13 */
+.topnav { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+.topnav-inner { max-width: 1040px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--navy); text-decoration: none; font-size: 22px; font-weight: 700; }
+.brand img { width: 44px; height: 44px; }
+.topnav-links { display: flex; gap: 22px; flex-wrap: wrap; }
+.topnav-links a { color: var(--text); text-decoration: none; font-size: 16px; padding: 6px 0; border-bottom: 2px solid transparent; }
+.topnav-links a:hover { color: var(--blue); }
+.topnav-links a.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+/* Pages without the blue header (privacy, delete-account) */
+main.page { margin-top: 28px; }
+main.page h1 { color: var(--navy); }
